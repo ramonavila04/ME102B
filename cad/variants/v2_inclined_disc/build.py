@@ -252,7 +252,12 @@ def pocket_params(pill_id: str) -> dict:
     # at the exit (1 double in 100 caplet trials). It was added in rev 4 against a wedging
     # problem that came from the old collision shapes.
     chamfer = 0.0
+    face_step_r = face_step_h = 0.0
+    if pill_id in FACE_STEP_FRAC:
+        face_step_r = round(R_DISC - (p.thickness + p.tol + 2 * FDM), 2)
+        face_step_h = round(depth - FACE_STEP_FRAC[pill_id] * t_min, 2)
     return dict(pill=pill_id, shape=shape, width=round(w, 3), length=round(length, 3),
+                face_step_r=face_step_r, face_step_h=face_step_h,
                 r_center=round(r_c, 3), r_inner=round(r_in, 3), depth=depth, n=n,
                 pitch_deg=360.0 / n, chamfer=chamfer, pocket=pocket,
                 trail_chamfer=round(min(2.5, 0.35 * depth), 2)
@@ -374,7 +379,12 @@ def rib_stop_r(pill_id: str) -> float:
 # 'sambucol_open' (10 x 4.2 mm): in the closed pocket two tablets stood on edge against the
 # liner at the bottom of the pool through 16 pockets and the rock (seed 1051).
 TABLET_DEPTH_FRAC = {"sambucol_s55": 0.55, "sambucol_s70": 0.70}
-FORCE_OPEN = {"sambucol_open", "sambucol_s55", "sambucol_s70"}
+# Stepped notch: full depth in a rim band one tablet-thickness wide next to the wall (a lone
+# tablet standing on edge there is carried to the exit), the face stepped down inboard by a
+# 45° ramp so the notch is only FRAC deep there (a second tablet standing beside the first
+# is top-heavy and falls out). The disc keeps the full thickness, so the back plate fits.
+FACE_STEP_FRAC = {"sambucol_step70": 0.70, "sambucol_step55": 0.55}
+FORCE_OPEN = {"sambucol_open", "sambucol_s55", "sambucol_s70", "sambucol_step70", "sambucol_step55"}
 
 
 def pair_prone(pill_id: str, notch_w: float) -> bool:
@@ -407,11 +417,17 @@ def _rot_world(shape: cq.Workplane) -> cq.Workplane:
 def make_disc(pp: dict) -> cq.Workplane:
     t = pp["depth"]
     disc = cq.Workplane("XY").circle(R_DISC).extrude(-t)          # z ∈ [-t, 0]
+    sh, sr = pp.get("face_step_h", 0.0), pp.get("face_step_r", 0.0)
+    if sh > 0:
+        # stepped face (FACE_STEP_FRAC): lower the face inboard of sr by sh, through a 45° ramp
+        disc = disc.cut(cq.Workplane("XY").workplane(offset=-sh).circle(sr)
+                        .workplane(offset=sh + 0.01).circle(sr + sh + 0.01).loft())
     # hub boss on the front: cone so pills slide off; carries the D-bore
     boss_h = max(0.0, 8.0 - t) + (CONE_H if pp.get("pocket") == "standing slot" else 0.0)
     if boss_h > 0:
         # r 8 → 5 (was 7 → 3.5 on the 3 mm motor shaft): leaves 1.8 mm round the 1/4" bore
-        boss = cq.Workplane("XY").circle(8.0).workplane(offset=boss_h).circle(5.0).loft()
+        boss = (cq.Workplane("XY").workplane(offset=-sh).circle(8.0)
+                .workplane(offset=boss_h + sh).circle(5.0).loft())
         disc = disc.union(boss)
     if pp.get("pocket") == "standing slot":
         r_top = pp["r_inner"] - CONE_H / math.tan(math.radians(CONE_DEG))

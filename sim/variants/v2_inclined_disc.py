@@ -128,7 +128,7 @@ def spec(pill_id: str) -> dict:
     _ok = _np.array([accept(px, py, pz, pill_r) for px, py, pz in _pts])
     _a = _pts[_ok]
     xs, ys = (_a[:, 0].min() - 1, _a[:, 0].max() + 1), (_a[:, 1].min() - 1, _a[:, 1].max() + 1)
-    fills = {"iron": (3, 20), "small": (3, 30), "caplet": (3, 12), "cap0": (3, 12), "sjw": (3, 12), "sambucol": (3, 20), "sambucol_open": (3, 20)}
+    fills = {"iron": (3, 20), "small": (3, 30), "caplet": (3, 12), "cap0": (3, 12), "sjw": (3, 12), "sambucol": (3, 20), "sambucol_open": (3, 20), "sambucol_s55": (3, 20), "sambucol_s70": (3, 20)}
     return dict(
         name="V2 inclined pocket disc",
         parts=parts,

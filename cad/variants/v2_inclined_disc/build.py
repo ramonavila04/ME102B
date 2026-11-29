@@ -236,6 +236,11 @@ def pocket_params(pill_id: str) -> dict:
         # is held by a half-depth wall; a pill standing on its tip in a shallow pocket is
         # top-heavy and topples out on the way up.
         depth = round(LONG_DEPTH_FRAC * t_min, 2)
+    if pill_id in TABLET_DEPTH_FRAC:
+        # rev 34's idea for a thin round tablet: a shallow open notch holds a flat tablet but
+        # a tablet standing on edge in it is top-heavy and topples out, so two side by side
+        # (2 × 4.2 mm fits the 10.85 mm notch) are not carried together
+        depth = round(TABLET_DEPTH_FRAC[pill_id] * t_min, 2)
     # number of notches: largest even N leaving WEB_MIN of solid at r_in, multiple of 4
     n = 4
     for cand in range(4, 40, 4):
@@ -368,7 +373,8 @@ def rib_stop_r(pill_id: str) -> float:
 # Kits built with the open notch (no closed pocket, no liner rib) even when pair-prone:
 # 'sambucol_open' (10 x 4.2 mm): in the closed pocket two tablets stood on edge against the
 # liner at the bottom of the pool through 16 pockets and the rock (seed 1051).
-FORCE_OPEN = {"sambucol_open"}
+TABLET_DEPTH_FRAC = {"sambucol_s55": 0.55, "sambucol_s70": 0.70}
+FORCE_OPEN = {"sambucol_open", "sambucol_s55", "sambucol_s70"}
 
 
 def pair_prone(pill_id: str, notch_w: float) -> bool:

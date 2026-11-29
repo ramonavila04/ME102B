@@ -8,6 +8,8 @@ Script: `lone_stress.py` (fill = 4), same test as the campaign otherwise.
 | --- | --- | --- | --- |
 | `sambucol` (closed pocket + liner rib) | 4 × 90° | 116 / 120 | 4 misses (seeds 1033, 1035, 1052, 1060), all on dose 3 with 2 tablets left |
 | `sambucol_open` (open notch, iron style) | 8 × 45° | 119 / 120 | 1 double (seed 1050, dose 1) |
+| `sambucol_s55` (open notch, 2.23 mm deep = 55 % of thickness) | 8 × 45° | **120 / 120** | none |
+| `sambucol_s70` (open notch, 2.83 mm deep = 70 % of thickness) | 8 × 45° | **120 / 120** | none |
 
 Also: the closed-pocket 200-trial campaign missed at seed 1051 (4 tablets, friction 0.58)
 before it was stopped.
@@ -20,3 +22,18 @@ before it was stopped.
 Decision for the prototype: `sambucol_open`. A double is detected (beam count + scale); a miss
 reports "refill" with tablets inside. Neither passes cleanly; the next design step is a pocket
 that holds one tablet either flat or on edge but never two.
+
+## Shallow open notches (rev 34's idea for long pills, applied to the thin tablet)
+
+Same 40 seeds, same fill of 4. Both shallow notches had no failures: a tablet standing on edge
+in a shallow notch is top-heavy and topples out, so two standing side by side are no longer
+carried together, while a flat tablet is still held.
+
+Printability (`cad/check_printability.py`):
+- `sambucol_s70`: disc, back plate, hopper, stub and canister all pass.
+- `sambucol_s55`: module parts and stub pass; the canister mesh is not watertight (the cap-slab
+  union pinches, as it did for the capsule kit at the default overlap). Not fixed.
+
+Recommendation: `sambucol_s70`. 40 trials of the hard case is a screen, not the 200-trial
+campaign: run `python -m sim.campaign v2_v7_vertical --pills sambucol_s70 --trials 200` before
+building six.

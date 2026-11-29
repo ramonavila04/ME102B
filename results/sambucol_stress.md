@@ -38,9 +38,9 @@ Recommendation: `sambucol_s70`. 40 trials of the hard case is a screen, not the 
 campaign: run `python -m sim.campaign v2_v7_vertical --pills sambucol_s70 --trials 200` before
 building six.
 
-## sambucol_s70: full campaign (running overnight)
+## sambucol_s70: full campaign
 
-At 70 / 200 trials: 209 / 210 doses ok, 1 miss (seed 1067: 3 tablets, friction 0.50 / 0.28,
+Final: **199 / 200 trials, 599 / 600 doses ok**, 1 miss (seed 1067: 3 tablets, friction 0.50 / 0.28,
 dose 3). The last, lone tablet stood on edge against the bore wall, partly sunk in a notch
 (r 28 mm). Each index carried it up to about 3 o'clock, where it fell back and landed on edge
 again; the rock did not break the cycle, so it never reached the exit at 12 o'clock.

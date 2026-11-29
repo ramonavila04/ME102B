@@ -37,3 +37,16 @@ Printability (`cad/check_printability.py`):
 Recommendation: `sambucol_s70`. 40 trials of the hard case is a screen, not the 200-trial
 campaign: run `python -m sim.campaign v2_v7_vertical --pills sambucol_s70 --trials 200` before
 building six.
+
+## sambucol_s70: full campaign (running overnight)
+
+At 70 / 200 trials: 209 / 210 doses ok, 1 miss (seed 1067: 3 tablets, friction 0.50 / 0.28,
+dose 3). The last, lone tablet stood on edge against the bore wall, partly sunk in a notch
+(r 28 mm). Each index carried it up to about 3 o'clock, where it fell back and landed on edge
+again; the rock did not break the cycle, so it never reached the exit at 12 o'clock.
+
+Next design step (not done): a stepped notch, deep in a band next to the wall (so a lone
+tablet on edge is carried to the exit like the iron kit's) and shallow inboard (so a second
+tablet beside it is not); or a stronger rock. The band height and mass of the real tablet are
+still assumed (ASSUMPTIONS.md P2), and the bench test will show how often real tablets stand
+on edge.

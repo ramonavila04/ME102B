@@ -1,0 +1,57 @@
+{
+ "variant": "v2_v7_x2d",
+ "pill": "common",
+ "parts": [
+  {
+   "name": "stand",
+   "stl": "stand.stl",
+   "print_rotation": [
+    0,
+    0,
+    0
+   ],
+   "bed": "base down"
+  },
+  {
+   "name": "deck_x2d",
+   "stl": "deck_x2d.stl",
+   "print_rotation": [
+    0,
+    0,
+    0
+   ],
+   "bed": "top face up, as the V7 deck"
+  },
+  {
+   "name": "lower_body_rear",
+   "stl": "lower_body_rear.stl",
+   "print_rotation": [
+    0,
+    0,
+    0
+   ],
+   "bed": "floor down"
+  },
+  {
+   "name": "lower_body_front",
+   "stl": "lower_body_front.stl",
+   "print_rotation": [
+    0,
+    0,
+    0
+   ],
+   "bed": "floor down"
+  },
+  {
+   "name": "backplate_sambucol",
+   "stl": "backplate_sambucol.stl",
+   "print_rotation": [
+    0,
+    0,
+    0
+   ],
+   "bed": "front face down (as v2_v7_module)"
+  }
+ ],
+ "clearances": []
+}

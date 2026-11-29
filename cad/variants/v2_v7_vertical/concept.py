@@ -122,7 +122,7 @@ CAP_T = 2.4          # slab under the throat's cap (local z, into the stub's bor
 CAP_CLEAR = 0.15     # radial clearance to the bore, as the V2 cover's lip
 KEY_CLEAR = 0.3      # all round the key in the exit-relief groove
 CAP_OVER = 0.5       # slab top above the stub's top face, into the throat's solid
-CAP_OVER_KIT = {"sjw": 0.9}   # at 0.5 the slab's top edge lands on the capsule kit's throat
+CAP_OVER_KIT = {"sjw": 0.9, "sambucol": 0.7}   # at 0.5 the slab's top edge lands on the capsule kit's throat
                                # wall and the union pinches (4 non-manifold edges)
 
 

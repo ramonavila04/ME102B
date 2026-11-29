@@ -81,6 +81,12 @@ PILLS = {
     "cap0": Pill("cap0", "Size-0 hard capsule", "capsule",
                  length=21.7, width=7.65, thickness=7.65, band=0.0, tol=0.08, tol_length=0.30,
                  mass_g=0.50),
+    # Team test pill from 29 Nov (replaces the capsule for testing): Sambucol Black Elderberry
+    # Cold & Flu Relief tablets, 10 mm diameter x 4.2 mm thick (team measurement). Band height,
+    # tolerances and mass are ASSUMED (ASSUMPTIONS.md, P2).
+    "sambucol": Pill("sambucol", "Sambucol Black Elderberry Cold & Flu tablet (team test pill, 10 x 4.2)", "tablet",
+                     length=10.0, width=10.0, thickness=4.2, band=2.2, tol=0.15, tol_length=0.15,
+                     mass_g=0.40),
     # Team test pill from 29 Nov: St John's Wort capsules, measured with calipers at 21.75 mm long
     # x 7.75 mm diameter. Tolerances and mass are ASSUMED (see ASSUMPTIONS.md, P1).
     "sjw": Pill("sjw", "St John's Wort capsule (team test pill, measured 21.75 x 7.75)", "capsule",

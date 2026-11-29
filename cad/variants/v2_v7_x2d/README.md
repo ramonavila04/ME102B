@@ -2,7 +2,7 @@
 
 The dispensing module is the vertical-canister V2 module (`../v2_v7_vertical`, on
 `../v2_v7_module`), now with a kit for the team's test tablet: **Sambucol Black Elderberry,
-Ø10 × 4.2 mm** (`sambucol`). This folder (`python cad/variants/v2_v7_x2d/build.py sambucol`)
+Ø10 × 4.2 mm** (`sambucol_open`, open notch). This folder (`python cad/variants/v2_v7_x2d/build.py sambucol_open`)
 adds the parts that make it quicker to assemble and printable on an X2D
 (256 × 256 × 260 mm).
 
@@ -53,10 +53,10 @@ beside the shaft so six modules fit the V7 deck; speed and torque are unchanged.
 | Part | File | Qty | On the bed | Notes |
 | --- | --- | --- | --- | --- |
 | Fit coupon (first) | `cad/variants/v2_v7_module/fit_test/fit_coupon.stl` | 1 | flat | sets bearing, insert and bore fits |
-| Disc | `cad/variants/v2_v7_module/sambucol/disc.stl` | 1 | back face down (as saved) | 4 closed pockets |
-| Back plate | `cad/variants/v2_v7_x2d/parts/backplate_sambucol.stl` | 1 | as saved (front face down) | opaque colour: the beam looks through the duct |
-| Stub | `cad/variants/v2_v7_vertical/sambucol/stub.stl` | 1 | flange down (as saved) | |
-| Canister | `cad/variants/v2_v7_vertical/sambucol/canister.stl` | 1 | **turn over: open top on the bed** | saved upright |
+| Disc | `cad/variants/v2_v7_module/sambucol_open/disc.stl` | 1 | back face down (as saved) | 8 open notches |
+| Back plate | `cad/variants/v2_v7_x2d/parts/backplate_sambucol_open.stl` | 1 | as saved (front face down) | opaque colour: the beam looks through the duct |
+| Stub | `cad/variants/v2_v7_vertical/sambucol_open/stub.stl` | 1 | flange down (as saved) | |
+| Canister | `cad/variants/v2_v7_vertical/sambucol_open/canister.stl` | 1 | **turn over: open top on the bed** | saved upright |
 | Stand | `cad/variants/v2_v7_x2d/parts/stand.stl` | 1 | base down (as saved) | replaces base + 2 cheeks |
 | Shaft gear, motor gear | `cad/variants/v2_v7_module/common/shaft_gear.stl`, `motor_gear.stl` | 1 each (+1 spare) | gear face down | 100 % infill, fine layers |
 | Motor mount, strap | `cad/variants/v2_v7_module/common/motor_mount.stl`, `strap.stl` | 1 each | as listed in `../v2_v7_module/README.md` | |
@@ -90,17 +90,30 @@ panel and weighing station from the team's Onshape model.
 | M2 × 8 self-tapping screws, strap | 2 |
 | IR break-beam pair, 3 mm | 1 |
 
+## Which Sambucol disc
+
+Two pocket styles were tried for the Ø10 × 4.2 mm tablet, 40 trials each of the hardest case
+(4 tablets loaded, 3 doses; `results/sambucol_stress.md`):
+
+- **Closed pocket + liner rib** (`sambucol`, 4 pockets): tablets stand on edge against the
+  liner at the bottom of the pool and are never picked up: **misses** (a false "refill").
+- **Open notch** (`sambucol_open`, 8 pockets, iron-style): **use this one.** 1 double in
+  120 dispenses: two tablets standing on edge side by side in one notch (2 × 4.2 mm fits the
+  10.85 mm notch). A double is caught by the beam count and the scale (firmware DOUBLE).
+
+Neither is a clean 200 / 200 yet: the open notch is the prototype to print and test.
+
 ## Firmware for the Sambucol disc
 
-The disc has **4 pockets: one index is 90°**. Build with the kit's constants:
+The open-notch disc has **8 pockets: one index is 45°**. Build with the kit's constants:
 
 ```bash
-PLATFORMIO_BUILD_FLAGS=-DMECH_PILL_SAMBUCOL pio run -e motion
+PLATFORMIO_BUILD_FLAGS=-DMECH_PILL_SAMBUCOL_OPEN pio run -e motion
 ```
 
-(`include/mechanism.h`, block `MECH_PILL_SAMBUCOL`: 90° at 25 rpm, rock after 8 empty pockets,
-scale threshold 0.32 g = 80 % of an assumed 0.40 g tablet: weigh yours). With the partner's
-Arduino sketch (`prototype/2026-11-26/firmware/Motor_Feather_V2`), set 4 pockets for this wheel.
+(`include/mechanism.h`, block `MECH_PILL_SAMBUCOL_OPEN`: 45° at 25 rpm, rock after 8 empty
+pockets, scale threshold 0.32 g = 80 % of an assumed 0.40 g tablet: weigh yours). With the
+partner's Arduino sketch (`prototype/2026-11-26/firmware/Motor_Feather_V2`), set 8 pockets.
 
 ## Assembly of one module
 
@@ -121,8 +134,7 @@ Arduino sketch (`prototype/2026-11-26/firmware/Motor_Feather_V2`), set 4 pockets
 
 ## Open
 
-- Sambucol kit simulation: see `results/v2_v7_vertical/sambucol.json` (run in progress when
-  this was written).
+- Sambucol: neither pocket style passes cleanly (above); the open notch is the one to test.
 - Nothing in this folder has been printed. Print the fit coupon and one module first.
 - `ASSUMPTIONS.md` P2 and X1–X4 list what is assumed (tablet band and mass, shaft flats,
   thread-forming screws, the dovetail fit).

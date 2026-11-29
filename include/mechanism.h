@@ -10,7 +10,7 @@
 //   stall during a move = JAM: reverse MECH_REVERSE_DEG, retry that move up to
 //   MECH_MAX_RETRIES times, then FAULT. Load cell = secondary confirmation.
 // Firmware references only these names. Angles are output-shaft degrees.
-// Select the pill/disc with one build flag: MECH_PILL_SMALL, MECH_PILL_CAPLET, MECH_PILL_CAP0, MECH_PILL_SAMBUCOL (default: iron).
+// Select the pill/disc with one build flag: MECH_PILL_SMALL, MECH_PILL_CAPLET, MECH_PILL_CAP0, MECH_PILL_SAMBUCOL_OPEN (default: iron).
 #pragma once
 #include <stdint.h>
 #if defined(MECH_PILL_SMALL)
@@ -61,17 +61,17 @@ constexpr float MECH_HOME_OFFSET_DEG = 0.0f;      // set during BUILD.md step "h
 constexpr int MECH_MAX_INDEX_STEPS = 16;           // two revolutions (sim value)
 constexpr int MECH_ROCK_AFTER = 8;               // empty steps before a rock: back one pitch, return (0 = never)
 constexpr float MECH_PILL_MASS_G_MIN = 0.4f;     // 80 % of nominal pill mass
-#elif defined(MECH_PILL_SAMBUCOL)
-// Sambucol Black Elderberry Cold & Flu tablet (team test pill, 10 x 4.2)
-constexpr const char* MECH_NAME = "V2 inclined pocket disc / sambucol";
-constexpr float MECH_INDEX_DEG = 90.0f;          // one notch pitch
+#elif defined(MECH_PILL_SAMBUCOL_OPEN)
+// Sambucol tablet, open-notch disc (10 x 4.2)
+constexpr const char* MECH_NAME = "V2 inclined pocket disc / sambucol_open";
+constexpr float MECH_INDEX_DEG = 45.0f;          // one notch pitch
 constexpr float MECH_TARGET_RPM = 25.0f;               // output rpm while indexing (sim value)
 constexpr uint32_t MECH_ACCEL_MS = 120;             // ramp up / ramp down (sim value)
 constexpr uint32_t MECH_SETTLE_MS = 600;            // dwell per step; pill slides the 50 mm duct
-constexpr uint32_t MECH_DROP_WINDOW_MS = 1600;       // move + settle + margin
+constexpr uint32_t MECH_DROP_WINDOW_MS = 1300;       // move + settle + margin
 constexpr uint32_t MECH_JAM_STALL_MS = 300;         // matches sim JAM_TIME
 constexpr float MECH_JAM_MIN_SPEED_FRAC = 0.10f;  // matches sim JAM_SPEED_FRAC
-constexpr float MECH_REVERSE_DEG = 45.0f;         // back off half a pitch
+constexpr float MECH_REVERSE_DEG = 22.5f;         // back off half a pitch
 constexpr uint8_t MECH_MAX_RETRIES = 2;
 constexpr float MECH_HOME_OFFSET_DEG = 0.0f;      // set during BUILD.md step "home offset"
 constexpr int MECH_MAX_INDEX_STEPS = 16;           // two revolutions (sim value)

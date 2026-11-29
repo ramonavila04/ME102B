@@ -43,8 +43,8 @@
    "bed": "floor down"
   },
   {
-   "name": "backplate_sambucol",
-   "stl": "backplate_sambucol.stl",
+   "name": "backplate_sambucol_open",
+   "stl": "backplate_sambucol_open.stl",
    "print_rotation": [
     0,
     0,

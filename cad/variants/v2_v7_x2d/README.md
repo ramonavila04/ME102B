@@ -90,6 +90,18 @@ panel and weighing station from the team's Onshape model.
 | M2 × 8 self-tapping screws, strap | 2 |
 | IR break-beam pair, 3 mm | 1 |
 
+## Firmware for the Sambucol disc
+
+The disc has **4 pockets: one index is 90°**. Build with the kit's constants:
+
+```bash
+PLATFORMIO_BUILD_FLAGS=-DMECH_PILL_SAMBUCOL pio run -e motion
+```
+
+(`include/mechanism.h`, block `MECH_PILL_SAMBUCOL`: 90° at 25 rpm, rock after 8 empty pockets,
+scale threshold 0.32 g = 80 % of an assumed 0.40 g tablet: weigh yours). With the partner's
+Arduino sketch (`prototype/2026-11-26/firmware/Motor_Feather_V2`), set 4 pockets for this wheel.
+
 ## Assembly of one module
 
 1. Inserts: 4 in the stub bosses and 2 in the motor posts of the back plate (flush); for the

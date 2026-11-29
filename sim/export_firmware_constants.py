@@ -64,7 +64,7 @@ constexpr float MECH_PILL_MASS_G_MIN = {mass_min}f;     // 80 % of nominal pill 
 
 def main(variant: str = "v2_inclined_disc") -> str:
     mod = importlib.import_module(f"sim.variants.{variant}")
-    order = ["small", "caplet", "cap0", "iron"]          # iron last = default (#else)
+    order = ["small", "caplet", "cap0", "sambucol", "iron"]   # iron last = default (#else)
     flags = [f"MECH_PILL_{p.upper()}" for p in order[:-1]]
     out = HEADER.format(variant=variant, flags=", ".join(flags))
     for i, pid in enumerate(order):

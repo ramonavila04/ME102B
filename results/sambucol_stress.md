@@ -1,0 +1,22 @@
+# Sambucol tablet (Ø10 × 4.2 mm): pocket-style comparison
+
+Vertical-canister V7 module (`v2_v7_vertical`). Hardest case: exactly 4 tablets loaded,
+3 doses, seeds 1030–1069 (40 trials, friction 0.2–0.6, random sizes within tolerance).
+Script: `lone_stress.py` (fill = 4), same test as the campaign otherwise.
+
+| Disc | Pockets | Dispenses ok | Failures |
+| --- | --- | --- | --- |
+| `sambucol` (closed pocket + liner rib) | 4 × 90° | 116 / 120 | 4 misses (seeds 1033, 1035, 1052, 1060), all on dose 3 with 2 tablets left |
+| `sambucol_open` (open notch, iron style) | 8 × 45° | 119 / 120 | 1 double (seed 1050, dose 1) |
+
+Also: the closed-pocket 200-trial campaign missed at seed 1051 (4 tablets, friction 0.58)
+before it was stopped.
+
+- **Misses (closed):** the last tablets stand on edge against the liner at the bottom of the
+  pool (tilt ~90°, r 25.8 mm) and stay there through 16 pockets and the rock.
+- **Double (open):** two tablets standing on edge side by side (r 23.8 and 28.1) ride up in one
+  10.85 mm notch and leave together.
+
+Decision for the prototype: `sambucol_open`. A double is detected (beam count + scale); a miss
+reports "refill" with tablets inside. Neither passes cleanly; the next design step is a pocket
+that holds one tablet either flat or on edge but never two.

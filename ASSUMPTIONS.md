@@ -50,3 +50,14 @@ Items marked **MEASURE** need a team member with calipers or a bench supply.
 | V3 | Strap clamp. | The strap's 0.6 mm rib interference holds the gearmotor against gear reaction without a hard stop. PLA creep is not modelled. | Run 200 dispenses and check the motor has not moved along the mount. |
 | V4 | Pill cup on the scale. | The cup (about 7 g of PLA at 100 % infill) sits on the weighing tray and is tared out. With 4 iron pills, the TAL221's load is under 10 g of its 100 g range. | Tare with the empty cup, then check the reading for one pill. |
 | V5 | Drop simulation scope. | Pills are released one at a time from a seated pocket position with random speed (0–65 mm/s), tilt and spin; parts are rigid, and the enclosure is cropped to the region pills can reach. | Drop 20 pills of each kit by hand through the printed chute and count those that miss the cup. |
+
+## Test pills, X2D housing (29 Nov)
+
+| # | Gap | Assumption | How to close |
+| --- | --- | --- | --- |
+| P1 | St John's Wort capsule. | 21.75 mm × Ø7.75 mm measured by the team. Tolerance (±0.10 Ø, ±0.30 length) and mass (0.50 g) are assumed. The V2 capsule kit is experimental: never through a full campaign. | Weigh 10 capsules; measure 10 for spread. |
+| P2 | Sambucol Black Elderberry tablet. | Ø10 × 4.2 mm measured by the team. Band (straight edge) height 2.2 mm, tolerance ±0.15 and mass 0.40 g are assumed. | Measure the straight edge with calipers; weigh 10 tablets. |
+| X1 | Printer. | Bambu Lab X2D single-nozzle volume 256 × 256 × 260 mm (retailer and reseller spec sheets). | Check the slicer's plate size for the installed nozzle setup. |
+| X2 | Team's drive parts. | Shaft Ø6.35 × 47.5 mm and coupler Ø10.75 × 20 mm come from the partner's 26 Nov build guide, not a measurement here. The geared module needs flats at 0–8.4 mm (disc) and at 37.4 mm (gear set screw) from the front end; a longer shaft just sticks out behind the gear. | Measure the shaft and look for its flats. |
+| X3 | Thread-forming screws. | M3 × 12 thread-forming screws for plastics into Ø2.5 pilots in the back-plate tabs (5 mm of engagement). | Drive one into the fit coupon or a test tab first. |
+| X4 | Lower-body joint. | Dovetails with 0.2 mm clearance, no fastener: the lobe is held down by its own weight and the weighing station. | Dry-fit; add a drop of CA if it lifts. |

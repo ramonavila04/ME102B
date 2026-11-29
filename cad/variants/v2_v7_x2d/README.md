@@ -53,10 +53,10 @@ beside the shaft so six modules fit the V7 deck; speed and torque are unchanged.
 | Part | File | Qty | On the bed | Notes |
 | --- | --- | --- | --- | --- |
 | Fit coupon (first) | `cad/variants/v2_v7_module/fit_test/fit_coupon.stl` | 1 | flat | sets bearing, insert and bore fits |
-| Disc | `cad/variants/v2_v7_module/sambucol_open/disc.stl` | 1 | back face down (as saved) | 8 open notches |
-| Back plate | `cad/variants/v2_v7_x2d/parts/backplate_sambucol_open.stl` | 1 | as saved (front face down) | opaque colour: the beam looks through the duct |
-| Stub | `cad/variants/v2_v7_vertical/sambucol_open/stub.stl` | 1 | flange down (as saved) | |
-| Canister | `cad/variants/v2_v7_vertical/sambucol_open/canister.stl` | 1 | **turn over: open top on the bed** | saved upright |
+| Disc | `cad/variants/v2_v7_module/sambucol_s70/disc.stl` | 1 | back face down (as saved) | 8 open notches, 2.83 mm deep |
+| Back plate | `cad/variants/v2_v7_x2d/parts/backplate_sambucol_s70.stl` | 1 | as saved (front face down) | opaque colour: the beam looks through the duct |
+| Stub | `cad/variants/v2_v7_vertical/sambucol_s70/stub.stl` | 1 | flange down (as saved) | |
+| Canister | `cad/variants/v2_v7_vertical/sambucol_s70/canister.stl` | 1 | **turn over: open top on the bed** | saved upright |
 | Stand | `cad/variants/v2_v7_x2d/parts/stand.stl` | 1 | base down (as saved) | replaces base + 2 cheeks |
 | Shaft gear, motor gear | `cad/variants/v2_v7_module/common/shaft_gear.stl`, `motor_gear.stl` | 1 each (+1 spare) | gear face down | 100 % infill, fine layers |
 | Motor mount, strap | `cad/variants/v2_v7_module/common/motor_mount.stl`, `strap.stl` | 1 each | as listed in `../v2_v7_module/README.md` | |
@@ -97,7 +97,8 @@ Two pocket styles were tried for the Ø10 × 4.2 mm tablet, 40 trials each of th
 
 - **Closed pocket + liner rib** (`sambucol`, 4 pockets): tablets stand on edge against the
   liner at the bottom of the pool and are never picked up: **misses** (a false "refill").
-- **Open notch** (`sambucol_open`, 8 pockets, iron-style): **use this one.** 1 double in
+- **Open notch, 70 % deep** (`sambucol_s70`): **use this one.** 120 / 120; a tablet on edge topples out of the shallow notch (the caplet fix, rev 34). The 55 % version also scored 120 / 120.
+- **Open notch, 3.75 mm deep** (`sambucol_open`): 1 double in
   120 dispenses: two tablets standing on edge side by side in one notch (2 × 4.2 mm fits the
   10.85 mm notch). A double is caught by the beam count and the scale (firmware DOUBLE).
 

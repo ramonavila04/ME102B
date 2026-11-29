@@ -13,6 +13,9 @@ plate in folders 1–3. All parts are saved in their print orientation except th
 Firmware for this disc (8 pockets, 45°): `PLATFORMIO_BUILD_FLAGS=-DMECH_PILL_SAMBUCOL_OPEN pio run -e motion`.
 Hardware and assembly: `cad/variants/v2_v7_x2d/README.md`.
 
-Disc status: in the 40-trial hard case (4 tablets) this open-notch disc gave 119/120 good
-doses (1 detected double), `results/sambucol_stress.md`. Shallower-notch versions are being
-tested; if one is better, only files 02–05 change.
+Disc: `sambucol_s70`, an open notch 70 % of the tablet's thickness deep (2.83 mm): a flat
+tablet sits in it, but a tablet standing on edge is top-heavy and falls out, so two can't ride
+up together. In the 40-trial hard case (4 tablets) it gave 120/120 good doses, against
+119/120 for the 3.75 mm notch and 116/120 for the closed pocket (`results/sambucol_stress.md`).
+Files 02–05 are a matched set (the disc depth moves the back plate and stub); never mix them
+with another kit's. The 200-trial campaign runs overnight.

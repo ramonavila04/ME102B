@@ -81,6 +81,11 @@ PILLS = {
     "cap0": Pill("cap0", "Size-0 hard capsule", "capsule",
                  length=21.7, width=7.65, thickness=7.65, band=0.0, tol=0.08, tol_length=0.30,
                  mass_g=0.50),
+    # Team test pill from 29 Nov: St John's Wort capsules, measured with calipers at 21.75 mm long
+    # x 7.75 mm diameter. Tolerances and mass are ASSUMED (see ASSUMPTIONS.md, P1).
+    "sjw": Pill("sjw", "St John's Wort capsule (team test pill, measured 21.75 x 7.75)", "capsule",
+                length=21.75, width=7.75, thickness=7.75, band=0.0, tol=0.10, tol_length=0.30,
+                mass_g=0.50),
 }
 
 if __name__ == "__main__":

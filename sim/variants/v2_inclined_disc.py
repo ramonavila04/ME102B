@@ -20,7 +20,7 @@ CB, SB = math.cos(B), math.sin(B)
 # Per-pill disc speed while indexing (default 25 rpm). Long pills run at 5 rpm: their
 # pockets are snug in length (0.9 mm slack), so at 25 rpm a caplet lying ready on the pocket
 # track is fully over a passing pocket for ~0.013 s and needs ~0.03 s to drop 3.5 mm.
-RPM = {"caplet": 5.0, "cap0": 5.0}
+RPM = {"caplet": 5.0, "cap0": 5.0, "sjw": 5.0}
 
 
 def to_local(x, y, z):
@@ -128,7 +128,7 @@ def spec(pill_id: str) -> dict:
     _ok = _np.array([accept(px, py, pz, pill_r) for px, py, pz in _pts])
     _a = _pts[_ok]
     xs, ys = (_a[:, 0].min() - 1, _a[:, 0].max() + 1), (_a[:, 1].min() - 1, _a[:, 1].max() + 1)
-    fills = {"iron": (3, 20), "small": (3, 30), "caplet": (3, 12), "cap0": (3, 12)}
+    fills = {"iron": (3, 20), "small": (3, 30), "caplet": (3, 12), "cap0": (3, 12), "sjw": (3, 12)}
     return dict(
         name="V2 inclined pocket disc",
         parts=parts,

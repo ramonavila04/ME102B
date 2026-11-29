@@ -184,7 +184,7 @@ def pocket_params(pill_id: str) -> dict:
         d_max = p.length + p.tol
         t_min = p.thickness - p.tol
         w = d_max + 2 * FDM                     # notch diameter
-        closed = pair_prone(pill_id, w)
+        closed = pair_prone(pill_id, w) and pill_id not in FORCE_OPEN
         # open notch: centre of a pill lying against the wall; closed: RIM_WEB inside the rim
         r_c = (min(rib_stop_r(pill_id), R_DISC - RIM_WEB) - w / 2) if closed else (R_WALL - w / 2)
         r_in = r_c - w / 2
@@ -256,7 +256,8 @@ def pocket_params(pill_id: str) -> dict:
                 hub_h=HUB_HEIGHT if (LONG_HUB and p.kind in ("caplet", "capsule")) else 0.0,
                 ribs=n if (LONG_RIBS and p.kind in ("caplet", "capsule")) else 0,
                 inner_chamfer=inner_chamfer if pocket == "standing slot" else 0.0,
-                closed=bool(p.kind == "tablet" and pocket == "flat notch" and pair_prone(pill_id, w)),
+                closed=bool(p.kind == "tablet" and pocket == "flat notch" and pair_prone(pill_id, w)
+                            and pill_id not in FORCE_OPEN),
                 cone_h=round(min(20.0, (r_in - CONE_LEDGE - 7.0) * math.tan(math.radians(LONG_CONE_DEG))), 2)
                 if (LONG_CONE and p.kind in ("caplet", "capsule")) else 0.0)
 
@@ -362,6 +363,12 @@ def rib_stop_r(pill_id: str) -> float:
 # 6.8 mm, 1 double in 10 trials). In a closed circular pocket one standing tablet only fits
 # centred; a second has no room beside it and stays on the disc face, where it rolls away.
 # (Rev 22's rib ring above the disc stopped pairs but stranded lone tablets: 2 of 24 clean.)
+
+
+# Kits built with the open notch (no closed pocket, no liner rib) even when pair-prone:
+# 'sambucol_open' (10 x 4.2 mm): in the closed pocket two tablets stood on edge against the
+# liner at the bottom of the pool through 16 pockets and the rock (seed 1051).
+FORCE_OPEN = {"sambucol_open"}
 
 
 def pair_prone(pill_id: str, notch_w: float) -> bool:

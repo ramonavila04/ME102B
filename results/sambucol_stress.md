@@ -50,3 +50,11 @@ tablet on edge is carried to the exit like the iron kit's) and shallow inboard (
 tablet beside it is not); or a stronger rock. The band height and mass of the real tablet are
 still assumed (ASSUMPTIONS.md P2), and the bench test will show how often real tablets stand
 on edge.
+
+## sambucol_step70: stepped notch (rejected)
+
+Full 3.75 mm depth in a rim band one tablet-thickness wide next to the wall, face stepped down
+0.92 mm inboard (70 % deep there). 3 tablets loaded, seeds 1060–1079: 58 / 60 ok, 1 double
+(seed 1063) and the empty that follows it. 4 tablets loaded, seeds 1030–1069: a miss at seed
+1031 (run stopped there). Worse than sambucol_s70 (599 / 600 in the full campaign), which
+stays the print set. (sambucol_step55 failed check_printability: 0.69 mm walls.)

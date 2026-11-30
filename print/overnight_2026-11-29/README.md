@@ -19,3 +19,42 @@ up together. In the 40-trial hard case (4 tablets) it gave 120/120 good doses, a
 119/120 for the 3.75 mm notch and 116/120 for the closed pocket (`results/sambucol_stress.md`).
 Files 02–05 are a matched set (the disc depth moves the back plate and stub); never mix them
 with another kit's. The 200-trial campaign runs overnight.
+
+## Assembly (one module, using the numbered parts)
+
+Before you start: press-fit checks on **01 fit coupon** (bearing pocket, insert hole, 1/4" bore,
+motor D-bore). If a fit is wrong, fix the slicer's hole compensation before going on.
+
+1. **Inserts.** 03 back plate: 4 × M3 × 6 heat-set inserts into the bosses on its back (stub
+   holes, flush with the boss ends) and 1 into the end of each motor post (2).
+2. **Bearings.** One R4-ZZ into the pocket in the front of 03, the other into the rear end of
+   its bearing tube. Push on the outer race only.
+3. **Disc and shaft.** Press 02 disc onto the shaft's front flat (shaft end flush with the top
+   of the disc's centre boss). Slide 07 spacer on behind the disc and pass the shaft through
+   both bearings from the front.
+4. **Shaft gear.** 07 rear spacer onto the shaft behind the rear bearing, then 07 shaft gear
+   (gear face toward the bearing). Hold the disc down, push the gear against the spacer and
+   tighten its M3 × 6 set screw (nut in the hub) onto the shaft's flat, 37.4 mm from the
+   shaft's front end. The disc turns freely with no end play you can feel.
+5. **Stub.** 04 stub onto the front of 03 with 4 × M3 × 12 into the inserts; its relief
+   groove goes over the exit hole (12 o'clock).
+6. **Motor.** 07 motor gear onto the gearmotor's D-shaft, flush with the shaft end, one drop of
+   CA on the flat. Motor into 07 motor mount (gearbox face against the front wall), 07 strap
+   over it with 2 × M2 × 8, then the mount onto the two posts with 2 × M3 × 12. Turn the disc
+   by hand: the gears mesh across their full width and the disc turns smoothly.
+7. **Beam break.** IR emitter and receiver into the two holes across the duct of 03.
+8. **Stand.** 03 (with everything on it) between the cheeks of 06 stand; 4 × M3 × 12
+   thread-forming screws through the cheeks into the four tabs. Drive each straight; stop
+   when snug.
+9. **Onto the deck.** New deck (09): 2 × M3 × 10 from above through the stand's ears into
+   M3 × 4 inserts pressed into the deck top. Your current V7 deck: 2 × M3 × 6 inserts into the
+   stand's two bosses from underneath, then the V7's 2 × M3 × 12 from under the deck.
+10. **Canister.** Dry-fit 05: its cap slab drops into the upper half of the stub's bore with
+    the key in the relief groove (it fits one way only, rim upright). Then glue it.
+11. **Chute set (08), if testing in the housing:** remove the V7 funnel; brackets onto the three
+    funnel posts with M3 × 16 (inserts in the brackets); lower the chute 40 mm behind its place,
+    slide it forward, screw it to the brackets (M3 × 16 countersunk at the sides, M3 × 12 at
+    the front); pill cup on the weighing tray (tare with the empty cup).
+
+Bench test first: with the module off the dispenser, run single indexes with 2–3 tablets
+loaded several times (the hardest case), then a full canister.

@@ -14,6 +14,6 @@ With plate A and the parts already printed (stub 04, canister 05, stand 06, chut
 module 1 is complete for the morning bench test. The pill-specific parts of modules 2–6
 (disc, back plate, stub, canister) wait until module 1 has been bench-tested.
 
-Morning order: assemble module 1 (`print/overnight_2026-11-29/README.md`, with the changes in
-`print/reprint_2026-11-30/README.md`), bench-test it with 2–3 tablets loaded, then a full
+Morning order: assemble module 1 with **`ASSEMBLY.md`** in this folder (it replaces the steps in
+`print/overnight_2026-11-29/README.md` and `print/reprint_2026-11-30/README.md`), bench-test it with 2–3 tablets loaded, then a full
 canister.

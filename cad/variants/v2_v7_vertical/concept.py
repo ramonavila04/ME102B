@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import importlib.util
 import math
+import numpy as np
 import sys
 from pathlib import Path
 
@@ -102,7 +103,7 @@ def _rings(pp, z_l, inset, lift, wall, chord=None):
     return cq.Wire.makePolygon(lo, close=True), cq.Wire.makePolygon(hi, close=True)
 
 
-def throat_and_canister(pp):
+def throat_and_canister(pp, return_inner=False):
     """Ruled throat from the stub's top opening (in the disc's tilted plane) up to the
     canister top. The inner loft runs 1 mm past both ends, so the cut opens them cleanly."""
     z0 = -pp["depth"] - b.RUN
@@ -124,6 +125,8 @@ def throat_and_canister(pp):
     # lined bore, so the rib's cut end is not left as a shelf at the joint
     liner = b.RIB_DEPTH if pp.get("closed") else 0.0
     inner = loft(z_l - 1.0, 0.0, 0.0, b.COVER_Y, 1.0, inset=liner)
+    if return_inner:
+        return inner
     throat = cq.Workplane(obj=outer).cut(cq.Workplane(obj=inner))
     return throat
 
@@ -205,6 +208,49 @@ def hub_clearance(pp, z_end):
     cone = cq.Solid.makeCone(hr, r_top, z_cone - hh, cq.Vector(0, 0, hh))
     tip = cq.Solid.makeCylinder(r_top, max(z_end - z_cone, 1.0), cq.Vector(0, 0, z_cone))
     return cyl.fuse(cone).fuse(tip)
+
+
+SCREW_EARS = True
+EAR_ANGLES = (225.0, 315.0)   # two of the stub's four flange bolts (local angle); a driver
+                              # reaches them along the bolt axis past the canister (45/135 do not)
+EAR_H = 5.0                   # ear thickness above the stub's top face
+EAR_D = 7.2                   # ear width (2 mm of plastic round the Ø3.4 hole)
+EAR_R_IN = 31.0               # inner end of the ear, inside the throat wall (bore 30.4)
+
+
+def canister_ears(pp):
+    """Positive lock, no glue (the 0.15 mm crush ribs did not hold). Two ears on the canister,
+    on the stub's top face over two of its flange bolts. Those two bolts become M3 × 30: through
+    the ear, down the outside of the stub (1.7 mm clear of its wall), through the flange and the
+    back plate into the same inserts. Module frame."""
+    z0 = -pp["depth"] - b.RUN
+    z_top = z0 + stub_l(pp)
+    ears = None
+    for a in EAR_ANGLES:
+        t = math.radians(a)
+        rm = 0.5 * (b.BOLT_R + EAR_R_IN)
+        ln = b.BOLT_R - EAR_R_IN + EAR_D
+        # 8° draft (narrower at the stub's face): the canister prints open top down, where
+        # walls parallel to the stub axis lean 40° from horizontal
+        dr = EAR_H * math.tan(math.radians(8.0))
+        e = (cq.Workplane("XY").workplane(offset=z_top).center(rm * math.cos(t), rm * math.sin(t))
+             .slot2D(ln - 2 * dr, EAR_D - 2 * dr, a).workplane(offset=EAR_H).slot2D(ln, EAR_D, a).loft())
+        # teardrop hole: the canister prints open top down, so this hole runs ~50° off
+        # vertical and its upper side would be a ceiling; the point faces print-up
+        cx, cy = b.BOLT_R * math.cos(t), b.BOLT_R * math.sin(t)
+        o = np.array(m.pt_module((0.0, 0.0, 0.0)))
+        up = -np.array([np.array(m.pt_module(e_))[2] - o[2] for e_ in ((1, 0, 0), (0, 1, 0))])  # module −z, local xy
+        up = up / np.linalg.norm(up)
+        px, py = -up[1], up[0]
+        r = 1.7
+        tip = (cx + up[0] * r * math.sqrt(2), cy + up[1] * r * math.sqrt(2))
+        side = [(cx + px * r / math.sqrt(2) + up[0] * r / math.sqrt(2), cy + py * r / math.sqrt(2) + up[1] * r / math.sqrt(2)),
+                (cx - px * r / math.sqrt(2) + up[0] * r / math.sqrt(2), cy - py * r / math.sqrt(2) + up[1] * r / math.sqrt(2))]
+        tri = cq.Workplane("XY").workplane(offset=z_top - 1).polyline([side[0], tip, side[1], (cx, cy)]).close().extrude(EAR_H + 2)
+        e = e.cut(cq.Workplane("XY").workplane(offset=z_top - 1).center(cx, cy).circle(r).extrude(EAR_H + 2)).cut(tri)
+        ears = e if ears is None else ears.union(e)
+    ears = m.to_module(ears.intersect(envelope_local()))
+    return ears.cut(cq.Workplane(obj=throat_and_canister(pp, return_inner=True)))
 
 
 SKIM_Z = {"sjw_skim": 5.5}   # skimmer underside above the disc face, per kit
@@ -343,6 +389,8 @@ def export_print(kit: str, out: Path):
     off = float(np.dot(nrm, np.array(m.pt_module((0.0, 0.0, z_top)))))
     throat = M(_mesh(throat_and_canister(pp))).trim_by_plane(nrm.tolist(), off)
     can = throat + M(_mesh(cap_slab(pp))) + M(_mesh(crush_ribs(pp)))
+    if SCREW_EARS:
+        can = can + M(_mesh(canister_ears(pp)))
     mm = can.to_mesh()
     t = trimesh.Trimesh(mm.vert_properties[:, :3], mm.tri_verts)
     t.merge_vertices()

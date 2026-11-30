@@ -10,7 +10,7 @@ reprint notes. Picture of the parts: `print/parts_sheet.png` and `print/module_e
 | 02 | Disc (Sambucol, 8 notches) | **30 Nov** `1_module1_reprint/02_disc_sambucol_s70_BOMshaft.stl` | D-bore for the BOM shaft. The 29 Nov disc does not fit it |
 | 03 | Back plate (opaque) | **30 Nov** `1_module1_reprint/03_backplate_sambucol_s70_OPAQUE.stl` | pockets for the BOM flanged bearings |
 | 04 | Stub | **29 Nov** `2_module_x1/04_stub_sambucol_s70.stl` | unchanged; no new stub needed for the crush ribs |
-| 05 | Canister | **30 Nov** `1_module1_reprint/05_canister_sambucol_s70_crushribs_FLIP_open_top_down.stl` | four crush ribs, no glue |
+| 05 | Canister | **1 Dec** `print/reprint_2026-12-01/05_canister_sambucol_s70_screw_ears_FLIP_open_top_down.stl` | two screw ears: held by 2 × M3 × 30, no glue (the 30 Nov crush-rib canister does not hold) |
 | 06 | Stand | **29 Nov** `2_module_x1/06_stand.stl` (or one from `2_modules2-6_x5`) | unchanged |
 | 07 | Shaft gear | **29 Nov** `2_module_x1/07_shaft_gear.stl` (or one from `2_modules2-6_x5`) | unchanged |
 | 07 | Motor mount, strap | **30 Nov** `1_module1_reprint/` | strap takes M3 × 8 |
@@ -29,7 +29,8 @@ depth sets where the back plate and stub sit, so never mix kits.
 | Flanged bearing, McMaster 6383K213 (BOM): 1/4" bore, 11/16" OD, flange Ø20.4 × 1.1 | 2 |
 | Pololu gearmotor with encoder (#5229) | 1 |
 | M3 × 6 heat-set inserts (OD 5): 4 in the back plate's stub bosses, 2 in the motor posts | 6 |
-| M3 × 12 socket screws: stub to back plate (4), motor mount to posts (2) | 6 |
+| M3 × 12 socket screws: stub to back plate (2), motor mount to posts (2) | 4 |
+| **M3 × 30** socket screws (M3 × 35 also fits): canister ears through the stub flange into the back plate | 2 |
 | M3 × 12 thread-forming screws (or M3 × 12 socket screws driven straight into the pilots): stand to back plate | 4 |
 | M3 × 8 screws, strap to motor mount | 2 |
 | M3 × 6 set screw + M3 nut, shaft gear | 1 each |
@@ -60,8 +61,9 @@ No glue anywhere.
    gear's M3 × 6 set screw (nut in the hub) onto the shaft's flat. The disc turns freely, with
    no end play you can feel and a visible gap (about 0.4 mm) between the disc and the back
    plate. Optional: the collar behind the gear.
-6. **Stub.** 04 onto the front of 03 with 4 × M3 × 12 into the inserts, its relief groove over
-   the exit hole (12 o'clock).
+6. **Stub.** 04 onto the front of 03, its relief groove over the exit hole (12 o'clock). Put
+   M3 × 12 screws only in the **two flange holes nearest the relief groove**; leave the two
+   holes on the far side (away from the groove) empty: the canister's screws go there.
 7. **Motor.** Slide 07 motor gear onto the motor's D-shaft, flush with the shaft end. The
    flat drives it; at the coupon's "35" fit it can slide along the shaft, so if it creeps
    off the end during the test, a drop of CA (when you have some) or a wrap of tape on the
@@ -75,9 +77,11 @@ No glue anywhere.
     inserts in the deck top. Current V7 deck: 2 × M3 × 6 inserts into the stand's two bosses
     from underneath, then the V7's 2 × M3 × 12 from under the deck. For the bench test, the
     stand can just sit on the table.
-11. **Canister.** 05's cap slab goes into the upper half of the stub's bore with its key in
-    the relief groove (fits one way only, rim upright). Push it down firmly: the four crush
-    ribs grip the bore. It pulls off for cleaning. Don't lift the module by the canister.
+11. **Canister.** Its cap slab goes into the upper half of the stub's bore with the key in the
+    relief groove (fits one way only, rim upright); the two ears land over the two empty
+    flange holes. Drive 2 × M3 × 30 straight down through the ears, past the outside of the
+    stub, through the flange into the back plate's inserts. Snug, not tight (PLA ears).
+    To clean: two screws out, canister off.
 12. **Chute set (08), only in the housing:** take out the V7 funnel; brackets onto the three
     funnel posts with M3 × 16 (inserts in the brackets); lower the chute in 40 mm behind its
     place, slide it forward and screw it to the brackets (M3 × 16 countersunk at the sides,

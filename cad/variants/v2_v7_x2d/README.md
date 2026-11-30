@@ -87,7 +87,7 @@ panel and weighing station from the team's Onshape model.
 | M3 × 6 heat-set inserts: back plate (4 stub bosses, 2 motor posts); stand (2, only for the old deck) | 6 (+2) |
 | M3 × 12 socket screws: stub to back plate (4), motor mount to posts (2) | 6 |
 | M3 × 6 set screw + M3 nut, shaft gear | 1 each |
-| M2 × 8 self-tapping screws, strap | 2 |
+| M3 × 8 self-tapping screws, strap | 2 |
 | IR break-beam pair, 3 mm | 1 |
 
 ## Which Sambucol disc
@@ -125,7 +125,7 @@ partner's Arduino sketch (`prototype/2026-11-26/firmware/Motor_Feather_V2`), set
    set screw on the flat at 37.4 mm. The disc turns freely with no end play.
 3. Stub onto the back plate (4 × M3 × 12, relief groove over the exit hole).
 4. Motor gear on the motor shaft (flush, one drop of CA); motor in the mount; strap
-   (2 × M2 × 8); mount onto the posts (2 × M3 × 12). Turn the disc by hand: full-width mesh.
+   (2 × M3 × 8); mount onto the posts (2 × M3 × 12). Turn the disc by hand: full-width mesh.
 5. Back plate into the stand between the cheeks; 4 × M3 × 12 thread-forming screws through the
    cheeks into the tabs (drive each straight; stop when snug).
 6. Stand onto the deck: 2 × M3 × 10 from above through the ears (new deck), or the V7's

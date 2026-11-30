@@ -76,7 +76,9 @@ LABEL_H, LABEL_DEPTH = 3.6, 0.6   # kit name debossed on the back plate and hopp
 MOTOR_LEN = 35.0                  # gearbox + motor + encoder
 SLEEVE_L = 24.0                   # motor channel length (grips gearbox and can)
 SLEEVE_WALL = 2.0
-EAR = 5.0                         # strap ear width
+EAR = 7.0                         # strap ear width (7: 2.25 mm round an M3 pilot; was 5 for M2)
+STRAP_PILOT_R, STRAP_CLEAR_R = 1.25, 1.7   # M3 thread-forming into the ears, through the strap
+                                  # (the team has no M2 screws; M3 is in the BOM kit)
 PLATE_TRIM = 34.0                 # back plate and hopper flange trimmed to |x| ≤ this
 TAB_X = (24.0, 29.0)              # stand tabs behind the plate, local |x|
 TAB_Y = (-16.0, -3.0)             # on the low side, clear of the hopper bolt inserts
@@ -341,12 +343,12 @@ def make_motor_mount() -> cq.Workplane:
         blk = blk.union(_box(sx * x_o if sx > 0 else -POST_XY[0] - 4, POST_XY[0] + 4 if sx > 0 else -x_o,
                              -4, 4, -4, 0))
         blk = blk.cut(cq.Workplane("XY").workplane(offset=-5).center(sx * POST_XY[0], 0).circle(1.7).extrude(6))
-    # strap ears on the open side, M2 pilot holes along y (teardrop roof toward −z, which
+    # strap ears on the open side, M3 pilot holes along y (teardrop roof toward −z, which
     # is up when printed front wall down)
     ear_x = xh + SLEEVE_WALL + EAR / 2
     for sx in (-1, 1):
         blk = blk.union(_box(sx * ear_x - EAR / 2, sx * ear_x + EAR / 2, -yh, -yh + 6, -MOUNT_L, 0))
-        xc, zc, r = sx * ear_x, -MOUNT_L / 2 - 1, 0.8
+        xc, zc, r = sx * ear_x, -MOUNT_L / 2 - 1, STRAP_PILOT_R
         blk = blk.cut(cq.Workplane("XZ").workplane(offset=yh + 1).center(xc, zc).circle(r).extrude(-8))
         blk = blk.cut(cq.Workplane("XZ").workplane(offset=yh + 1)
                       .polyline([(xc - r * 0.7071, zc - r * 0.7071), (xc, zc - r * 1.5),
@@ -360,13 +362,13 @@ STRAP_SQUEEZE = 0.6               # clamp interference: the rib stops the strap 
 def make_strap() -> cq.Workplane:
     """Plate over the open side of the motor mount, modelled with the motor-side face at
     z=0. A rib on that face reaches RUN + STRAP_SQUEEZE below it, so it presses on the
-    motor before the plate reaches the ears: tightening the two M2 screws clamps the motor
+    motor before the plate reaches the ears: tightening the two M3 screws clamps the motor
     against the channel floor and the friction holds it along its axis (the spur gears put
     no axial load on it; its own weight along the axis is about 0.1 N)."""
     gw, gh = b.GEARBOX
     xe = gw / 2 + b.RUN + SLEEVE_WALL + EAR / 2
     plate = (cq.Workplane("XY").rect(2 * xe + 6, 6).extrude(3.0)
-             .cut(cq.Workplane("XY").workplane(offset=-1).pushPoints([(-xe, 0), (xe, 0)]).circle(1.1).extrude(5)))
+             .cut(cq.Workplane("XY").workplane(offset=-1).pushPoints([(-xe, 0), (xe, 0)]).circle(STRAP_CLEAR_R).extrude(5)))
     rib = cq.Workplane("XY").rect(gw - 2.0, 6).extrude(-(b.RUN + STRAP_SQUEEZE))
     return plate.union(rib)
 

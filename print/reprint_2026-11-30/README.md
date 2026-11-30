@@ -2,7 +2,7 @@
 
 Your bearings (BOM, McMaster 6383K213) are 1/4" bore × 11/16" OD (17.5 mm measured) and
 flanged; the first set was drawn for an R4-ZZ (5/8" OD), which is not what was bought. The
-motor gear's bore was too tight for the 3 mm D-shaft. Reprint these four; every other part
+motor gear's bore was too tight for the 3 mm D-shaft. Reprint these six; every other part
 from the overnight set is unchanged and still good.
 
 | File | Replaces | Change |
@@ -10,6 +10,7 @@ from the overnight set is unchanged and still good.
 | `01_fit_coupon_BOM_bearing.stl` | 01 | bearing pockets Ø17.46 + 0 / 0.1 / 0.2 / 0.3 with a seat for the Ø20.4 × 1.1 flange; motor bores +0.15 / 0.25 / 0.35 |
 | `03_backplate_sambucol_s70_OPAQUE.stl` | 03 | bearing pockets for the BOM bearing: front one has a conical seat for its flange, the tube is bored straight through (the flanges locate both bearings) |
 | `07_motor_gear.stl` | 07 motor gear | bore Ø3.30, 2.80 across the flat (was 3.10 / 2.60) |
+| `07_motor_mount.stl`, `07_strap.stl` | 07 motor mount, strap | strap screws are now M3 × 8 (you have no M2): Ø3.4 holes in the strap, Ø2.5 pilots in wider (7 mm) ears |
 | `07_rear_spacer.stl` | 07 rear spacer | 1.1 mm longer, so the shaft gear clears the rear bearing's flange |
 
 Print the coupon first and check: the bearing presses in by thumb or vice and stays, its

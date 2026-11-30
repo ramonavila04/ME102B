@@ -40,7 +40,7 @@ motor D-bore). If a fit is wrong, fix the slicer's hole compensation before goin
    groove goes over the exit hole (12 o'clock).
 6. **Motor.** 07 motor gear onto the gearmotor's D-shaft, flush with the shaft end, one drop of
    CA on the flat. Motor into 07 motor mount (gearbox face against the front wall), 07 strap
-   over it with 2 × M2 × 8, then the mount onto the two posts with 2 × M3 × 12. Turn the disc
+   over it with 2 × M3 × 8, then the mount onto the two posts with 2 × M3 × 12. Turn the disc
    by hand: the gears mesh across their full width and the disc turns smoothly.
 7. **Beam break.** IR emitter and receiver into the two holes across the duct of 03.
 8. **Stand.** 03 (with everything on it) between the cheeks of 06 stand; 4 × M3 × 12

@@ -131,8 +131,8 @@ partner's Arduino sketch (`prototype/2026-11-26/firmware/Motor_Feather_V2`), set
 6. Stand onto the deck: 2 × M3 × 10 from above through the ears (new deck), or the V7's
    2 × M3 × 12 from below (old deck).
 7. Canister: cap slab into the stub's upper bore with its key in the relief groove (fits one
-   way). No glue needed: gravity seats it (64 % of its weight acts along the bore into the
-   stub) and it lifts off for cleaning.
+   way). No glue needed: four crush ribs on the slab (0.15 mm into the bore) hold it by friction; gravity also seats it (64 % of its weight acts along the bore into the
+   stub). It pulls off for cleaning; your current stub needs no change.
 
 ## Open
 

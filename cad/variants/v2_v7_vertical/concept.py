@@ -205,12 +205,13 @@ def export_sim(kit: str, out: Path):
 
 
 # ------------------------------------------------------------------ canister lock
-# Crush ribs: no glue, no screws. Three thin ribs on the cap slab's curved edge stand
+# Crush ribs: no glue, no screws. Four thin ribs on the cap slab's curved edge stand
 # RIB_INTERF proud of the stub's bore; pressed in, they deform and hold the canister by
 # friction (gravity already seats it). They follow the slab's 8° draft, so the grip builds as
 # it goes in and the canister prints with no support. Print files only: the ribs press into
 # the bore wall, nowhere near the pill path, so the simulation's cap is unchanged.
-RIB_ANGLES = (35.0, 145.0, 90.0)   # local angle on the slab arc (90 = top, beside the key)
+RIB_ANGLES = (30.0, 50.0, 130.0, 150.0)   # local angle on the slab arc; the exit relief (about
+                                          # 57–123°) is wider than the bore, a rib there would not grip
 RIB_W, RIB_INTERF = 1.2, 0.15
 
 
@@ -267,6 +268,12 @@ def export_print(kit: str, out: Path):
     can = throat + M(_mesh(cap_slab(pp))) + M(_mesh(crush_ribs(pp)))
     mm = can.to_mesh()
     t = trimesh.Trimesh(mm.vert_properties[:, :3], mm.tri_verts)
+    t.merge_vertices()
+    if not t.is_watertight:   # a rib edge touching the slab along a line: re-run through Manifold once
+        mm = max(M(t).decompose(), key=lambda x: x.volume()).to_mesh()
+        t = trimesh.Trimesh(mm.vert_properties[:, :3], mm.tri_verts)
+        t.merge_vertices()
+    assert t.is_watertight, "canister mesh not watertight"
     t.export(out / "canister.stl")
     cq.exporters.export(stub(pp), str(out / "stub.stl"), tolerance=0.03, angularTolerance=0.08)
     man = dict(variant="v2_v7_vertical", pill=kit, parts=[

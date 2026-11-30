@@ -12,7 +12,7 @@ from the overnight set is unchanged and still good.
 | `07_motor_gear.stl` | 07 motor gear | bore +0.35 over the 3 mm D-shaft (your coupon's "35" hole) |
 | `07_spacer.stl` | 07 front spacer | bore +0.30 over the 1/4" shaft (slides freely, coupon "0.3"); Ø9.2 outside |
 | `07_motor_mount.stl`, `07_strap.stl` | 07 motor mount, strap | strap screws are now M3 × 8 (you have no M2): Ø3.4 holes in the strap, Ø2.5 pilots in wider (7 mm) ears |
-| `05_canister_sambucol_s70_crushribs_FLIP_open_top_down.stl` | 05 canister | three crush ribs on the cap slab: press it into the stub and it holds by friction, no glue (flip: open top on the bed) |
+| `05_canister_sambucol_s70_crushribs_FLIP_open_top_down.stl` | 05 canister | four crush ribs on the cap slab (0.15 mm into the bore, all clear of the relief groove): press it into the stub and it holds by friction, no glue (flip: open top on the bed) |
 | `07_rear_spacer.stl` | 07 rear spacer | bore +0.30 (slides), Ø9.2 outside, 1.1 mm longer, so the shaft gear clears the rear bearing's flange |
 
 Print the coupon first and check: the bearing presses in by thumb or vice and stays, its

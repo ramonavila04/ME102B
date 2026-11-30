@@ -50,7 +50,7 @@ motor D-bore). If a fit is wrong, fix the slicer's hole compensation before goin
    M3 × 4 inserts pressed into the deck top. Your current V7 deck: 2 × M3 × 6 inserts into the
    stand's two bosses from underneath, then the V7's 2 × M3 × 12 from under the deck.
 10. **Canister.** Fit 05: its cap slab drops into the upper half of the stub's bore with the
-    key in the relief groove (it fits one way only, rim upright). **No glue needed.** Push it down firmly: three crush ribs on the cap slab grip the stub's bore (it comes off again with a firm pull). Even without them, about
+    key in the relief groove (it fits one way only, rim upright). **No glue needed.** Push it down firmly: four crush ribs on the cap slab (at 30°, 50°, 130°, 150°, clear of the exit-relief groove) grip the stub's bore (it comes off again with a firm pull). Even without them, about
     64 % of its weight pushes it into the stub along the bore axis, the slab stops it sliding
     sideways, the key stops it turning, and its centre of mass sits well inside the seat
     (7.7 mm from the axis, seat radius 32.8 mm; with 30 tablets in it, closer still). It

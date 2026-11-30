@@ -579,6 +579,7 @@ def run_trial(spec_fn, pill_id: str, seed: int, cycles: int = 3, record: bool = 
         jam = False
         steps = 0
         rock_after = int(spec["drive"].get("rock_after", 0))
+        rock_pitches = float(spec["drive"].get("rock_pitches", 1.0))   # how far back a rock goes
         while steps < max_steps and cnt == 0 and not jam:
             if rock_after and steps and steps % rock_after == 0:
                 # rock (firmware MECH_ROCK_AFTER): after rock_after empty indexes, back the disc
@@ -586,7 +587,7 @@ def run_trial(spec_fn, pill_id: str, seed: int, cycles: int = 3, record: bool = 
                 # tablet standing on edge in the pool is dragged the other way and falls flat.
                 for sgn in (-1, 1):
                     ts = data.time
-                    drive.index = sgn * index_fwd
+                    drive.index = sgn * index_fwd * rock_pitches
                     drive.start_move(ts)
                     c1, l1, jam = step(ts + drive.move_time(), moving=True)
                     if not jam:

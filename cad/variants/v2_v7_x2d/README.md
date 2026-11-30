@@ -23,7 +23,7 @@ Checks (all scripted, results below were run on this geometry):
 | Stand vs its own module, both neighbours, V7 shell, screen panel, weighing station | no overlap; 3.0 mm between neighbouring stands |
 | Tool access | a straight driver reaches both ear screws from above past the canister, disc and both neighbours; all four cheek screws from the side (bench assembly, before the module goes on the deck) |
 | Lower body | the lobe lowers straight in from 40 mm without touching; no overlap with the weighing station, screen panel, shell, deck, chute, cup or brackets (one 52 mm³ overlap with the funnel posts is in the original V7 model too) |
-| Shaft | the module needs the 1/4" shaft to have a flat under the disc (0–8.4 mm from the front end) and one at 37.4 mm for the gear's set screw. **Longer shafts fit uncut**: 47.5 and 57.15 mm both clear everything (the extra length sits behind the gear hub) |
+| Shaft | BOM shaft, McMaster 8632T139 (1/4" D-profile, 11/17 order): its flat runs the whole length, so the disc's D-bore and the gear's set screw seat anywhere. Cut it to about 41 mm; longer (47.5, 57 mm checked) clears everything, the extra sitting behind the gear hub |
 
 ## Are printed gears the right choice? (first principles)
 
@@ -78,7 +78,7 @@ panel and weighing station from the team's Onshape model.
 
 | Item | Qty |
 | --- | --- |
-| 1/4" shaft: your existing one if it has the two flats above (no cutting) | 1 |
+| 1/4" D-profile shaft, McMaster 8632T139 (BOM, 11/17), cut to about 41 mm | 1 |
 | R4-ZZ bearing | 2 |
 | Pololu gearmotor (your existing #5229) | 1 |
 | M3 × 12 thread-forming screws for plastic (stand to back-plate tabs) | 4 |
@@ -120,7 +120,7 @@ partner's Arduino sketch (`prototype/2026-11-26/firmware/Motor_Feather_V2`), set
 
 1. Inserts: 4 in the stub bosses and 2 in the motor posts of the back plate (flush); for the
    new deck, the 12 M3 × 4 inserts from its top face.
-2. Bearings into the back plate; disc pressed on the shaft's front flat (shaft end flush with
+2. Bearings into the back plate; disc pressed on the D-shaft (flat in the disc's D-bore; shaft end flush with
    the disc boss); front spacer; shaft through both bearings; rear spacer; shaft gear with its
    set screw on the flat at 37.4 mm. The disc turns freely with no end play.
 3. Stub onto the back plate (4 × M3 × 12, relief groove over the exit hole).

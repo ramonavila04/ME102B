@@ -66,7 +66,9 @@ SHAFT_D, SHAFT_FLAT = 3.0, 2.5  # Pololu micro-gearmotor D shaft (Ø3, 2.5 acros
 DRIVE_D = 6.35         # 1/4" drive shaft
 SHAFT_SLIDE, SHAFT_SNUG = 0.30, 0.20   # bore over the 1/4" shaft, on the diameter, from the team's
                                       # fit coupon (X2D): +0.30 runs free (spacers), +0.20 is snug (disc, gear)
-DRIVE_FLAT = 5.75      # across the flat filed on the shaft's front 10 mm (0.6 mm deep)
+DRIVE_FLAT = 5.92      # across the flat of the team's BOM shaft, McMaster 8632T139 (1/4" D-profile,
+                       # 12 in, 11/17 order): its 1/8"-wide flat is 0.43 mm deep (listing; not measured).
+                       # Was 5.75 for a hand-filed flat.
 DRIVE_LEN = 57.15      # 2-1/4" shaft
 BRG_OD, BRG_W = 17.4625, 6.35  # team BOM bearing, McMaster 6383K213: 1/4" bore × 11/16" OD (17.5 mm
                                # measured by the team) × 1/4" wide (width: listing, not measured)
@@ -508,10 +510,10 @@ def make_disc(pp: dict) -> cq.Workplane:
     # D-bore through boss and disc (through the cone too: no blind ceiling to bridge)
     hub_top = (pp["hub_h"] + (pp["hub_r"] - 4.0) * math.tan(math.radians(LONG_CONE_DEG))) if pp.get("hub_r", 0.0) > 0 else 0.0
     h_tot = t + max(boss_h, pp.get("cone_h", 0.0), hub_top)
-    bore = (cq.Workplane("XY").workplane(offset=-t - 1).circle(DRIVE_D / 2 + 0.05)
+    bore = (cq.Workplane("XY").workplane(offset=-t - 1).circle(DRIVE_D / 2 + SHAFT_SNUG / 2)
             .extrude(h_tot + 2))
     flat_cut = (cq.Workplane("XY").workplane(offset=-t - 1)
-                .center(DRIVE_FLAT - DRIVE_D / 2 + 0.05 + 2, 0).rect(4, 8).extrude(h_tot + 2))
+                .center(DRIVE_FLAT - DRIVE_D / 2 + SHAFT_SNUG / 2 + 2, 0).rect(4, 8).extrude(h_tot + 2))
     disc = disc.cut(bore.cut(flat_cut))
     return disc
 

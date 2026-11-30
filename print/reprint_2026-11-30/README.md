@@ -22,8 +22,9 @@ which one fitted and the back plate and gear are regenerated to match.
 Assembly changes:
 - **Front bearing:** press it in from the disc side, flange first into the conical seat.
 - **Rear bearing:** press it in from the back, until its flange sits on the end of the tube.
-- **Shaft:** the BOM 1/4" D-profile shaft has its flat along its whole length, so there are no
-  flats to file. Cut it to about 41 mm or use it longer: extra length just sits behind the
+- **Shaft:** the BOM 1/4" D-profile shaft (McMaster 8632T139, 11/17 order) has its flat along
+  its whole length, so there are no flats to file. Its flat is 1/8" wide, about 5.9 mm across
+  (listing); the disc's D-bore is cut for that (the next disc file). Cut it to about 41 mm or use it longer: extra length just sits behind the
   shaft gear.
 - **Optional collar:** a BOM shaft collar (9414T6) behind the shaft gear adds a second grip.
 

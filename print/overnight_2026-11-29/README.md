@@ -29,13 +29,13 @@ motor D-bore). If a fit is wrong, fix the slicer's hole compensation before goin
    holes, flush with the boss ends) and 1 into the end of each motor post (2).
 2. **Bearings.** One R4-ZZ into the pocket in the front of 03, the other into the rear end of
    its bearing tube. Push on the outer race only.
-3. **Disc and shaft.** Press 02 disc onto the shaft's front flat (shaft end flush with the top
+3. **Disc and shaft.** Cut the BOM 1/4" D-shaft (McMaster 8632T139) to about 41 mm. Press 02
+   disc onto it, flat into the D-bore (shaft end flush with the top
    of the disc's centre boss). Slide 07 spacer on behind the disc and pass the shaft through
    both bearings from the front.
 4. **Shaft gear.** 07 rear spacer onto the shaft behind the rear bearing, then 07 shaft gear
    (gear face toward the bearing). Hold the disc down, push the gear against the spacer and
-   tighten its M3 × 6 set screw (nut in the hub) onto the shaft's flat, 37.4 mm from the
-   shaft's front end. The disc turns freely with no end play you can feel.
+   tighten its M3 × 6 set screw (nut in the hub) onto the shaft's flat. The disc turns freely with no end play you can feel.
 5. **Stub.** 04 stub onto the front of 03 with 4 × M3 × 12 into the inserts; its relief
    groove goes over the exit hole (12 o'clock).
 6. **Motor.** 07 motor gear onto the gearmotor's D-shaft, flush with the shaft end, one drop of

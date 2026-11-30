@@ -58,7 +58,7 @@ the disc): vertical baseline ~7 per pour, leaning hopper ~3.3.
 | Mouth edge | Near the disc per pour | 12 loaded (24 seeds) |
 | --- | --- | --- |
 | −18, −12 | **0**: every capsule arches 20–37 mm up in the throat; nothing feeds | not run |
-| 0 | 3.5, none standing | 2 failing trials in ~9 valid (double + jam; jam) |
+| 0 | 3.5, none standing | **14 / 17** valid trials (3 failing: 1038 double + jam, 1043 jam, 1051 jam; 7 seeds could not place 12) |
 | +6 | 5, 20 % standing | 2 failing of 3 (stopped) |
 
 Lowering the mouth cuts the crowd but does not make the vertical canister reliable for
@@ -68,6 +68,14 @@ is below the bore's centre; the throat now gets the cap's cone clearance.
 ## Shorter leaning hopper (exploration, `V2_HOPPER_DEPTH`)
 
 The leaning hopper (70 mm) is the capsule setup that works (40/40 at 4, 19/20 at 12) but
-reaches 148 mm from the enclosure axis. A 55 mm hopper (`sjw_h55`) reaches 136 mm; its
-12-capsule stress is running. (45 mm failed to build: the hopper end coincides with the
+reaches 148 mm from the enclosure axis. A 55 mm hopper (`sjw_h55`) reaches 136 mm, but 12
+capsules overflow it: a capsule was lost in the pour in each of the first 4 trials (plus one
+double). Stopped; 12 capsules need the 70 mm hopper.
+
+## Status (1 Dec)
+
+**Use the leaning 70 mm hopper kit (`print/sjw_test_2026-12-01/`) for capsules.** Every
+vertical-canister variant tried (skimmer, longer stub, four mouth edges) is less reliable at 12
+capsules; the best, mouth edge 0, is 14/17. Next idea (from the team's early V2): axial
+"arrow" pockets that take a capsule end-first, the pose the vertical canister delivers. (45 mm failed to build: the hopper end coincides with the
 bore's anti-arch break at 45 mm.)

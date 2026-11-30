@@ -1,0 +1,20 @@
+# Motor gear fit set (1 Dec)
+
+Two gears at +0.35 were too tight on the motor's 3 mm D-shaft, although the coupon's "35"
+hole fitted: solid gears at fine layers shrink their holes more than the 15 % coupon, and the
+squashed first layer narrows the entry. These four have a 0.5 mm lead-in chamfer at both
+ends of the bore and step up the clearance. Tell the dots apart on the top face:
+
+| File | Dots | Bore (on Ø3 / 2.5 across the flat) |
+| --- | --- | --- |
+| `motor_gear_bore_035_1dot.stl` | 1 | +0.35 (as before, now with the lead-in) |
+| `motor_gear_bore_045_2dot.stl` | 2 | +0.45 |
+| `motor_gear_bore_055_3dot.stl` | 3 | +0.55 |
+| `motor_gear_bore_065_4dot.stl` | 4 | +0.65 |
+
+Print all four on one plate, flat (as saved), same settings as before (100 % infill,
+0.12–0.16 mm layers). Use the tightest one that pushes on by hand. The D-flat drives it; tell
+Claude which one fitted and the default gear is set to it.
+
+Rescuing the gears you already have: twist a 1/8" (3.2 mm) or 3.3 mm drill bit through the
+bore by hand (no drill), then shave the flat face lightly with a hobby knife.

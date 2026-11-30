@@ -198,14 +198,27 @@ def make_rear_spacer() -> cq.Workplane:
     return cq.Workplane("XY").circle(4.6).circle(b.DRIVE_D / 2 + b.SHAFT_SLIDE / 2).extrude(GEAR_GAP)
 
 
-def make_motor_gear() -> cq.Workplane:
-    """Gear on the gearmotor's 3 mm D-shaft: light press fit, one drop of CA on the flat."""
+MOTOR_BORE_CHAMFER = 0.5     # 45° lead-in at both ends of the motor-gear bore
+
+def make_motor_gear(clear: float = MOTOR_BORE_CLEAR) -> cq.Workplane:
+    """Gear on the gearmotor's 3 mm D-shaft. The team's coupon took the shaft at +0.35, but two
+    gears printed at +0.35 (100 % infill, fine layers, face down) were too tight: solid,
+    fine-layer prints close holes more than the 15 % coupon, and the first layer's squash
+    narrows the entry. Both ends get a 45° lead-in; `motor_gear_fit/` has a bore set."""
     g = _involute_gear(GEAR_Z, GEAR_M, GEAR_W).translate((0, 0, -GEAR_W))
-    c = MOTOR_BORE_CLEAR / 2
-    bore = cq.Workplane("XY").workplane(offset=-GEAR_W - 1).circle(b.SHAFT_D / 2 + c).extrude(GEAR_W + 2)
+    c = clear / 2
+    r = b.SHAFT_D / 2 + c
+    bore = cq.Workplane("XY").workplane(offset=-GEAR_W - 1).circle(r).extrude(GEAR_W + 2)
     flat = (cq.Workplane("XY").workplane(offset=-GEAR_W - 1)
             .center(b.SHAFT_FLAT - b.SHAFT_D / 2 + c + 2, 0).rect(4, 6).extrude(GEAR_W + 2))
-    return g.cut(bore.cut(flat))
+    g = g.cut(bore.cut(flat))
+    ch = MOTOR_BORE_CHAMFER
+    for z0, up in ((-GEAR_W, True), (0.0, False)):
+        cone = cq.Solid.makeCone(r + ch + 0.01, r - 0.01, ch + 0.02,
+                                 cq.Vector(0, 0, z0 - 0.01 if up else z0 + 0.01),
+                                 cq.Vector(0, 0, 1 if up else -1))
+        g = g.cut(cq.Workplane(obj=cone))
+    return g
 
 
 # ----------------------------------------------------------------- back plate

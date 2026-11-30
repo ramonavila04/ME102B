@@ -67,3 +67,16 @@ BOM bearing/shaft geometry frozen for the whole run: **199 / 200 trials, 599 / 6
 well, so the double is not caused by the earlier rock. A double is caught by the beam count and
 the scale (firmware DOUBLE). (One pool worker was killed for memory at 190 trials; the run was
 resumed on the same geometry.)
+
+## Fuller canister: 50 tablets loaded (9 trials, seeds 4000–4008)
+
+Same module and geometry, 50 tablets poured in (a taller spawn column; scratchpad
+`hifill.py`): **8 / 9 trials clean, 25 / 26 dispenses ok, 1 jam** (seed 4000, dose 2): a
+tablet in a pocket pinched against the bore wall at the bottom of the pool (273°, 2 mm off
+the disc face) under the weight of the full pile. The simulator counts any stall as a jam; the
+firmware's reverse-and-retry is not credited. No jam was seen at 3–20 tablets (200 trials).
+
+Capacity: in a 150-tablet pour all 150 settled below the rim (top at 123 mm of the 147.5 mm
+rim, still settling); the space to the rim is 185 cm³ including the bore, about 230 tablets.
+
+For the functionality test: load about 20 tablets (the range the 200-trial campaign covers).

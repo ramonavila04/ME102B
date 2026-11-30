@@ -13,7 +13,11 @@ the campaigns: a stall is a jam, with no credit for the firmware's reverse-and-r
 | --- | --- | --- |
 | `sjw`: vertical canister, 20 mm stub | 39 / 40 (1 jam, seed 1045) | **8 / 12** (2 doubles, 2 jams) |
 | `sjw` on the **leaning V2 hopper** (`v2_v7_module`) | **40 / 40** | (spawn limits; see below) |
+| — at **12 loaded** (the campaign's maximum for capsules; 24 seeds) | vertical: **7 failing trials of ~14** valid (3 doubles, 5 jams; stopped); leaning hopper: **19 / 20** (1 double) | |
 | `sjw_skim`: skimmer over the bore's upper half | 3 jams in ~25 (stopped) | jammed in both of the first 2 (stopped) |
+
+Seeds where 12 capsules could not be placed at the start (a spawn limit, not an outcome) are
+left out.
 
 ## What fails, and why (from replays)
 

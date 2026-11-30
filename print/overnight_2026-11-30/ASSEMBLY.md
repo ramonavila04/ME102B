@@ -55,8 +55,10 @@ No glue anywhere.
    collar behind the gear.
 6. **Stub.** 04 onto the front of 03 with 4 × M3 × 12 into the inserts, its relief groove over
    the exit hole (12 o'clock).
-7. **Motor.** Push 07 motor gear onto the motor's D-shaft, flush with the shaft end (it is a
-   press fit; no glue). Motor into 07 motor mount, gearbox face against the front wall; 07
+7. **Motor.** Slide 07 motor gear onto the motor's D-shaft, flush with the shaft end. The
+   flat drives it; at the coupon's "35" fit it can slide along the shaft, so if it creeps
+   off the end during the test, a drop of CA (when you have some) or a wrap of tape on the
+   shaft holds it. Motor into 07 motor mount, gearbox face against the front wall; 07
    strap over it with 2 × M3 × 8; mount onto the two posts with 2 × M3 × 12. Turn the disc by
    hand: the gears mesh across their full width and turn smoothly.
 8. **Beam break.** IR emitter and receiver into the two holes across the duct of 03.

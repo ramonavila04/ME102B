@@ -47,6 +47,10 @@ FUNNEL_TOP_Z = -36.0              # top of the V7 funnel below the deck
 
 # ----------------------------------------------------------------- placement
 Y0, Z0 = 6.0, 64.0                # disc centre in the module frame
+RELIEF_CONE_R0 = {"sjw": 19.0}     # start radius of the taper cone that closes the exit-relief
+#   section (default 28). The capsule's relief section reaches in to r ≈ 19, so a cone from 28
+#   left its sides as a flat ceiling (4.8 mm²) over a 0.2 mm wall; the thicker relief-section
+#   duct wall is carried over the longer cone too.
 DUCT_WALL = {"sjw": 2.0}           # duct wall per kit (default 1.6): the capsule's wide exit hole
                                   # left 1.19 mm walls at 1.6
 RELIEF_DUCT = 12.0                # length of duct that keeps the exit-relief section
@@ -238,14 +242,16 @@ def make_backplate(pp: dict) -> cq.Workplane:
     # face down
     ze = zb - RELIEF_DUCT
     r_out = b.R_WALL + b.RELIEF + 1.0
-    h_c = 1.25 * (r_out - 28.0)                 # 51° from horizontal
-    cone = (cq.Workplane("XY").workplane(offset=ze - h_c).circle(28.0)
+    r_c0 = RELIEF_CONE_R0.get(pp["pill"], 28.0)
+    h_c = 1.25 * (r_out - r_c0)                 # 51° from horizontal
+    cone = (cq.Workplane("XY").workplane(offset=ze - h_c).circle(r_c0)
             .workplane(offset=h_c).circle(r_out).loft())
     hole = hole.union(b._relief_prism(pp_open, ze - h_c, h_c + 0.01).intersect(cone))
     dw = DUCT_WALL.get(pp["pill"], 1.6)
     duct = (b._extruded_notch(pp_open, zb - DUCT_LEN, DUCT_LEN, grow=em + dw, outer=b.R_WALL + dw)
             .rotate((0, 0, 0), (0, 0, 1), b.EXIT_ANGLE)
-            .union(b._relief_prism(pp_open, zb - RELIEF_DUCT, RELIEF_DUCT + b.BP_T, grow=dw)))
+            .union(b._relief_prism(pp_open, zb - RELIEF_DUCT - (h_c if pp["pill"] in RELIEF_CONE_R0 else 0.0),
+                                   RELIEF_DUCT + b.BP_T + (h_c if pp["pill"] in RELIEF_CONE_R0 else 0.0), grow=dw)))
     plate = plate.union(duct).cut(hole)
     hw = (pp["length"] if pp["shape"] == "oblong" else pp["width"]) / 2 + b.EXIT_MARGIN + dw
     plate = plate.cut(b._teardrop_x(-hw - 2, hw + 2, pp["r_center"], zb - b.BEAM_Z, 1.6))

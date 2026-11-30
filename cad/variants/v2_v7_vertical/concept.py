@@ -212,6 +212,7 @@ def export_sim(kit: str, out: Path):
 # the bore wall, nowhere near the pill path, so the simulation's cap is unchanged.
 RIB_ANGLES = (30.0, 50.0, 130.0, 150.0)   # local angle on the slab arc; the exit relief (about
                                           # 57–123°) is wider than the bore, a rib there would not grip
+RIB_ANGLES_KIT = {"sjw": (30.0, 40.0, 140.0, 150.0)}   # the capsule's relief groove is wider (about 43–137°); the slab ends near 24° and 156°
 RIB_W, RIB_INTERF = 1.2, 0.15
 
 
@@ -222,7 +223,7 @@ def crush_ribs(pp):
     liner = b.RIB_DEPTH if pp.get("closed") else 0.0
     d = (CAP_T + over) * math.tan(math.radians(8.0))
     ribs = None
-    for a in RIB_ANGLES:
+    for a in RIB_ANGLES_KIT.get(pp["pill"], RIB_ANGLES):
         t = math.radians(a + (12.0 if a == 90.0 else 0.0))   # beside the key, not on it
         r_bore = min(b.bore_r(t, z_top), b.bore_r(t, z_top - CAP_T - 0.5)) - liner
         def ring(z, r_out):

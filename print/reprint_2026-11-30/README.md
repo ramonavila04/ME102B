@@ -1,0 +1,29 @@
+# Reprint, 30 Nov: fit the team's BOM bearings and the motor shaft
+
+Your bearings (BOM, McMaster 6383K213) are 1/4" bore × 11/16" OD (17.5 mm measured) and
+flanged; the first set was drawn for an R4-ZZ (5/8" OD), which is not what was bought. The
+motor gear's bore was too tight for the 3 mm D-shaft. Reprint these four; every other part
+from the overnight set is unchanged and still good.
+
+| File | Replaces | Change |
+| --- | --- | --- |
+| `01_fit_coupon_BOM_bearing.stl` | 01 | bearing pockets Ø17.46 + 0 / 0.1 / 0.2 / 0.3 with the flange seat; motor bores +0.15 / 0.25 / 0.35 |
+| `03_backplate_sambucol_s70_OPAQUE.stl` | 03 | bearing pockets for the BOM bearing: front one has a conical seat for its flange, the tube is bored straight through (the flanges locate both bearings) |
+| `07_motor_gear.stl` | 07 motor gear | bore Ø3.30, 2.80 across the flat (was 3.10 / 2.60) |
+| `07_rear_spacer.stl` | 07 rear spacer | 1.27 mm longer, so the shaft gear clears the rear bearing's flange |
+
+Print the coupon first and check: the bearing presses in by thumb or vice and stays, its
+flange sits flat in the seat; the motor shaft pushes into one of the motor bores with light
+force. If the best fit is not the "0.1" bearing pocket or the "25" motor bore, tell Claude
+which one fitted and the back plate and gear are regenerated to match.
+
+Assembly changes:
+- **Front bearing:** press it in from the disc side, flange first into the conical seat.
+- **Rear bearing:** press it in from the back, until its flange sits on the end of the tube.
+- **Shaft:** the BOM 1/4" D-profile shaft has its flat along its whole length, so there are no
+  flats to file. Cut it to about 41 mm or use it longer: extra length just sits behind the
+  shaft gear.
+- **Optional collar:** a BOM shaft collar (9414T6) behind the shaft gear adds a second grip.
+
+Firmware for the Sambucol disc now rocks every 4 empty pockets (was 8):
+`PLATFORMIO_BUILD_FLAGS=-DMECH_PILL_SAMBUCOL_OPEN pio run -e motion`.

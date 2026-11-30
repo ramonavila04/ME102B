@@ -60,7 +60,10 @@ GEAR_M, GEAR_Z, GEAR_W = 1.5, 14, 6.0   # module 1.5, 14 teeth each: 1:1, 21 mm 
 GEAR_PA = 20.0                    # pressure angle
 GEAR_BACKLASH = 0.10              # tooth thinning per gear at the pitch circle
 CD = GEAR_M * GEAR_Z + 0.15       # centre distance (0.15 mm running allowance)
-GEAR_GAP = 1.5                    # rear bearing face to shaft gear (printed rear spacer)
+MOTOR_BORE_CLEAR = 0.30          # motor gear bore over the 3 mm D-shaft, on the diameter and across
+                                  # the flat (0.10 printed too tight: the team's gear did not go on)
+GEAR_GAP = 1.5 + b.BRG_FL_T       # rear bearing face to shaft gear (printed rear spacer): 1.5 mm
+                                  # clear of the rear bearing's flange, which sits on the tube end
 HUB_L, HUB_R = 7.0, 9.0           # set-screw hub behind the shaft gear
 MOTOR_GAP = 1.0                   # motor gear to the motor mount's front wall
 MOUNT_WALL = 1.5                  # motor mount front wall (the gearbox face rests on it)
@@ -192,9 +195,10 @@ def make_rear_spacer() -> cq.Workplane:
 def make_motor_gear() -> cq.Workplane:
     """Gear on the gearmotor's 3 mm D-shaft: light press fit, one drop of CA on the flat."""
     g = _involute_gear(GEAR_Z, GEAR_M, GEAR_W).translate((0, 0, -GEAR_W))
-    bore = cq.Workplane("XY").workplane(offset=-GEAR_W - 1).circle(b.SHAFT_D / 2 + 0.05).extrude(GEAR_W + 2)
+    c = MOTOR_BORE_CLEAR / 2
+    bore = cq.Workplane("XY").workplane(offset=-GEAR_W - 1).circle(b.SHAFT_D / 2 + c).extrude(GEAR_W + 2)
     flat = (cq.Workplane("XY").workplane(offset=-GEAR_W - 1)
-            .center(b.SHAFT_FLAT - b.SHAFT_D / 2 + 0.05 + 2, 0).rect(4, 6).extrude(GEAR_W + 2))
+            .center(b.SHAFT_FLAT - b.SHAFT_D / 2 + c + 2, 0).rect(4, 6).extrude(GEAR_W + 2))
     return g.cut(bore.cut(flat))
 
 
@@ -267,8 +271,23 @@ def make_backplate(pp: dict) -> cq.Workplane:
     # bearing pockets, cone, shaft bore
     z_p = zf - b.BRG_RECESS - b.BRG_W
     plate = plate.cut(cq.Workplane("XY").workplane(offset=z_p).circle(r_p).extrude(b.BRG_RECESS + b.BRG_W + 1))
-    plate = plate.cut(cq.Workplane("XY").workplane(offset=z_p - 3.0).circle(5.5)
-                      .workplane(offset=3.0).circle(r_p).loft())
+    # the front bearing goes in from the front: its flange (BOM bearing) seats in a counterbore
+    # The seat under the flange is a 50° cone, not a flat step: the plate prints front face down,
+    # where a flat ring would be a ceiling (298 mm² of overhang). The flange rests on the cone's
+    # rim, which also centres the bearing.
+    r_fl = (b.BRG_FL_OD + b.BRG_FIT + 0.2) / 2
+    z_seat = zf - b.BRG_RECESS - b.BRG_FL_T
+    h_c = (r_fl - r_p) * math.tan(math.radians(50))
+    plate = plate.cut(cq.Workplane("XY").workplane(offset=z_seat).circle(r_fl)
+                      .extrude(b.BRG_RECESS + b.BRG_FL_T + 1))
+    plate = plate.cut(cq.Workplane("XY").workplane(offset=z_seat - h_c).circle(r_p)
+                      .workplane(offset=h_c + 0.01).circle(r_fl).loft())
+    # Flanged BOM bearings locate on their flanges (front: the counterbore seat; rear: the tube's
+    # end face), so the tube needs no shoulder between them: it is bored straight through at the
+    # pocket diameter. (A shoulder with a 50° cone under it no longer fitted between the 1/4"-wide
+    # bearings and left a knife edge.)
+    plate = plate.cut(cq.Workplane("XY").workplane(offset=L["tube_rear"] - 1).circle(r_p)
+                      .extrude(z_p - L["tube_rear"] + 1.01))
     plate = plate.cut(cq.Workplane("XY").workplane(offset=L["tube_rear"] - 1).circle(5.5).extrude(TUBE))
     plate = plate.cut(cq.Workplane("XY").workplane(offset=L["tube_rear"] - 1).circle(r_p).extrude(b.BRG_W + 1))
     # hopper bolt holes: heat-set inserts pressed in from the back, flush with the boss end.

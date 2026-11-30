@@ -66,7 +66,10 @@ SHAFT_D, SHAFT_FLAT = 3.0, 2.5  # Pololu micro-gearmotor D shaft (Ø3, 2.5 acros
 DRIVE_D = 6.35         # 1/4" drive shaft
 DRIVE_FLAT = 5.75      # across the flat filed on the shaft's front 10 mm (0.6 mm deep)
 DRIVE_LEN = 57.15      # 2-1/4" shaft
-BRG_OD, BRG_W = 15.875, 4.98   # R4-ZZ ball bearing, 1/4" × 5/8" × 0.196"
+BRG_OD, BRG_W = 17.4625, 6.35  # team BOM bearing, McMaster 6383K213: 1/4" bore × 11/16" OD (17.5 mm
+                               # measured by the team) × 1/4" wide (width: listing, not measured)
+BRG_FL_OD, BRG_FL_T = 20.5, 1.27   # its flange (listing 0.807" × 0.05"; not measured yet).
+                               # Was R4-ZZ 15.875 × 4.98, which was not the part the team bought.
 BRG_FIT = 0.10         # pocket diameter over the bearing (light press in PLA)
 BRG_RECESS = 1.6       # front bearing sits this far below the plate's front face
 BRG_TUBE = 28.0        # bearing tube length from the plate's front face

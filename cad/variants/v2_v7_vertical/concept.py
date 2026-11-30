@@ -136,7 +136,7 @@ def throat_and_canister(pp, return_inner=False):
     return throat
 
 
-MOUTH_Y_KIT = {"sjw_m12": -12.0, "sjw_m18": -18.0}
+MOUTH_Y_KIT = {"sjw_m12": -12.0, "sjw_m18": -18.0, "sjw_m0": 0.0, "sjw_m6": 6.0}
 
 
 def mouth_y(pp):
@@ -152,7 +152,7 @@ CAP_T = 2.4          # slab under the throat's cap (local z, into the stub's bor
 CAP_CLEAR = 0.15     # radial clearance to the bore, as the V2 cover's lip
 KEY_CLEAR = 0.3      # all round the key in the exit-relief groove
 CAP_OVER = 0.5       # slab top above the stub's top face, into the throat's solid
-CAP_OVER_KIT = {"sjw": 0.9, "sjw_skim": 0.9, "sjw_long": 0.9, "sjw_m12": 0.9, "sjw_m18": 0.9, "sambucol": 0.7}   # at 0.5 the slab's top edge lands on the capsule kit's throat
+CAP_OVER_KIT = {"sjw": 0.9, "sjw_skim": 0.9, "sjw_long": 0.9, "sjw_m12": 0.9, "sjw_m18": 0.9, "sjw_m0": 0.9, "sjw_m6": 0.9, "sambucol": 0.7}   # at 0.5 the slab's top edge lands on the capsule kit's throat
                                # wall and the union pinches (4 non-manifold edges)
 
 
@@ -352,7 +352,7 @@ def export_sim(kit: str, out: Path):
 # the bore wall, nowhere near the pill path, so the simulation's cap is unchanged.
 RIB_ANGLES = (30.0, 50.0, 130.0, 150.0)   # local angle on the slab arc; the exit relief (about
                                           # 57–123°) is wider than the bore, a rib there would not grip
-RIB_ANGLES_KIT = {"sjw": (30.0, 40.0, 140.0, 150.0), "sjw_skim": (30.0, 40.0, 140.0, 150.0), "sjw_long": (30.0, 40.0, 140.0, 150.0), "sjw_m12": (30.0, 40.0, 140.0, 150.0), "sjw_m18": (30.0, 40.0, 140.0, 150.0)}   # the capsule's relief groove is wider (about 43–137°); the slab ends near 24° and 156°
+RIB_ANGLES_KIT = {"sjw": (30.0, 40.0, 140.0, 150.0), "sjw_skim": (30.0, 40.0, 140.0, 150.0), "sjw_long": (30.0, 40.0, 140.0, 150.0), "sjw_m12": (30.0, 40.0, 140.0, 150.0), "sjw_m18": (30.0, 40.0, 140.0, 150.0), "sjw_m0": (30.0, 40.0, 140.0, 150.0), "sjw_m6": (30.0, 40.0, 140.0, 150.0)}   # the capsule's relief groove is wider (about 43–137°); the slab ends near 24° and 156°
 RIB_W, RIB_INTERF = 1.2, 0.15
 
 

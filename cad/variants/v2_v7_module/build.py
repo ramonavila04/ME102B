@@ -47,11 +47,11 @@ FUNNEL_TOP_Z = -36.0              # top of the V7 funnel below the deck
 
 # ----------------------------------------------------------------- placement
 Y0, Z0 = 6.0, 64.0                # disc centre in the module frame
-RELIEF_CONE_R0 = {"sjw": 19.0, "sjw_skim": 19.0, "sjw_long": 19.0, "sjw_m12": 19.0, "sjw_m18": 19.0}     # start radius of the taper cone that closes the exit-relief
+RELIEF_CONE_R0 = {"sjw": 19.0, "sjw_skim": 19.0, "sjw_long": 19.0, "sjw_m12": 19.0, "sjw_m18": 19.0, "sjw_m0": 19.0, "sjw_m6": 19.0}     # start radius of the taper cone that closes the exit-relief
 #   section (default 28). The capsule's relief section reaches in to r ≈ 19, so a cone from 28
 #   left its sides as a flat ceiling (4.8 mm²) over a 0.2 mm wall; the thicker relief-section
 #   duct wall is carried over the longer cone too.
-DUCT_WALL = {"sjw": 2.0, "sjw_skim": 2.0, "sjw_long": 2.0, "sjw_m12": 2.0, "sjw_m18": 2.0}           # duct wall per kit (default 1.6): the capsule's wide exit hole
+DUCT_WALL = {"sjw": 2.0, "sjw_skim": 2.0, "sjw_long": 2.0, "sjw_m12": 2.0, "sjw_m18": 2.0, "sjw_m0": 2.0, "sjw_m6": 2.0}           # duct wall per kit (default 1.6): the capsule's wide exit hole
                                   # left 1.19 mm walls at 1.6
 RELIEF_DUCT = 12.0                # length of duct that keeps the exit-relief section
 DUCT_LEN = 38.0                   # exit duct behind the plate (V2 stand-alone: 96). Long

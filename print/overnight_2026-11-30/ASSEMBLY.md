@@ -8,12 +8,12 @@ reprint notes. Picture of the parts: `print/parts_sheet.png` and `print/module_e
 | # | Part | Use the file from | Notes |
 | --- | --- | --- | --- |
 | 02 | Disc (Sambucol, 8 notches) | **30 Nov** `1_module1_reprint/02_disc_sambucol_s70_BOMshaft.stl` | D-bore for the BOM shaft. The 29 Nov disc does not fit it |
-| 03 | Back plate (opaque) | **30 Nov** `1_module1_reprint/03_backplate_sambucol_s70_OPAQUE.stl` | pockets for the BOM flanged bearings |
+| 03 | Back plate (opaque) | **1 Dec** `print/reprint_2026-12-01/03_backplate_sambucol_s70_OPAQUE_nut_pockets.stl` | BOM bearing pockets; stand tabs now take M3 screw + nut |
 | 04 | Stub | **29 Nov** `2_module_x1/04_stub_sambucol_s70.stl` | unchanged; no new stub needed for the crush ribs |
 | 05 | Canister | **1 Dec** `print/reprint_2026-12-01/05_canister_sambucol_s70_screw_ears_FLIP_open_top_down.stl` | two screw ears: held by 2 × M3 × 30, no glue (the 30 Nov crush-rib canister does not hold) |
 | 06 | Stand | **29 Nov** `2_module_x1/06_stand.stl` (or one from `2_modules2-6_x5`) | unchanged |
 | 07 | Shaft gear | **29 Nov** `2_module_x1/07_shaft_gear.stl` (or one from `2_modules2-6_x5`) | unchanged |
-| 07 | Motor mount, strap | **30 Nov** `1_module1_reprint/` | strap takes M3 × 8 |
+| 07 | Motor mount, strap | **1 Dec** `print/reprint_2026-12-01/07_motor_mount_narrow_ears.stl`, `07_strap.stl` | the 30 Nov mount's strap ears block the post screws' heads |
 | 07 | Motor gear | **1 Dec** `print/reprint_2026-12-01/` (fit set) | the tightest that pushes on by hand |
 | 07 | Front washer 0.6 mm | **1 Dec** `print/reprint_2026-12-01/` | replaces the 2 mm front spacer; **no rear spacer** (the bearing's inner race does that job) |
 | 08 | Chute, pill cup, 3 brackets | **29 Nov** `3_chute_set/` | only to test in the V7 housing |
@@ -31,8 +31,8 @@ depth sets where the back plate and stub sit, so never mix kits.
 | M3 × 6 heat-set inserts (OD 5): 4 in the back plate's stub bosses, 2 in the motor posts | 6 |
 | M3 × 12 socket screws: stub to back plate (2), motor mount to posts (2) | 4 |
 | **M3 × 30** socket screws (M3 × 35 also fits): canister ears through the stub flange into the back plate | 2 |
-| M3 × 12 thread-forming screws (or M3 × 12 socket screws driven straight into the pilots): stand to back plate | 4 |
-| M3 × 8 screws, strap to motor mount | 2 |
+| M3 × 10 or M3 × 12 screws + 4 M3 nuts: stand to back plate (nuts in the tab pockets). M3 × 16 grazes the motor posts: if that is all you have, add two nuts under the head as spacers | 4 + 4 nuts |
+| M3 × 16 screws + 2 M3 nuts, strap to motor mount | 2 + 2 nuts |
 | M3 × 6 set screw + M3 nut, shaft gear | 1 each |
 | IR break-beam pair, 3 mm (Adafruit 2167) | 1 |
 | Deck mounting: new X2D deck: 2 × M3 × 10 + 2 × M3 × 4 inserts; current V7 deck: 2 × M3 × 6 inserts in the stand + the V7's 2 × M3 × 12 | |
@@ -44,6 +44,8 @@ No glue anywhere.
 
 1. **Inserts.** Heat-set 4 × M3 × 6 inserts into the bosses on the back of 03 (the stub
    holes; flush with the boss ends) and 1 into the end of each motor post (2).
+   Also drop an M3 nut into the hex pocket on the inner face of each of the four tabs
+   (a strip of tape over each holds it until step 9).
 2. **Front bearing.** Press it into the front of 03 (the disc side), flange first, until the
    flange sits in its conical seat. Push on the outer race or flange only.
 3. **Rear bearing.** Press it into the back end of the bearing tube until its flange sits on
@@ -64,15 +66,16 @@ No glue anywhere.
 6. **Stub.** 04 onto the front of 03, its relief groove over the exit hole (12 o'clock). Put
    M3 × 12 screws only in the **two flange holes nearest the relief groove**; leave the two
    holes on the far side (away from the groove) empty: the canister's screws go there.
-7. **Motor.** Slide 07 motor gear onto the motor's D-shaft, flush with the shaft end. The
-   flat drives it; at the coupon's "35" fit it can slide along the shaft, so if it creeps
-   off the end during the test, a drop of CA (when you have some) or a wrap of tape on the
-   shaft holds it. Motor into 07 motor mount, gearbox face against the front wall; 07
-   strap over it with 2 × M3 × 8; mount onto the two posts with 2 × M3 × 12. Turn the disc by
-   hand: the gears mesh across their full width and turn smoothly.
+7. **Motor.** Slide 07 motor gear onto the motor's D-shaft, flush with the shaft end (tape on
+   the shaft if it creeps). Motor into 07 motor mount, gearbox face against the front wall.
+   **First** screw the mount onto the two posts with 2 × M3 × 12 (into the inserts) — their
+   heads sit beside the strap ears. **Then** the strap over the open side: 2 × M3 × 16 through
+   the strap and the ears, an M3 nut on each (turn the nut so a flat faces the motor sleeve).
+   Snug: the strap's rib presses the motor into the channel. Turn the disc by hand: the gears
+   mesh across their full width and turn smoothly.
 8. **Beam break.** IR emitter and receiver into the two holes across the duct of 03.
-9. **Stand.** 03, with everything on it, between the cheeks of 06; 4 screws through the
-   cheeks into the four tabs. Drive each straight; stop when snug.
+9. **Stand.** 03, with everything on it (nuts in the tab pockets from step 1), between the cheeks of 06; 4 ×
+   M3 × 10 (or × 12) through the cheeks and tabs into the nuts. Snug.
 10. **Deck.** New X2D deck: 2 × M3 × 10 from above through the stand's ears into M3 × 4
     inserts in the deck top. Current V7 deck: 2 × M3 × 6 inserts into the stand's two bosses
     from underneath, then the V7's 2 × M3 × 12 from under the deck. For the bench test, the

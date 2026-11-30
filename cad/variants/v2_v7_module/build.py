@@ -80,7 +80,9 @@ LABEL_H, LABEL_DEPTH = 3.6, 0.6   # kit name debossed on the back plate and hopp
 MOTOR_LEN = 35.0                  # gearbox + motor + encoder
 SLEEVE_L = 24.0                   # motor channel length (grips gearbox and can)
 SLEEVE_WALL = 2.0
-EAR = 7.0                         # strap ear width (7: 2.25 mm round an M3 pilot; was 5 for M2)
+EAR = 5.6                         # strap ear width: ends at x 14.0, clear of the post screws' heads (Ø5.5 at x ±17 start at 14.25;
+                                  #   the 7 mm ear reached 15.4 and stopped them seating). Ø3.4 hole: M3 screw + nut, no pilot
+STRAP_Z = -7.5                    # strap screw position along the mount (front wall z = 0): the nut pocket clears the post ears (z > −4)
 STRAP_PILOT_R, STRAP_CLEAR_R = 1.25, 1.7   # M3 thread-forming into the ears, through the strap
                                   # (the team has no M2 screws; M3 is in the BOM kit)
 PLATE_TRIM = 34.0                 # back plate and hopper flange trimmed to |x| ≤ this
@@ -367,12 +369,30 @@ def make_motor_mount() -> cq.Workplane:
     ear_x = xh + SLEEVE_WALL + EAR / 2
     for sx in (-1, 1):
         blk = blk.union(_box(sx * ear_x - EAR / 2, sx * ear_x + EAR / 2, -yh, -yh + 6, -MOUNT_L, 0))
-        xc, zc, r = sx * ear_x, -MOUNT_L / 2 - 1, STRAP_PILOT_R
+        xc, zc, r = sx * ear_x, STRAP_Z, STRAP_CLEAR_R
         blk = blk.cut(cq.Workplane("XZ").workplane(offset=yh + 1).center(xc, zc).circle(r).extrude(-8))
         blk = blk.cut(cq.Workplane("XZ").workplane(offset=yh + 1)
                       .polyline([(xc - r * 0.7071, zc - r * 0.7071), (xc, zc - r * 1.5),
                                  (xc + r * 0.7071, zc - r * 0.7071)]).close().extrude(-8))
     return blk
+
+
+NUT_AF, NUT_T = 5.5 + 0.3, 2.4 + 0.3   # M3 hex nut pocket (across flats, depth) with print clearance
+
+
+def nut_pocket(axis: str, c: tuple, start: float, depth: float) -> cq.Workplane:
+    """Hex pocket for an M3 nut, axis along 'x' or 'y', starting at that coordinate and running
+    `depth` toward +axis (negative depth: toward −axis). A vertex points along local −z, which
+    is up as these parts print, so the pocket has a 60° roof instead of a flat ceiling."""
+    r = NUT_AF / math.sqrt(3)                               # centre to vertex
+    pts = [(r * math.sin(math.radians(60 * k)), -r * math.cos(math.radians(60 * k))) for k in range(6)]
+    if axis == "x":                                         # YZ plane: local (y, z)
+        wp = cq.Workplane("YZ").workplane(offset=min(start, start + depth))
+        pts = [(c[0] + u, c[1] + v) for u, v in pts]
+    else:                                                   # XZ plane: (x, z), normal −y in cadquery
+        wp = cq.Workplane("XZ").workplane(offset=-max(start, start + depth))
+        pts = [(c[0] + u, c[1] + v) for u, v in pts]
+    return wp.polyline(pts).close().extrude(abs(depth))
 
 
 STRAP_SQUEEZE = 0.6               # clamp interference: the rib stops the strap this far off the ears

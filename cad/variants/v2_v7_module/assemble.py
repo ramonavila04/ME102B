@@ -59,7 +59,7 @@ def module_bodies(kit: str):
          .translate((0, -m.CD, gf)), False),
         ("motor_mount", "gray20", m.make_motor_mount().translate((0, -m.CD, L["mount_front"])), False),
         ("strap", "gray20", m.make_strap().translate((0, 0, -1.5)).rotate((0, 0, 0), (1, 0, 0), 90)
-         .translate((0, -m.CD - gh / 2 - b.RUN - 1.5, L["mount_front"] - m.MOUNT_L / 2 - 1)), False),
+         .translate((0, -m.CD - gh / 2 - b.RUN - 1.5, L["mount_front"] + m.STRAP_Z)), False),
         ("shaft_quarter_inch", "gray80", cyl(b.DRIVE_D / 2, L["shaft_rear"], L["shaft_front"]), True),
         ("bearing_front_R4ZZ", "blue", cyl(b.BRG_OD / 2, brg_front - b.BRG_W, brg_front, 4.7), True),
         ("bearing_rear_R4ZZ", "blue", cyl(b.BRG_OD / 2, L["tube_rear"], L["tube_rear"] + b.BRG_W, 4.7), True),

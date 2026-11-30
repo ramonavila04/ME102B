@@ -11,6 +11,17 @@ on the stub's rim, over the two flange holes on the far side from the relief gro
 M3 × 30 go through the ears, down the outside of the stub (1.7 mm clear) and through the
 flange into the back plate's inserts. Same stub. Print it open top on the bed, no supports.
 
+**Back plate** `03_backplate_sambucol_s70_OPAQUE_nut_pockets.stl` (opaque): the four stand
+tabs had Ø2.5 pilots for thread-forming screws, which ordinary M3 screws will not go into by
+hand. Now Ø3.4 clearance holes with an **M3 nut pocket** on each tab's inner face. Same
+bearing pockets, posts and stub holes as the 30 Nov plate.
+
+**Motor mount + strap** `07_motor_mount_narrow_ears.stl`, `07_strap.stl` (print both): the
+mount's strap ears reached x 15.4 and blocked the heads of the two screws that hold the mount
+to the back-plate posts (they sit at x ±17). The ears now stop at x 14.0, with Ø3.4 holes for
+an M3 screw and nut; the strap is shorter to match. Checked: post-screw heads and the driver
+clear the mount; strap screws (M3 × 16 + nut) clear everything.
+
 ## Motor gear fit set
 
 Two gears at +0.35 were too tight on the motor's 3 mm D-shaft, although the coupon's "35"

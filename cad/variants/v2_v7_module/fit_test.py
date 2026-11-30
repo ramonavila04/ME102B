@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE / "fit_test"
 
 BRG_OD, BRG_W = 17.4625, 6.35   # team BOM bearing, McMaster 6383K213 (1/4 x 11/16 x 1/4 in)
-BRG_FL_OD, BRG_FL_T = 20.5, 1.27   # its flange (listing values)
+BRG_FL_OD, BRG_FL_T = 20.4, 1.1    # its flange (measured by the team)
 T = 9.0                    # coupon thickness (bearing pocket depth > bearing width, insert 6 mm + 3)
 TEXT_H, TEXT_D = 3.0, 0.6
 

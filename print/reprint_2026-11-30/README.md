@@ -7,10 +7,10 @@ from the overnight set is unchanged and still good.
 
 | File | Replaces | Change |
 | --- | --- | --- |
-| `01_fit_coupon_BOM_bearing.stl` | 01 | bearing pockets Ø17.46 + 0 / 0.1 / 0.2 / 0.3 with the flange seat; motor bores +0.15 / 0.25 / 0.35 |
+| `01_fit_coupon_BOM_bearing.stl` | 01 | bearing pockets Ø17.46 + 0 / 0.1 / 0.2 / 0.3 with a seat for the Ø20.4 × 1.1 flange; motor bores +0.15 / 0.25 / 0.35 |
 | `03_backplate_sambucol_s70_OPAQUE.stl` | 03 | bearing pockets for the BOM bearing: front one has a conical seat for its flange, the tube is bored straight through (the flanges locate both bearings) |
 | `07_motor_gear.stl` | 07 motor gear | bore Ø3.30, 2.80 across the flat (was 3.10 / 2.60) |
-| `07_rear_spacer.stl` | 07 rear spacer | 1.27 mm longer, so the shaft gear clears the rear bearing's flange |
+| `07_rear_spacer.stl` | 07 rear spacer | 1.1 mm longer, so the shaft gear clears the rear bearing's flange |
 
 Print the coupon first and check: the bearing presses in by thumb or vice and stays, its
 flange sits flat in the seat; the motor shaft pushes into one of the motor bores with light

@@ -68,7 +68,7 @@ DRIVE_FLAT = 5.75      # across the flat filed on the shaft's front 10 mm (0.6 m
 DRIVE_LEN = 57.15      # 2-1/4" shaft
 BRG_OD, BRG_W = 17.4625, 6.35  # team BOM bearing, McMaster 6383K213: 1/4" bore × 11/16" OD (17.5 mm
                                # measured by the team) × 1/4" wide (width: listing, not measured)
-BRG_FL_OD, BRG_FL_T = 20.5, 1.27   # its flange (listing 0.807" × 0.05"; not measured yet).
+BRG_FL_OD, BRG_FL_T = 20.4, 1.1    # its flange, measured by the team (listing said 0.807" × 0.05").
                                # Was R4-ZZ 15.875 × 4.98, which was not the part the team bought.
 BRG_FIT = 0.10         # pocket diameter over the bearing (light press in PLA)
 BRG_RECESS = 1.6       # front bearing sits this far below the plate's front face

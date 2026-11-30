@@ -58,3 +58,12 @@ Full 3.75 mm depth in a rim band one tablet-thickness wide next to the wall, fac
 (seed 1063) and the empty that follows it. 4 tablets loaded, seeds 1030–1069: a miss at seed
 1031 (run stopped there). Worse than sambucol_s70 (599 / 600 in the full campaign), which
 stays the print set. (sambucol_step55 failed check_printability: 0.69 mm walls.)
+
+## 200-trial campaign, rock every 4 empty pockets (`results/v2_v7_vertical_rock4/`)
+
+`python -m sim.campaign v2_v7_vertical --pills sambucol_s70 --trials 200 --tag rock4`, with the
+BOM bearing/shaft geometry frozen for the whole run: **199 / 200 trials, 599 / 600 dispenses**,
+1 double (seed 1101), no misses, jams or lost tablets. Seed 1101 doubles with rock-after-8 as
+well, so the double is not caused by the earlier rock. A double is caught by the beam count and
+the scale (firmware DOUBLE). (One pool worker was killed for memory at 190 trials; the run was
+resumed on the same geometry.)

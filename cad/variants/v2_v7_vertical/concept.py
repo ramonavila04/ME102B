@@ -204,6 +204,39 @@ def export_sim(kit: str, out: Path):
         cq.exporters.export(module_to_world(shape), str(out / f"{name}.stl"), tolerance=0.02, angularTolerance=0.08)
 
 
+# ------------------------------------------------------------------ canister lock
+# Crush ribs: no glue, no screws. Three thin ribs on the cap slab's curved edge stand
+# RIB_INTERF proud of the stub's bore; pressed in, they deform and hold the canister by
+# friction (gravity already seats it). They follow the slab's 8° draft, so the grip builds as
+# it goes in and the canister prints with no support. Print files only: the ribs press into
+# the bore wall, nowhere near the pill path, so the simulation's cap is unchanged.
+RIB_ANGLES = (35.0, 145.0, 90.0)   # local angle on the slab arc (90 = top, beside the key)
+RIB_W, RIB_INTERF = 1.2, 0.15
+
+
+def crush_ribs(pp):
+    z0 = -pp["depth"] - b.RUN
+    z_top = z0 + STUB_L
+    over = CAP_OVER_KIT.get(pp["pill"], CAP_OVER)
+    liner = b.RIB_DEPTH if pp.get("closed") else 0.0
+    d = (CAP_T + over) * math.tan(math.radians(8.0))
+    ribs = None
+    for a in RIB_ANGLES:
+        t = math.radians(a + (12.0 if a == 90.0 else 0.0))   # beside the key, not on it
+        r_bore = min(b.bore_r(t, z_top), b.bore_r(t, z_top - CAP_T - 0.5)) - liner
+        def ring(z, r_out):
+            r_in = r_out - 1.2
+            ux, uy, tx, ty = math.cos(t), math.sin(t), -math.sin(t), math.cos(t)
+            w = RIB_W / 2
+            return cq.Wire.makePolygon([cq.Vector(r_in * ux + w * tx, r_in * uy + w * ty, z),
+                                        cq.Vector(r_out * ux + w * tx, r_out * uy + w * ty, z),
+                                        cq.Vector(r_out * ux - w * tx, r_out * uy - w * ty, z),
+                                        cq.Vector(r_in * ux - w * tx, r_in * uy - w * ty, z)], close=True)
+        rib = cq.Solid.makeLoft([ring(z_top - CAP_T, r_bore + RIB_INTERF - d), ring(z_top, r_bore + RIB_INTERF)], True)
+        ribs = rib if ribs is None else ribs.fuse(rib)
+    return m.to_module(cq.Workplane(obj=ribs))
+
+
 def _mesh(shape, tol=0.03):
     import tempfile
     import trimesh
@@ -231,7 +264,7 @@ def export_print(kit: str, out: Path):
     nrm = np.array(m.pt_module((0.0, 0.0, 1.0))) - o           # local +z in the module frame
     off = float(np.dot(nrm, np.array(m.pt_module((0.0, 0.0, z_top)))))
     throat = M(_mesh(throat_and_canister(pp))).trim_by_plane(nrm.tolist(), off)
-    can = throat + M(_mesh(cap_slab(pp)))
+    can = throat + M(_mesh(cap_slab(pp))) + M(_mesh(crush_ribs(pp)))
     mm = can.to_mesh()
     t = trimesh.Trimesh(mm.vert_properties[:, :3], mm.tri_verts)
     t.export(out / "canister.stl")

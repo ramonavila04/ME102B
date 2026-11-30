@@ -13,7 +13,9 @@ reprint notes. Picture of the parts: `print/parts_sheet.png` and `print/module_e
 | 05 | Canister | **30 Nov** `1_module1_reprint/05_canister_sambucol_s70_crushribs_FLIP_open_top_down.stl` | four crush ribs, no glue |
 | 06 | Stand | **29 Nov** `2_module_x1/06_stand.stl` (or one from `2_modules2-6_x5`) | unchanged |
 | 07 | Shaft gear | **29 Nov** `2_module_x1/07_shaft_gear.stl` (or one from `2_modules2-6_x5`) | unchanged |
-| 07 | Motor gear, spacer, rear spacer, motor mount, strap | **30 Nov** `1_module1_reprint/` | bores from your fit coupon; strap takes M3 × 8 |
+| 07 | Motor mount, strap | **30 Nov** `1_module1_reprint/` | strap takes M3 × 8 |
+| 07 | Motor gear | **1 Dec** `print/reprint_2026-12-01/` (fit set) | the tightest that pushes on by hand |
+| 07 | Front washer 0.6 mm | **1 Dec** `print/reprint_2026-12-01/` | replaces the 2 mm front spacer; **no rear spacer** (the bearing's inner race does that job) |
 | 08 | Chute, pill cup, 3 brackets | **29 Nov** `3_chute_set/` | only to test in the V7 housing |
 
 Check each printed back plate, disc and stub belong to the same kit (`sambucol_s70`): the disc
@@ -46,13 +48,18 @@ No glue anywhere.
 3. **Rear bearing.** Press it into the back end of the bearing tube until its flange sits on
    the tube end.
 4. **Shaft and disc.** Cut the shaft to about 41 mm. Press 02 disc onto it, the shaft's flat
-   in the disc's D-bore, shaft end flush with the top of the disc's centre boss. Slide 07
-   spacer on behind the disc. Pass the shaft through both bearings from the front.
-5. **Shaft gear.** 07 rear spacer onto the shaft behind the rear bearing, then 07 shaft gear,
-   gear face toward the bearing. Hold the disc against the front bearing, push the gear
-   against the rear spacer and tighten its M3 × 6 set screw (nut in the hub) onto the
-   shaft's flat. The disc should turn freely with no end play you can feel. Optional: the
-   collar behind the gear.
+   in the disc's D-bore. The shaft end must **not stick out past the top of the disc's centre
+   boss** (flush or a little below is fine). Slide the **0.6 mm front washer**
+   (`print/reprint_2026-12-01/front_washer_0.6mm_x2.stl`) on behind the disc, **not the old 2 mm
+   spacer**. Pass the shaft through both bearings from the front.
+   *Why:* the BOM bearing's inner race stands about 1.45 mm proud of its flange: it is a
+   built-in spacer. The washer only makes up the rest of the 0.4 mm running gap.
+5. **Shaft gear.** **No rear spacer**: slide 07 shaft gear on behind the rear bearing, gear
+   face toward the bearing, and push it against the bearing's proud inner race (that keeps
+   it about 1.4 mm off the flange). Hold the disc against the front bearing and tighten the
+   gear's M3 × 6 set screw (nut in the hub) onto the shaft's flat. The disc turns freely, with
+   no end play you can feel and a visible gap (about 0.4 mm) between the disc and the back
+   plate. Optional: the collar behind the gear.
 6. **Stub.** 04 onto the front of 03 with 4 × M3 × 12 into the inserts, its relief groove over
    the exit hole (12 o'clock).
 7. **Motor.** Slide 07 motor gear onto the motor's D-shaft, flush with the shaft end. The

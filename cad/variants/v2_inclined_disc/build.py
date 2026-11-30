@@ -72,7 +72,9 @@ DRIVE_FLAT = 5.92      # across the flat of the team's BOM shaft, McMaster 8632T
 DRIVE_LEN = 57.15      # 2-1/4" shaft
 BRG_OD, BRG_W = 17.4625, 6.35  # team BOM bearing, McMaster 6383K213: 1/4" bore × 11/16" OD (17.5 mm
                                # measured by the team) × 1/4" wide (width: listing, not measured)
-BRG_FL_OD, BRG_FL_T = 20.4, 1.1    # its flange, measured by the team (listing said 0.807" × 0.05").
+BRG_FL_OD, BRG_FL_T = 20.4, 1.1
+BRG_INNER_PROUD = 1.45  # inner race stands this far past the flange face (team, calipers: 1.4–1.5);
+#   it is the bearing's own spacer, so the printed spacers shrink by it    # its flange, measured by the team (listing said 0.807" × 0.05").
                                # Was R4-ZZ 15.875 × 4.98, which was not the part the team bought.
 BRG_FIT = 0.10         # pocket diameter over the bearing (light press in PLA)
 BRG_RECESS = 1.6       # front bearing sits this far below the plate's front face
@@ -653,8 +655,11 @@ CLAMP_X = 13.5
 
 def make_spacer() -> cq.Workplane:
     """Thrust ring between the disc's back face and the front bearing's inner race. Its
-    thickness sets the disc-to-plate running gap."""
-    return cq.Workplane("XY").circle(4.6).circle(DRIVE_D / 2 + SHAFT_SLIDE / 2).extrude(BRG_RECESS + RUN)
+    thickness sets the disc-to-plate running gap. The BOM bearing's inner race stands
+    BRG_INNER_PROUD past its flange, so only BRG_RECESS + RUN − BRG_INNER_PROUD (0.55) is left:
+    printed as 0.6 (three 0.2 mm layers; gap 0.45)."""
+    t = max(0.6, math.ceil((BRG_RECESS + RUN - BRG_INNER_PROUD) / 0.2 - 1e-6) * 0.2)
+    return cq.Workplane("XY").circle(4.6).circle(DRIVE_D / 2 + SHAFT_SLIDE / 2).extrude(t)
 
 
 def make_collar() -> cq.Workplane:

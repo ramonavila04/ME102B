@@ -53,8 +53,7 @@ def module_bodies(kit: str):
         ("backplate", "gray20", m.make_backplate(pp), False),
         ("hopper", "lightblue", m.make_hopper(pp), False),
         ("cover", "lightblue", b.make_cover(), False),
-        ("spacer", "orange", b.make_spacer().translate((0, 0, brg_front)), False),
-        ("rear_spacer", "orange", m.make_rear_spacer().translate((0, 0, L["tube_rear"] - m.GEAR_GAP)), False),
+        ("spacer", "orange", b.make_spacer().translate((0, 0, brg_front + b.BRG_INNER_PROUD)), False),
         ("shaft_gear", "orange", m.make_shaft_gear().translate((0, 0, gf)), False),
         ("motor_gear", "orange", m.make_motor_gear().rotate((0, 0, 0), (0, 0, 1), 360 / m.GEAR_Z / 2)
          .translate((0, -m.CD, gf)), False),

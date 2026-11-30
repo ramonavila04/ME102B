@@ -502,7 +502,6 @@ def build_common():
         ("cover", b.make_cover(), [180, 0, 0], "outer face down"),
         ("spacer", b.make_spacer(), [0, 0, 0], "flat"),
         ("shaft_gear", make_shaft_gear(), [180, 0, 0], "gear face down, hub up", 12.0),
-        ("rear_spacer", make_rear_spacer(), [0, 0, 0], "flat"),
         ("motor_gear", make_motor_gear(), [0, 0, 0], "flat"),
         ("strap", make_strap(), [180, 0, 0], "rib up"),
         ("motor_mount", make_motor_mount(), [180, 0, 0], "front wall down"),

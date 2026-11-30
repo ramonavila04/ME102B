@@ -1,4 +1,11 @@
-# Motor gear fit set (1 Dec)
+# Reprint, 1 Dec: motor gear fit set + front washer
+
+**Front washer** `front_washer_0.6mm_x2.stl` (print 2, one spare): replaces the 2 mm front
+spacer. The BOM bearing's inner race stands ~1.45 mm proud of its flange, so the old front
+spacer (2 mm) and rear spacer (2.6 mm) made the shaft stack ~4 mm too long. Use this washer in
+front and **no rear spacer**: the shaft gear sits straight on the rear bearing's inner race.
+
+## Motor gear fit set
 
 Two gears at +0.35 were too tight on the motor's 3 mm D-shaft, although the coupon's "35"
 hole fitted: solid gears at fine layers shrink their holes more than the 15 % coupon, and the

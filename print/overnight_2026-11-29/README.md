@@ -49,8 +49,13 @@ motor D-bore). If a fit is wrong, fix the slicer's hole compensation before goin
 9. **Onto the deck.** New deck (09): 2 × M3 × 10 from above through the stand's ears into
    M3 × 4 inserts pressed into the deck top. Your current V7 deck: 2 × M3 × 6 inserts into the
    stand's two bosses from underneath, then the V7's 2 × M3 × 12 from under the deck.
-10. **Canister.** Dry-fit 05: its cap slab drops into the upper half of the stub's bore with
-    the key in the relief groove (it fits one way only, rim upright). Then glue it.
+10. **Canister.** Fit 05: its cap slab drops into the upper half of the stub's bore with the
+    key in the relief groove (it fits one way only, rim upright). **No glue needed:** about
+    64 % of its weight pushes it into the stub along the bore axis, the slab stops it sliding
+    sideways, the key stops it turning, and its centre of mass sits well inside the seat
+    (7.7 mm from the axis, seat radius 32.8 mm; with 30 tablets in it, closer still). It
+    lifts off for cleaning. Don't pick the module up by the canister; tape round the joint
+    if you want it held for carrying.
 11. **Chute set (08), if testing in the housing:** remove the V7 funnel; brackets onto the three
     funnel posts with M3 × 16 (inserts in the brackets); lower the chute 40 mm behind its place,
     slide it forward, screw it to the brackets (M3 × 16 countersunk at the sides, M3 × 12 at

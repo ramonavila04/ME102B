@@ -38,6 +38,16 @@ m = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(m)
 b = m.b
 
+STUB_L_KIT = {"sjw_long": 35.0}   # longer straight bore for capsules (see stub_l)
+
+
+def stub_l(pp):
+    """Straight bore kept along the disc axis before the throat turns upright. Capsules: with
+    20 mm, a 12-capsule pour leaves ~6 within 15 mm of the disc (the leaning V2 hopper, 70 mm
+    of bore: ~3.3), and the crowd there stacks (doubles) and pinches (jams)."""
+    return STUB_L_KIT.get(pp["pill"], STUB_L)
+
+
 STUB_L = 20.0        # bore kept along the axis from the hopper flange: 15 mm in front of the disc
                      # face (V2: HOPPER_DEPTH 70); longer would push the bore wall past r 111
 CAN_R = 30.0         # canister inner radius (V7 canister: 67.5 mm square outside)
@@ -66,7 +76,7 @@ def stub(pp):
     its flange trimmed to the V7 body's radius."""
     h = m.make_hopper(pp)
     z0 = -pp["depth"] - b.RUN
-    keep = cq.Workplane("XY").workplane(offset=z0 - 5).rect(400, 400).extrude(STUB_L + 5)
+    keep = cq.Workplane("XY").workplane(offset=z0 - 5).rect(400, 400).extrude(stub_l(pp) + 5)
     return h.intersect(keep).intersect(envelope_local())
 
 
@@ -96,7 +106,7 @@ def throat_and_canister(pp):
     """Ruled throat from the stub's top opening (in the disc's tilted plane) up to the
     canister top. The inner loft runs 1 mm past both ends, so the cut opens them cleanly."""
     z0 = -pp["depth"] - b.RUN
-    z_l = z0 + STUB_L - 1.0          # 1 mm inside the stub: the solids overlap
+    z_l = z0 + stub_l(pp) - 1.0          # 1 mm inside the stub: the solids overlap
     # The throat's outside follows the whole bore, but its opening is D-shaped: the straight
     # edge is the V2 half-cover's edge (local y = COVER_Y). The solid between them caps the
     # upper half of the stub, so the throat does the cover's job and there is no separate
@@ -122,7 +132,7 @@ CAP_T = 2.4          # slab under the throat's cap (local z, into the stub's bor
 CAP_CLEAR = 0.15     # radial clearance to the bore, as the V2 cover's lip
 KEY_CLEAR = 0.3      # all round the key in the exit-relief groove
 CAP_OVER = 0.5       # slab top above the stub's top face, into the throat's solid
-CAP_OVER_KIT = {"sjw": 0.9, "sjw_skim": 0.9, "sambucol": 0.7}   # at 0.5 the slab's top edge lands on the capsule kit's throat
+CAP_OVER_KIT = {"sjw": 0.9, "sjw_skim": 0.9, "sjw_long": 0.9, "sambucol": 0.7}   # at 0.5 the slab's top edge lands on the capsule kit's throat
                                # wall and the union pinches (4 non-manifold edges)
 
 
@@ -134,7 +144,7 @@ def cap_slab(pp):
     straight edge faces down (local -y is 40 deg below level in the module), so tablets
     sliding off the flat wall fall past it into the lower half of the bore."""
     z0 = -pp["depth"] - b.RUN
-    z_top = z0 + STUB_L
+    z_top = z0 + stub_l(pp)
     liner = b.RIB_DEPTH if pp.get("closed") else 0.0   # closed-pocket kits line the bore with a rib
     over = CAP_OVER_KIT.get(pp["pill"], CAP_OVER)
 
@@ -278,13 +288,13 @@ def export_sim(kit: str, out: Path):
 # the bore wall, nowhere near the pill path, so the simulation's cap is unchanged.
 RIB_ANGLES = (30.0, 50.0, 130.0, 150.0)   # local angle on the slab arc; the exit relief (about
                                           # 57–123°) is wider than the bore, a rib there would not grip
-RIB_ANGLES_KIT = {"sjw": (30.0, 40.0, 140.0, 150.0), "sjw_skim": (30.0, 40.0, 140.0, 150.0)}   # the capsule's relief groove is wider (about 43–137°); the slab ends near 24° and 156°
+RIB_ANGLES_KIT = {"sjw": (30.0, 40.0, 140.0, 150.0), "sjw_skim": (30.0, 40.0, 140.0, 150.0), "sjw_long": (30.0, 40.0, 140.0, 150.0)}   # the capsule's relief groove is wider (about 43–137°); the slab ends near 24° and 156°
 RIB_W, RIB_INTERF = 1.2, 0.15
 
 
 def crush_ribs(pp):
     z0 = -pp["depth"] - b.RUN
-    z_top = z0 + STUB_L
+    z_top = z0 + stub_l(pp)
     over = CAP_OVER_KIT.get(pp["pill"], CAP_OVER)
     liner = b.RIB_DEPTH if pp.get("closed") else 0.0
     d = (CAP_T + over) * math.tan(math.radians(8.0))
@@ -327,7 +337,7 @@ def export_print(kit: str, out: Path):
     pp = b.pocket_params(kit)
     out.mkdir(parents=True, exist_ok=True)
     M = lambda t: m3.Manifold(m3.Mesh(np.asarray(t.vertices, np.float32), np.asarray(t.faces, np.uint32)))
-    z_top = -pp["depth"] - b.RUN + STUB_L
+    z_top = -pp["depth"] - b.RUN + stub_l(pp)
     o = np.array(m.pt_module((0.0, 0.0, 0.0)))
     nrm = np.array(m.pt_module((0.0, 0.0, 1.0))) - o           # local +z in the module frame
     off = float(np.dot(nrm, np.array(m.pt_module((0.0, 0.0, z_top)))))

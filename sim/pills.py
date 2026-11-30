@@ -108,6 +108,9 @@ PILLS = {
                 length=21.75, width=7.75, thickness=7.75, band=0.0, tol=0.10, tol_length=0.30,
                 mass_g=0.50),
     # same capsule; the kit name selects the canister with a skimmer over the upper half
+    "sjw_long": Pill("sjw_long", "St John's Wort capsule, canister with a 35 mm stub (21.75 x 7.75)", "capsule",
+                     length=21.75, width=7.75, thickness=7.75, band=0.0, tol=0.10, tol_length=0.30,
+                     mass_g=0.50),
     "sjw_skim": Pill("sjw_skim", "St John's Wort capsule, canister with skimmer (21.75 x 7.75)", "capsule",
                      length=21.75, width=7.75, thickness=7.75, band=0.0, tol=0.10, tol_length=0.30,
                      mass_g=0.50),

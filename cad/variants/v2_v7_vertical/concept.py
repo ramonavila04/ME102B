@@ -124,18 +124,35 @@ def throat_and_canister(pp, return_inner=False):
     # closed-pocket kits line the stub's bore with a RIB_DEPTH rib: the opening starts at the
     # lined bore, so the rib's cut end is not left as a shelf at the joint
     liner = b.RIB_DEPTH if pp.get("closed") else 0.0
-    inner = loft(z_l - 1.0, 0.0, 0.0, b.COVER_Y, 1.0, inset=liner)
+    inner = loft(z_l - 1.0, 0.0, 0.0, mouth_y(pp), 1.0, inset=liner)
     if return_inner:
         return inner
     throat = cq.Workplane(obj=outer).cut(cq.Workplane(obj=inner))
+    if pp.get("hub_r", 0.0) > 0:
+        # long-pill discs: the hub cone rises to ~34 mm; a mouth edge below the bore's centre
+        # (MOUTH_Y_KIT) puts the throat's solid over it, so it gets the cap's clearance too
+        z_top = -pp["depth"] - b.RUN + stub_l(pp)
+        throat = throat.cut(m.to_module(cq.Workplane(obj=hub_clearance(pp, 0.0))))   # cone + 1 mm tip only
     return throat
+
+
+MOUTH_Y_KIT = {"sjw_m12": -12.0, "sjw_m18": -18.0}
+
+
+def mouth_y(pp):
+    """Straight edge of the throat's D-shaped mouth (local y); the cap closes the bore above it.
+    Default: the V2 cover's edge (COVER_Y = +12), the whole lower half open. Capsules: a lower
+    edge leaves only a crescent along the low wall, over the pool, so fewer capsules crowd the
+    space in front of the disc (the vertical canister heaped ~7 there, the leaning hopper ~3)
+    and the cap carries the column above."""
+    return MOUTH_Y_KIT.get(pp["pill"], b.COVER_Y)
 
 
 CAP_T = 2.4          # slab under the throat's cap (local z, into the stub's bore)
 CAP_CLEAR = 0.15     # radial clearance to the bore, as the V2 cover's lip
 KEY_CLEAR = 0.3      # all round the key in the exit-relief groove
 CAP_OVER = 0.5       # slab top above the stub's top face, into the throat's solid
-CAP_OVER_KIT = {"sjw": 0.9, "sjw_skim": 0.9, "sjw_long": 0.9, "sambucol": 0.7}   # at 0.5 the slab's top edge lands on the capsule kit's throat
+CAP_OVER_KIT = {"sjw": 0.9, "sjw_skim": 0.9, "sjw_long": 0.9, "sjw_m12": 0.9, "sjw_m18": 0.9, "sambucol": 0.7}   # at 0.5 the slab's top edge lands on the capsule kit's throat
                                # wall and the union pinches (4 non-manifold edges)
 
 
@@ -157,13 +174,14 @@ def cap_slab(pp):
     def ends(lo, hi):                    # where the bore outline crosses y = COVER_Y
         for _ in range(50):
             mid = 0.5 * (lo + hi)
-            if (rad(mid) * math.sin(mid) > b.COVER_Y) == (rad(lo) * math.sin(lo) > b.COVER_Y):
+            if (rad(mid) * math.sin(mid) > my) == (rad(lo) * math.sin(lo) > my):
                 lo = mid
             else:
                 hi = mid
         return 0.5 * (lo + hi)
 
-    t0, t1 = ends(0.0, math.pi / 2), ends(math.pi, math.pi / 2)
+    my = mouth_y(pp)
+    t0, t1 = ends(-math.pi / 2, math.pi / 2), ends(1.5 * math.pi, math.pi / 2)
     n = 180
     ts = [t0 + (t1 - t0) * k / n for k in range(n + 1)]
     # 8 deg draft on the curved edge (narrower at the bottom): printed with the tube end on the
@@ -334,7 +352,7 @@ def export_sim(kit: str, out: Path):
 # the bore wall, nowhere near the pill path, so the simulation's cap is unchanged.
 RIB_ANGLES = (30.0, 50.0, 130.0, 150.0)   # local angle on the slab arc; the exit relief (about
                                           # 57–123°) is wider than the bore, a rib there would not grip
-RIB_ANGLES_KIT = {"sjw": (30.0, 40.0, 140.0, 150.0), "sjw_skim": (30.0, 40.0, 140.0, 150.0), "sjw_long": (30.0, 40.0, 140.0, 150.0)}   # the capsule's relief groove is wider (about 43–137°); the slab ends near 24° and 156°
+RIB_ANGLES_KIT = {"sjw": (30.0, 40.0, 140.0, 150.0), "sjw_skim": (30.0, 40.0, 140.0, 150.0), "sjw_long": (30.0, 40.0, 140.0, 150.0), "sjw_m12": (30.0, 40.0, 140.0, 150.0), "sjw_m18": (30.0, 40.0, 140.0, 150.0)}   # the capsule's relief groove is wider (about 43–137°); the slab ends near 24° and 156°
 RIB_W, RIB_INTERF = 1.2, 0.15
 
 

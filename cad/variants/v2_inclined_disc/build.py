@@ -64,6 +64,8 @@ SHAFT_D, SHAFT_FLAT = 3.0, 2.5  # Pololu micro-gearmotor D shaft (Ø3, 2.5 acros
 # Transmission: the disc sits on a 1/4" shaft carried by two ball bearings in a tube behind
 # the back plate; a flexible coupler joins the shaft to the gearmotor.
 DRIVE_D = 6.35         # 1/4" drive shaft
+SHAFT_SLIDE, SHAFT_SNUG = 0.30, 0.20   # bore over the 1/4" shaft, on the diameter, from the team's
+                                      # fit coupon (X2D): +0.30 runs free (spacers), +0.20 is snug (disc, gear)
 DRIVE_FLAT = 5.75      # across the flat filed on the shaft's front 10 mm (0.6 mm deep)
 DRIVE_LEN = 57.15      # 2-1/4" shaft
 BRG_OD, BRG_W = 17.4625, 6.35  # team BOM bearing, McMaster 6383K213: 1/4" bore × 11/16" OD (17.5 mm
@@ -650,7 +652,7 @@ CLAMP_X = 13.5
 def make_spacer() -> cq.Workplane:
     """Thrust ring between the disc's back face and the front bearing's inner race. Its
     thickness sets the disc-to-plate running gap."""
-    return cq.Workplane("XY").circle(4.5).circle(DRIVE_D / 2 + 0.1).extrude(BRG_RECESS + RUN)
+    return cq.Workplane("XY").circle(4.6).circle(DRIVE_D / 2 + SHAFT_SLIDE / 2).extrude(BRG_RECESS + RUN)
 
 
 def make_collar() -> cq.Workplane:

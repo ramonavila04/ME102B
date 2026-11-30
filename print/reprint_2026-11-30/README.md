@@ -2,16 +2,17 @@
 
 Your bearings (BOM, McMaster 6383K213) are 1/4" bore × 11/16" OD (17.5 mm measured) and
 flanged; the first set was drawn for an R4-ZZ (5/8" OD), which is not what was bought. The
-motor gear's bore was too tight for the 3 mm D-shaft. Reprint these six; every other part
+motor gear's bore was too tight for the 3 mm D-shaft. Reprint these seven; every other part
 from the overnight set is unchanged and still good.
 
 | File | Replaces | Change |
 | --- | --- | --- |
 | `01_fit_coupon_BOM_bearing.stl` | 01 | bearing pockets Ø17.46 + 0 / 0.1 / 0.2 / 0.3 with a seat for the Ø20.4 × 1.1 flange; motor bores +0.15 / 0.25 / 0.35 |
 | `03_backplate_sambucol_s70_OPAQUE.stl` | 03 | bearing pockets for the BOM bearing: front one has a conical seat for its flange, the tube is bored straight through (the flanges locate both bearings) |
-| `07_motor_gear.stl` | 07 motor gear | bore Ø3.30, 2.80 across the flat (was 3.10 / 2.60) |
+| `07_motor_gear.stl` | 07 motor gear | bore +0.35 over the 3 mm D-shaft (your coupon's "35" hole) |
+| `07_spacer.stl` | 07 front spacer | bore +0.30 over the 1/4" shaft (slides freely, coupon "0.3"); Ø9.2 outside |
 | `07_motor_mount.stl`, `07_strap.stl` | 07 motor mount, strap | strap screws are now M3 × 8 (you have no M2): Ø3.4 holes in the strap, Ø2.5 pilots in wider (7 mm) ears |
-| `07_rear_spacer.stl` | 07 rear spacer | 1.1 mm longer, so the shaft gear clears the rear bearing's flange |
+| `07_rear_spacer.stl` | 07 rear spacer | bore +0.30 (slides), Ø9.2 outside, 1.1 mm longer, so the shaft gear clears the rear bearing's flange |
 
 Print the coupon first and check: the bearing presses in by thumb or vice and stays, its
 flange sits flat in the seat; the motor shaft pushes into one of the motor bores with light
@@ -28,3 +29,6 @@ Assembly changes:
 
 Firmware for the Sambucol disc now rocks every 4 empty pockets (was 8):
 `PLATFORMIO_BUILD_FLAGS=-DMECH_PILL_SAMBUCOL_OPEN pio run -e motion`.
+
+Coupon results used (30 Nov, X2D): bearing pocket +0.10 (unchanged), motor D-shaft +0.35,
+1/4" shaft +0.30 to slide (spacers) and +0.20 snug (shaft gear; the disc follows next).

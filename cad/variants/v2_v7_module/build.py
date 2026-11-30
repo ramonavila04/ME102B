@@ -60,8 +60,8 @@ GEAR_M, GEAR_Z, GEAR_W = 1.5, 14, 6.0   # module 1.5, 14 teeth each: 1:1, 21 mm 
 GEAR_PA = 20.0                    # pressure angle
 GEAR_BACKLASH = 0.10              # tooth thinning per gear at the pitch circle
 CD = GEAR_M * GEAR_Z + 0.15       # centre distance (0.15 mm running allowance)
-MOTOR_BORE_CLEAR = 0.30          # motor gear bore over the 3 mm D-shaft, on the diameter and across
-                                  # the flat (0.10 printed too tight: the team's gear did not go on)
+MOTOR_BORE_CLEAR = 0.35          # motor gear bore over the 3 mm D-shaft, on the diameter and across
+                                  # the flat: the team's fit coupon fitted at +0.35 (0.10 did not go on)
 GEAR_GAP = 1.5 + b.BRG_FL_T       # rear bearing face to shaft gear (printed rear spacer): 1.5 mm
                                   # clear of the rear bearing's flange, which sits on the tube end
 HUB_L, HUB_R = 7.0, 9.0           # set-screw hub behind the shaft gear
@@ -177,7 +177,7 @@ def make_shaft_gear() -> cq.Workplane:
     V2 collar). Modelled with the gear face at z=0 and the hub toward −z."""
     g = _involute_gear(GEAR_Z, GEAR_M, GEAR_W).translate((0, 0, -GEAR_W))
     g = g.union(cq.Workplane("XY").workplane(offset=-GEAR_W - HUB_L).circle(HUB_R).extrude(HUB_L))
-    g = g.cut(cq.Workplane("XY").workplane(offset=-GEAR_W - HUB_L - 1).circle(b.DRIVE_D / 2 + 0.1)
+    g = g.cut(cq.Workplane("XY").workplane(offset=-GEAR_W - HUB_L - 1).circle(b.DRIVE_D / 2 + b.SHAFT_SNUG / 2)
               .extrude(GEAR_W + HUB_L + 2))
     zc, r = -GEAR_W - HUB_L / 2, 1.65
     g = g.cut(cq.Workplane("XY").workplane(offset=-GEAR_W - HUB_L - 1).center(5.9, 0).rect(2.7, 5.8)
@@ -191,7 +191,7 @@ def make_shaft_gear() -> cq.Workplane:
 
 def make_rear_spacer() -> cq.Workplane:
     """Ring between the rear bearing's inner race and the shaft gear."""
-    return cq.Workplane("XY").circle(4.5).circle(b.DRIVE_D / 2 + 0.1).extrude(GEAR_GAP)
+    return cq.Workplane("XY").circle(4.6).circle(b.DRIVE_D / 2 + b.SHAFT_SLIDE / 2).extrude(GEAR_GAP)
 
 
 def make_motor_gear() -> cq.Workplane:

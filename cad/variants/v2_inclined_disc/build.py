@@ -39,6 +39,8 @@ R_DISC = 30.0          # disc radius
 R_WALL = R_DISC + RUN  # hopper bore
 WALL = 2.4             # hopper wall thickness (≥1.2 mm; 6 perimeters at 0.4 mm)
 HOPPER_DEPTH = 70.0    # hopper wall height in front of the disc (along the axis). rev 9: was 40;
+import os as _os
+HOPPER_DEPTH = float(_os.environ.get("V2_HOPPER_DEPTH", HOPPER_DEPTH))   # exploration override (capsule kits sjw_h*)
                        # +30 raises the low front lip ~19 mm so a 20-tablet fill can't spill
 FILL_EXT = 0.0
 ANTI_ARCH_Z0, ANTI_ARCH_Z1, ANTI_ARCH_DEG = 12.0, 45.0, 15.0

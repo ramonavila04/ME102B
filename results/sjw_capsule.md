@@ -48,3 +48,26 @@ left out.
 - The capsule back plate failed the print check (wall 1.10 mm, 4.8 mm² overhang); fixed
   (1.28 mm, 0.5 mm²).
 - The canister's crush ribs moved for the capsule's wider relief groove (30/40/140/150°).
+
+## Mouth-edge variants (1 Dec): `sjw_m18`, `sjw_m12`, `sjw_m0`, `sjw_m6`
+
+The canister's D-mouth edge (MOUTH_Y_KIT, default +12, the whole lower half open) lowered so
+capsules enter only over the pool. Pour test (12 capsules, 4 seeds, capsules within 15 mm of
+the disc): vertical baseline ~7 per pour, leaning hopper ~3.3.
+
+| Mouth edge | Near the disc per pour | 12 loaded (24 seeds) |
+| --- | --- | --- |
+| −18, −12 | **0**: every capsule arches 20–37 mm up in the throat; nothing feeds | not run |
+| 0 | 3.5, none standing | 2 failing trials in ~9 valid (double + jam; jam) |
+| +6 | 5, 20 % standing | 2 failing of 3 (stopped) |
+
+Lowering the mouth cuts the crowd but does not make the vertical canister reliable for
+capsules. Building them also found the throat's solid over the disc's hub cone once the mouth
+is below the bore's centre; the throat now gets the cap's cone clearance.
+
+## Shorter leaning hopper (exploration, `V2_HOPPER_DEPTH`)
+
+The leaning hopper (70 mm) is the capsule setup that works (40/40 at 4, 19/20 at 12) but
+reaches 148 mm from the enclosure axis. A 55 mm hopper (`sjw_h55`) reaches 136 mm; its
+12-capsule stress is running. (45 mm failed to build: the hopper end coincides with the
+bore's anti-arch break at 45 mm.)

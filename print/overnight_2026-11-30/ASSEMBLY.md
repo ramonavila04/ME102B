@@ -25,7 +25,7 @@ depth sets where the back plate and stub sit, so never mix kits.
 
 | Item | Qty |
 | --- | --- |
-| 1/4" D-profile shaft, McMaster 8632T139 (BOM, 11/17), cut to about 41 mm (longer is fine) | 1 |
+| 1/4" D-profile shaft, McMaster 8632T139 (BOM, 11/17): your 2" (50.8 mm) shafts as they are, no cutting (checked: clears everything; ~9 mm sits behind the shaft gear) | 1 |
 | Flanged bearing, McMaster 6383K213 (BOM): 1/4" bore, 11/16" OD, flange Ø20.4 × 1.1 | 2 |
 | Pololu gearmotor with encoder (#5229) | 1 |
 | M3 × 6 heat-set inserts (OD 5): 4 in the back plate's stub bosses, 2 in the motor posts | 6 |
@@ -47,7 +47,7 @@ No glue anywhere.
    flange sits in its conical seat. Push on the outer race or flange only.
 3. **Rear bearing.** Press it into the back end of the bearing tube until its flange sits on
    the tube end.
-4. **Shaft and disc.** Cut the shaft to about 41 mm. Press 02 disc onto it, the shaft's flat
+4. **Shaft and disc.** Use the 2" shaft uncut. Press 02 disc onto it, the shaft's flat
    in the disc's D-bore. The shaft end must **not stick out past the top of the disc's centre
    boss** (flush or a little below is fine). Slide the **0.6 mm front washer**
    (`print/reprint_2026-12-01/front_washer_0.6mm_x2.stl`) on behind the disc, **not the old 2 mm

@@ -122,7 +122,7 @@ CAP_T = 2.4          # slab under the throat's cap (local z, into the stub's bor
 CAP_CLEAR = 0.15     # radial clearance to the bore, as the V2 cover's lip
 KEY_CLEAR = 0.3      # all round the key in the exit-relief groove
 CAP_OVER = 0.5       # slab top above the stub's top face, into the throat's solid
-CAP_OVER_KIT = {"sjw": 0.9, "sambucol": 0.7}   # at 0.5 the slab's top edge lands on the capsule kit's throat
+CAP_OVER_KIT = {"sjw": 0.9, "sjw_skim": 0.9, "sambucol": 0.7}   # at 0.5 the slab's top edge lands on the capsule kit's throat
                                # wall and the union pinches (4 non-manifold edges)
 
 
@@ -170,7 +170,73 @@ def cap_slab(pp):
         pts = pts[:-3] + [(x * r_in / math.hypot(x, y), y * r_in / math.hypot(x, y)) for x, y in pts[-3:]]
         return cq.Wire.makePolygon([cq.Vector(x, y, z) for x, y in pts], close=True)
     key = cq.Solid.makeLoft([outline(z_top - CAP_T, -KEY_CLEAR - d), outline(z_top + over, -KEY_CLEAR)], True)
-    return m.to_module(cq.Workplane(obj=slab.fuse(key).clean()))
+    cap = slab.fuse(key)
+    if pp["pill"] in SKIM_Z:
+        cap = cap.fuse(skimmer(pp, z_top - CAP_T + 0.3))
+    if pp.get("hub_r", 0.0) > 0:
+        cap = cap.cut(hub_clearance(pp, z_top + over + 1.0))
+    return m.to_module(cq.Workplane(obj=cap.clean()))
+
+
+HUB_CLEAR = 1.0   # radial clearance round the long-pill disc's hub and its 60° cone (0.87 mm normal)
+
+
+def hub_clearance(pp, z_end):
+    """The long-pill discs (capsule, caplet) have a central hub, hub_h tall, with a 60° cone
+    rising to r 4 at ~34 mm. The cap slab reaches across the bore at ~13–16 mm, through that
+    cone: 145 mm³ of overlap with the turning disc in the first capsule canister (the
+    simulator does not collide the rotor with fixed parts, so it did not show). This volume is
+    cut from the cap."""
+    hr, hh = pp["hub_r"] + HUB_CLEAR, pp["hub_h"]
+    tan = math.tan(math.radians(b.LONG_CONE_DEG))
+    r_top = 4.0 + HUB_CLEAR
+    z_cone = hh + (hr - r_top) * tan
+    cyl = cq.Solid.makeCylinder(hr, hh + 1.0, cq.Vector(0, 0, -1.0))
+    cone = cq.Solid.makeCone(hr, r_top, z_cone - hh, cq.Vector(0, 0, hh))
+    tip = cq.Solid.makeCylinder(r_top, max(z_end - z_cone, 1.0), cq.Vector(0, 0, z_cone))
+    return cyl.fuse(cone).fuse(tip)
+
+
+SKIM_Z = {"sjw_skim": 5.5}   # skimmer underside above the disc face, per kit
+SKIM_DRAFT = 8.0             # deg, on the curved faces (printed with the tube end on the bed)
+
+
+def skimmer(pp, z_hi):
+    """Capsules: the cap slab sits ~13 mm above the disc face, so a second capsule (7.75 mm)
+    can lie on one seated in a pocket (3.6 mm proud) and ride with it to the exit (a double,
+    full-canister seed 2002). The skimmer fills the bore's upper half (y > COVER_Y) down to
+    SKIM_Z above the face, over the pocket track only (outside the disc's hub, which stands
+    hub_h above the face): a seated capsule passes under it with ~1.9 mm to spare, a capsule
+    lying on it meets the skimmer's straight edge and falls back to the pool (gravity in the
+    disc plane points away from that edge)."""
+    z_lo = SKIM_Z[pp["pill"]]
+    assert z_lo > (pp["width"] - pp["depth"]) + 1.0, "skimmer must clear a seated pill"
+    r_in = pp["hub_r"] + 1.0
+    zs = [z_lo + (z_hi - z_lo) * k / 8 for k in range(9)]
+
+    def rad(t):
+        return min(b.bore_r(t, z) for z in zs) - CAP_CLEAR
+
+    def cross(rf, lo, hi):              # angle where r(t)·sin t = COVER_Y, between lo and hi
+        for _ in range(50):
+            mid = 0.5 * (lo + hi)
+            if (rf(mid) * math.sin(mid) > b.COVER_Y) == (rf(lo) * math.sin(lo) > b.COVER_Y):
+                lo = mid
+            else:
+                hi = mid
+        return 0.5 * (lo + hi)
+
+    def ring(z, dr):
+        ro = lambda t: rad(t) - dr
+        ri = lambda t: r_in + dr
+        a0, a1 = cross(ro, 0.0, math.pi / 2), cross(ro, math.pi, math.pi / 2)
+        c0, c1 = cross(ri, 0.0, math.pi / 2), cross(ri, math.pi, math.pi / 2)
+        n = 120
+        pts = [(ro(t) * math.cos(t), ro(t) * math.sin(t)) for t in (a0 + (a1 - a0) * k / n for k in range(n + 1))]
+        pts += [(ri(t) * math.cos(t), ri(t) * math.sin(t)) for t in (c1 + (c0 - c1) * k / n for k in range(n + 1))]
+        return cq.Wire.makePolygon([cq.Vector(x, y, z) for x, y in pts], close=True)
+    d = (z_hi - z_lo) * math.tan(math.radians(SKIM_DRAFT))
+    return cq.Solid.makeLoft([ring(z_lo, d), ring(z_hi, 0.0)], True)
 
 
 def module_bodies(kit: str):
@@ -212,7 +278,7 @@ def export_sim(kit: str, out: Path):
 # the bore wall, nowhere near the pill path, so the simulation's cap is unchanged.
 RIB_ANGLES = (30.0, 50.0, 130.0, 150.0)   # local angle on the slab arc; the exit relief (about
                                           # 57–123°) is wider than the bore, a rib there would not grip
-RIB_ANGLES_KIT = {"sjw": (30.0, 40.0, 140.0, 150.0)}   # the capsule's relief groove is wider (about 43–137°); the slab ends near 24° and 156°
+RIB_ANGLES_KIT = {"sjw": (30.0, 40.0, 140.0, 150.0), "sjw_skim": (30.0, 40.0, 140.0, 150.0)}   # the capsule's relief groove is wider (about 43–137°); the slab ends near 24° and 156°
 RIB_W, RIB_INTERF = 1.2, 0.15
 
 

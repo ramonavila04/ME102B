@@ -82,3 +82,9 @@ Items marked **MEASURE** need a team member with calipers or a bench supply.
   Checked in CAD: connector side up (toward the shaft) clears everything; facing the base it
   hits the stand (93 mm³). The motor gear is aligned with the shaft gear 1.5 mm short of the
   shaft end, not flush.
+
+## I1. Nature Made Iron 65 mg, measured (1 Dec)
+
+Team calipers: Ø8.1 × 5.0 mm. The straight-side (band) height is not measured: 3.0 mm assumed
+for kit `iron_nm`; mass 0.40 g assumed (as the old estimated `iron` kit). Weigh one tablet and
+measure the band before trusting the scale threshold and the pocket depth.

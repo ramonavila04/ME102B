@@ -72,6 +72,11 @@ PILLS = {
     "iron": Pill("iron", "Nature Made Iron 65 mg (team test pill, ESTIMATED size)", "tablet",
                  length=9.5, width=9.5, thickness=5.0, band=2.6, tol=0.15, tol_length=0.15,
                  mass_g=0.40),
+    # Team measured 1 Dec (calipers): Nature Made Iron 65 mg, Ø8.1 × 5.0. Straight-side (band)
+    # height not measured: 3.0 assumed (ASSUMPTIONS.md I1); mass kept at the iron kit's 0.40 g
+    "iron_nm": Pill("iron_nm", "Nature Made Iron 65 mg (team measured 8.1 x 5.0)", "tablet",
+                    length=8.1, width=8.1, thickness=5.0, band=3.0, tol=0.15, tol_length=0.15,
+                    mass_g=0.40),
     "small": Pill("small", "Small round tablet (81 mg aspirin class)", "tablet",
                   length=6.0, width=6.0, thickness=2.8, band=1.6, tol=0.10, tol_length=0.10,
                   mass_g=0.10),

@@ -283,7 +283,7 @@ def pocket_params(pill_id: str) -> dict:
                 pitch_deg=360.0 / n, chamfer=chamfer, pocket=pocket,
                 trail_chamfer=round(min(2.5, 0.35 * depth), 2)
                 if (LONG_TRAIL_CHAMFER and p.kind in ("caplet", "capsule")) else 0.0,
-                hub_r=round(r_in - HUB_GAP, 2) if (LONG_HUB and p.kind in ("caplet", "capsule")) else 0.0,
+                hub_r=round(r_in - HUB_GAP, 2) if (LONG_HUB and p.kind in ("caplet", "capsule") and pill_id not in NO_HUB_KIT) else 0.0,
                 hub_h=HUB_HEIGHT if (LONG_HUB and p.kind in ("caplet", "capsule")) else 0.0,
                 ribs=n if (LONG_RIBS and p.kind in ("caplet", "capsule")) else 0,
                 inner_chamfer=inner_chamfer if pocket == "standing slot" else 0.0,
@@ -366,6 +366,8 @@ RADIAL_MIN_R_IN = 10.0   # a radial pocket must end at least this far from the c
                         # exit hole runs into the motor socket (size-0 capsules: 7.7 mm, so
                         # they keep rim-wise pockets on this 60 mm disc)
 LONG_HUB = True
+HUB_FLAT_KIT = {"sjw_nc"}   # capsule test: hub without its 60° cone (a capsule riding a seated one leaned on it)
+NO_HUB_KIT = {"sjw_nh"}     # capsule test: no hub (pre-rev-35)
 HUB_GAP, HUB_HEIGHT = 1.0, 6.0
 # rev 40: straight-sided hub HUB_GAP inboard of the long-pill pockets, so the pool is a
 # channel only ~1 mm wider than the pocket. A long pill can then skew ~10° at most: it
@@ -478,9 +480,11 @@ def make_disc(pp: dict) -> cq.Workplane:
         # cone it stands well inboard of the pockets, so it forms no V beside a seated pill.
         hr, hh = pp["hub_r"], pp["hub_h"]
         hub = cq.Workplane("XY").circle(hr).extrude(hh)
-        top = (cq.Workplane("XY").workplane(offset=hh).circle(hr)
-               .workplane(offset=(hr - 4.0) * math.tan(math.radians(LONG_CONE_DEG))).circle(4.0).loft())
-        disc = disc.union(hub).union(top)
+        disc = disc.union(hub)
+        if pp["pill"] not in HUB_FLAT_KIT:
+            top = (cq.Workplane("XY").workplane(offset=hh).circle(hr)
+                   .workplane(offset=(hr - 4.0) * math.tan(math.radians(LONG_CONE_DEG))).circle(4.0).loft())
+            disc = disc.union(top)
     if pp.get("ribs", 0) > 0:
         # rev 39 (long pills): low speed-bump ribs on the face, inboard of the pocket track,
         # one per web. With a few pills left, two capsules locked each other (one lying

@@ -72,13 +72,16 @@ No glue anywhere.
 6. **Stub.** 04 onto the front of 03, its relief groove over the exit hole (12 o'clock). Put
    M3 × 12 screws in the **two flange holes nearest the relief groove**. The other two holes are
    filled by the stub's columns (the canister screws into those).
-7. **Motor.** Slide 07 motor gear onto the motor's D-shaft, flush with the shaft end (tape on
-   the shaft if it creeps). Motor into 07 motor mount, gearbox face against the front wall.
-   **First** screw the mount onto the two posts with 2 × M3 × 12 (into the inserts) — their
-   heads sit beside the strap ears. **Then** the strap over the open side: 2 × M3 × 16 through
-   the strap and the ears, an M3 nut on each (turn the nut so a flat faces the motor sleeve).
-   Snug: the strap's rib presses the motor into the channel. Turn the disc by hand: the gears
-   mesh across their full width and turn smoothly.
+7. **Motor.** Slide 07 motor gear onto the motor's D-shaft and **line it up with the shaft
+   gear, about 1.5 mm short of the shaft end** (not flush: Pololu's shaft is 10 mm long, the
+   gear plane is 2.5–8.5 mm from the gearbox face). Tape on the shaft holds it if it creeps.
+   Motor into 07 motor mount, gearbox face against the front wall, **encoder connector side
+   up, toward the shaft** (the encoder board stands 3 mm proud on that side; facing down it
+   hits the stand's base). **First** screw the mount onto the two posts with 2 × M3 × 12 (into
+   the inserts); their heads sit beside the strap ears. **Then** the strap over the open side:
+   2 × M3 × 16 through the strap and the ears, an M3 nut on each (turn the nut so a flat faces
+   the motor sleeve). Snug: the strap's rib presses the motor into the channel. Turn the disc
+   by hand: the two gears line up face to face and mesh across their full width.
 8. **Beam break.** IR emitter and receiver into the two holes across the duct of 03.
 9. **Stand.** 03, with everything on it (nuts in the tab pockets from step 1), between the cheeks of 06; 4 ×
    M3 × 10 (or × 12) through the cheeks and tabs into the nuts. Snug.

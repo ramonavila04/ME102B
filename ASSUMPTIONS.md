@@ -72,3 +72,9 @@ Items marked **MEASURE** need a team member with calipers or a bench supply.
   The back plate's flange recess is Ø21.0 × 1.19 deep so the race holds the disc 0.4 mm off
   the plate with no washer.
 - Shaft 8632T139: Ø0.250" +0/−0.003, flat 0.125" wide → 5.93 mm across the flat (design 5.92).
+- Gearmotor (Pololu micro metal gearmotor, 12 CPR encoder): gearbox 12.0 × 10.0, output shaft
+  Ø3 D (2.5 across the flat) **10 mm** long (design assumed 9), overall length 32.5 mm with the
+  encoder; the encoder board is 13.6 × 13 (3 mm proud of the 10 mm body on the connector side).
+  Checked in CAD: connector side up (toward the shaft) clears everything; facing the base it
+  hits the stand (93 mm³). The motor gear is aligned with the shaft gear 1.5 mm short of the
+  shaft end, not flush.

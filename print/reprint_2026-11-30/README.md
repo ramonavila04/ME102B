@@ -21,7 +21,7 @@ force. If the best fit is not the "0.1" bearing pocket or the "25" motor bore, t
 which one fitted and the back plate and gear are regenerated to match.
 
 Assembly changes:
-- **Front bearing:** press it in from the disc side, flange first into the conical seat.
+- **Front bearing:** from the disc side, body into the bore, flange on top, down in its recess (flange below the plate surface, inner race about flush with the plate face).
 - **Rear bearing:** press it in from the back, until its flange sits on the end of the tube.
 - **Shaft:** the BOM 1/4" D-profile shaft (McMaster 8632T139, 11/17 order) has its flat along
   its whole length, so there are no flats to file. Its flat is 1/8" wide, about 5.9 mm across

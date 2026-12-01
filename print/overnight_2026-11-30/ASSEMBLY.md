@@ -47,8 +47,13 @@ No glue anywhere.
    holes; flush with the boss ends) and 1 into the end of each motor post (2).
    Also drop an M3 nut into the hex pocket on the inner face of each of the four tabs
    (a strip of tape over each holds it until step 9).
-2. **Front bearing.** Press it into the front of 03 (the disc side), flange first, until the
-   flange sits in its conical seat. Push on the outer race or flange only.
+2. **Front bearing.** From the front of 03 (the disc side), push the bearing's **body** into
+   the bore so its **flange ends up on top**, sitting down in the shallow round recess (it
+   finishes about 1.6 mm below the plate's front face). Push on the flange or outer race only.
+   **Check:** the flange is below the plate surface, not on top of it, and the inner race's top
+   is about flush with the plate face (design: 0.15 mm below). If the flange will not drop into
+   the recess, open the recess to about 20.8 mm. A flange resting on the surface lifts the disc
+   about 2.6 mm and makes the pockets too deep (tablets stack).
 3. **Rear bearing.** Press it into the back end of the bearing tube until its flange sits on
    the tube end.
 4. **Shaft and disc.** Use the 2" shaft uncut. Press 02 disc onto it, the shaft's flat

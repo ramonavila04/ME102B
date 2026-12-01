@@ -49,4 +49,10 @@ PLATFORMIO_BUILD_FLAGS=-DMECH_PILL_SJW pio run -e motion
 
 ## Simulated (leaning hopper, same seeds for both discs)
 
-SJW_TABLE
+| Disc | 200-trial campaign (3–12 capsules) | 4 capsules (24 trials) | 12 capsules (24 trials) |
+| --- | --- | --- | --- |
+| 1 Dec disc (hub with cone) | **7 doubles** in the first 150 doses | 40 / 40 trials | 19 / 20 (1 double) |
+| **this disc (no hub)** | **599 / 600**: no doubles, no jams, 1 miss (last capsules left) | 72 / 72 doses | 72 / 72 doses |
+
+High friction (μ 0.5–0.8): 60 / 60 doses for both. Full results:
+`results/overnight_2026-12-02.md`.

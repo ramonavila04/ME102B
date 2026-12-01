@@ -72,7 +72,7 @@ def screws():
 SC={n:man(mesh(s)) for n,s in screws().items()}
 expected={frozenset(p) for p in [('disc','shaft_quarter_inch'),('shaft_gear','shaft_quarter_inch'),('spacer','shaft_quarter_inch'),('stub','canister'),
           ('bearing_front_R4ZZ','backplate'),('bearing_rear_R4ZZ','backplate'),('bearing_front_R4ZZ','shaft_quarter_inch'),('bearing_rear_R4ZZ','shaft_quarter_inch'),
-          ('gearmotor','motor_gear'),('gearmotor','strap'),('stand','backplate')]}
+          ('gearmotor','motor_gear'),('gearmotor','strap'),('stand','backplate'),('bearing_front_R4ZZ','disc'),('bearing_rear_R4ZZ','shaft_gear'),('gearmotor','motor_mount')]}
 names=list(M)
 bad=[]
 for a_,c_ in itertools.combinations(names,2):

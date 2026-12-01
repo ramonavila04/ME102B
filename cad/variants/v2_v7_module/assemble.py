@@ -40,6 +40,34 @@ def cyl(r, z0, z1, r_in=0.0):
     return w.extrude(z1 - z0)
 
 
+def flanged_bearing(z_flange_top, toward):
+    """Flanged bearing from McMaster's drawing (b.BEARING): flange (Ø fl_od × fl_t) with its outer
+    face at z_flange_top, body (Ø BRG_OD) behind it, inner race (Ø7.94) standing BRG_INNER_PROUD
+    proud of the flange face, 1/4" bore. toward = +1: flange face toward +z (front bearing);
+    −1: toward −z (rear bearing, flange on the tube end)."""
+    ft, w, pr = b.BRG_FL_T, b.BRG_W, b.BRG_INNER_PROUD
+    zf_in = z_flange_top - toward * ft                     # flange's inner face
+    body = cyl(b.BRG_OD / 2, min(zf_in, zf_in - toward * (w - ft)), max(zf_in, zf_in - toward * (w - ft)), 4.0)
+    flange = cyl(b.BRG_FL_OD / 2, min(zf_in, z_flange_top), max(zf_in, z_flange_top), 4.0)
+    race_end = z_flange_top + toward * pr
+    race_start = zf_in - toward * (w - ft)
+    race = cyl(7.94 / 2, min(race_start, race_end), max(race_start, race_end), b.DRIVE_D / 2)
+    return body.union(flange).union(race)
+
+
+def gearmotor(L):
+    """Pololu micro metal gearmotor with 12 CPR encoder (Pololu drawing): 12 × 10 gearbox + can,
+    9 + 15 mm long, encoder board 13.6 × 13 (3 mm proud on the connector side, fitted toward the
+    shaft, +y) × 8 mm, Ø3 D output shaft 10 mm long behind a 0.7 mm Ø4 boss."""
+    gw, gh = b.GEARBOX
+    g0 = L["gearbox_face"]
+    body = cq.Workplane("XY").workplane(offset=g0 - 24.0).center(0, -m.CD).rect(gw, gh).extrude(24.0)
+    enc = cq.Workplane("XY").workplane(offset=g0 - 32.5).center(0, -m.CD + 1.5).rect(13.6, 13.0).extrude(8.5)
+    boss = cyl(2.0, g0, g0 + 0.7).translate((0, -m.CD, 0))
+    shaft = cyl(b.SHAFT_D / 2, g0, g0 + 10.0).translate((0, -m.CD, 0))
+    return body.union(enc).union(boss).union(shaft)
+
+
 def module_bodies(kit: str):
     """[(name, colour, solid in the module frame, bought?)]"""
     pp = b.pocket_params(kit)
@@ -62,12 +90,9 @@ def module_bodies(kit: str):
         ("strap", "gray20", m.make_strap().translate((0, 0, -1.5)).rotate((0, 0, 0), (1, 0, 0), 90)
          .translate((0, -m.CD - gh / 2 - b.RUN - 1.5, L["mount_front"] + m.STRAP_Z)), False),
         ("shaft_quarter_inch", "gray80", cyl(b.DRIVE_D / 2, L["shaft_rear"], L["shaft_front"]), True),
-        ("bearing_front_R4ZZ", "blue", cyl(b.BRG_OD / 2, brg_front - b.BRG_W, brg_front, 4.7), True),
-        ("bearing_rear_R4ZZ", "blue", cyl(b.BRG_OD / 2, L["tube_rear"], L["tube_rear"] + b.BRG_W, 4.7), True),
-        ("gearmotor", "gold",
-         cq.Workplane("XY").workplane(offset=L["motor_end"]).center(0, -m.CD).rect(gw, gh)
-         .extrude(m.MOTOR_LEN)
-         .union(cyl(b.SHAFT_D / 2, L["gearbox_face"], L["gearbox_face"] + 9.0).translate((0, -m.CD, 0))), True),
+        ("bearing_front_R4ZZ", "blue", flanged_bearing(brg_front, +1), True),
+        ("bearing_rear_R4ZZ", "blue", flanged_bearing(L["tube_rear"] - b.BRG_FL_T, -1), True),   # flange on the tube end
+        ("gearmotor", "gold", gearmotor(L), True),
     ]
     out = [(n, c, m.to_module(s), bought) for n, c, s, bought in loc]
     ref = max((b.pocket_params(p) for p in m.KITS), key=lambda q: q["depth"])

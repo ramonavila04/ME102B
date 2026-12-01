@@ -90,19 +90,19 @@ def module_parts(kit):
     ref = max((X.b.pocket_params(p) for p in X.m.KITS), key=lambda q: q["depth"])
     shaft = A.cyl(b.DRIVE_D / 2, L["shaft_front"] - 50.8, L["shaft_front"])   # the team's 2" shafts
     parts = [
-        ("02_disc", B["disc"][1], "disc"),
-        ("03_backplate", X.backplate_with_pilots(kit, module_frame=True), "printed"),
-        ("04_stub", C.m.to_module(C.stub(pp)), "printed2"),
-        ("05_canister", canister_solid(pp), "printed2"),
+        ("02_disc_sambucol_s70", B["disc"][1], "disc"),
+        (f"03_backplate_{b.BEARING}", X.backplate_with_pilots(kit, module_frame=True), "printed"),
+        ("04_stub_insert_columns", C.m.to_module(C.stub(pp)), "printed2"),
+        ("05_canister_screw_ears", canister_solid(pp), "printed2"),
         ("06_stand", X.make_stand(ref), "printed"),
         ("07_shaft_gear", B["shaft_gear"][1], "printed"),
         ("07_motor_gear", B["motor_gear"][1], "printed"),
         ("07_motor_mount", B["motor_mount"][1], "printed"),
         ("07_strap", B["strap"][1], "printed"),
         ("shaft_quarter_inch_2in", m.to_module(shaft), "metal"),
-        ("bearing_front", B["bearing_front_R4ZZ"][1], "metal"),
-        ("bearing_rear", B["bearing_rear_R4ZZ"][1], "metal"),
-        ("gearmotor", B["gearmotor"][1], "motor"),
+        (f"bearing_front_{b.BEARING}", B["bearing_front_R4ZZ"][1], "metal"),
+        (f"bearing_rear_{b.BEARING}", B["bearing_rear_R4ZZ"][1], "metal"),
+        ("gearmotor_pololu_encoder", B["gearmotor"][1], "motor"),
     ]
     if "spacer" in B:
         parts.append(("07_front_washer", B["spacer"][1], "printed"))

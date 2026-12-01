@@ -80,3 +80,24 @@ Capacity: in a 150-tablet pour all 150 settled below the rim (top at 123 mm of t
 rim, still settling); the space to the rim is 185 cm³ including the bore, about 230 tablets.
 
 For the functionality test: load about 20 tablets (the range the 200-trial campaign covers).
+
+## Stacked doubles (team photo, 1 Dec): high-friction screen and candidate fixes
+
+The team saw tablets stacked on seated ones (module run without the front washer: the disc sat
+on the back plate, so seated tablets stood ~0.4 mm higher than designed). The campaign's
+friction range (μ 0.2–0.6) rarely stacks (1 in 600); a screen at **μ 0.5–0.8** (pill–part and
+pill–pill, scratchpad `hi_mu.py`; everything else as the campaign) reproduces it. Fill 4, 3 doses:
+
+| Disc / change | μ 0.5–0.8 | μ 0.2–0.6 (campaign range) |
+| --- | --- | --- |
+| **Current `sambucol_s70`** (notch 10.85 × 2.83) | 37/40 trials, 117/120: 3 doubles | **40/40, 120/120** |
+| Snug notch 10.55 (`sambucol_s70n`, own back plate) | 39/40, 119/120: 1 miss, 0 doubles | 2 exit-hole jams + 1 miss in ~15 trials (stopped) |
+| Snug notch 10.55 on the current back plate (`sambucol_s70nb`) | not run | 38/40, 118/120: 1 jam, 1 double |
+| Deeper notch 3.75 (`sambucol_open`) | 3 doubles in ~25 trials (stopped) | (1 double in 120, earlier) |
+| Rigid wiper 2.4 mm over the pocket track (`sambucol_s70w`) | 2 jams in 3 trials (stopped) | not run |
+
+The snug notch trades doubles at high friction for jams/misses at normal friction; a deeper
+notch or a rigid wiper do not help. **For the functionality test: current disc, with the 0.6 mm
+front washer fitted** (it restores the designed 0.45 mm disc-to-plate gap and lowers seated
+tablets), about 20 tablets loaded. The snug disc is worth a physical A/B check (6 cm³ print)
+because the real tablets' friction is not known.

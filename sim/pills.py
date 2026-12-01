@@ -138,6 +138,8 @@ PILLS = {
                     length=21.75, width=7.75, thickness=7.75, band=0.0, tol=0.10, tol_length=0.30, mass_g=0.50),
     "sjw_h55": Pill("sjw_h55", "St John's Wort capsule, leaning hopper 55 mm (21.75 x 7.75)", "capsule",
                     length=21.75, width=7.75, thickness=7.75, band=0.0, tol=0.10, tol_length=0.30, mass_g=0.50),
+    "sjw_oldbp": Pill("sjw_oldbp", "St John's Wort capsule, leaning hopper, pre-1-Dec back plate (A/B)", "capsule",
+                      length=21.75, width=7.75, thickness=7.75, band=0.0, tol=0.10, tol_length=0.30, mass_g=0.50),
     "sjw_skim": Pill("sjw_skim", "St John's Wort capsule, canister with skimmer (21.75 x 7.75)", "capsule",
                      length=21.75, width=7.75, thickness=7.75, band=0.0, tol=0.10, tol_length=0.30,
                      mass_g=0.50),

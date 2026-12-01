@@ -47,4 +47,29 @@ mechanism moves it that fast.
 
 ## 3. St John's Wort capsule (21.75 × Ø7.75) on the leaning hopper
 
-SJW_PENDING
+Leaning 70 mm hopper (`v2_v7_module`), capsule disc with 4 notches 8.55 × 4.21 at 90°, 5 rpm.
+The hub is the only thing that changes.
+
+| Disc | Campaign: 200 trials, 3–12 capsules, μ 0.2–0.6 | Replays of the 6 double trials | 4 capsules (24 trials) | 12 capsules (24 trials) | High friction (μ 0.5–0.8, 4 capsules, 20 trials) |
+| --- | --- | --- | --- | --- | --- |
+| Ø40 × 6 hub with 60° cone (1 Dec kit) | **7 doubles** in 150 doses (50 trials; stopped) | doubles | 40 / 40 trials (earlier) | 19 / 20 (1 double, earlier) | 60 / 60 |
+| hub, flat top (no cone) | not run | **3 of 6 still double** | | | |
+| **no hub** (`sjw_nh`) | **599 / 600: 0 doubles, 0 jams**, 1 miss | **6 / 6 clean** (18 / 18) | **72 / 72** | **72 / 72** | **60 / 60** |
+
+- **How the hub caused doubles:** a second capsule lay across one seated in a pocket, propped
+  on the hub cone, and dropped into the emptied pocket 0.1 s after the first fell. A flat-topped
+  hub still props it. With no hub the face is flat, and the rider slides off.
+- **Revision 38's risk:** with no hub, two capsules could lock together on the open face. It
+  didn't happen in the 4-capsule test, which is where revision 38 saw it.
+- **The one miss (seed 1070):** the last 2 capsules of a 4-capsule fill, so the firmware reports
+  EMPTY.
+- **Old vs new back plate** (same double, seed 1024): not the cause.
+- **Print set:** `print/sjw_nohub_2026-12-02/` (disc, 6383K213 back plate, hopper, cover, plus
+  STEP files).
+
+### No hub in the vertical canister (fits inside the V7 body)
+
+The vertical canister's capsule double had the same cause, a capsule riding on a seated one.
+So the no-hub disc was also tried in it.
+
+VERT_PENDING

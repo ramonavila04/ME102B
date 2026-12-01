@@ -341,7 +341,7 @@ section("Overview");
   s.addChart(pres.charts.BAR, [{
     name: "Doses correct (%)",
     labels: ["Sambucol (tablet)", "Nature Made Iron", "St John's Wort, leaning", "St John's Wort, vertical"],
-    values: [99.8, 99.7, 99.8, 99.1],
+    values: [99.8, 99.7, 99.8, 99.5],
   }], {
     x: 6.5, y: 1.5, w: 6.2, h: 5.2, barDir: "bar",
     chartColors: [HEX.accent1],
@@ -352,7 +352,7 @@ section("Overview");
     valGridLine: { color: HEX.accent6, size: 0.5 }, catGridLine: { style: "none" }, showLegend: false,
     objectName: "sim_chart", altText: "Bar chart: Sambucol 99.8 %, iron 99.7 %, St John's Wort leaning 99.8 %, vertical 99.1 % of doses correct",
   });
-  s.addNotes("Sambucol 599/600, iron (70% notch) 598/600 with no doubles, St John's Wort with the no-hub disc 599/600 on the leaning hopper and 565/570 in the vertical canister. The remaining failures are misses, which the firmware reports as EMPTY: none over-dose. The axis starts at 95%.");
+  s.addNotes("Sambucol 599/600, iron (70% notch) 598/600 with no doubles, St John's Wort with the no-hub disc 599/600 on the leaning hopper and 567/570 in the vertical canister (with the firmware rocking the disc after 4 empty pockets). The remaining failures are misses, which the firmware reports as EMPTY: none over-dose. The axis starts at 95%.");
 }
 
 // ---------- cheat sheet ----------

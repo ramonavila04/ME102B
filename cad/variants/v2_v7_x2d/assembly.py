@@ -95,7 +95,6 @@ def module_parts(kit):
         ("04_stub", C.m.to_module(C.stub(pp)), "printed2"),
         ("05_canister", canister_solid(pp), "printed2"),
         ("06_stand", X.make_stand(ref), "printed"),
-        ("07_front_washer_0.6", B["spacer"][1], "printed"),
         ("07_shaft_gear", B["shaft_gear"][1], "printed"),
         ("07_motor_gear", B["motor_gear"][1], "printed"),
         ("07_motor_mount", B["motor_mount"][1], "printed"),
@@ -105,6 +104,8 @@ def module_parts(kit):
         ("bearing_rear", B["bearing_rear_R4ZZ"][1], "metal"),
         ("gearmotor", B["gearmotor"][1], "motor"),
     ]
+    if "spacer" in B:
+        parts.append(("07_front_washer", B["spacer"][1], "printed"))
     parts += [(n, s, "screw") for n, s in screws(pp, L)]
     return parts
 

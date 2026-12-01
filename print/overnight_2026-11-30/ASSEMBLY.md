@@ -15,7 +15,6 @@ reprint notes. Picture of the parts: `print/parts_sheet.png` and `print/module_e
 | 07 | Shaft gear | **29 Nov** `2_module_x1/07_shaft_gear.stl` (or one from `2_modules2-6_x5`) | unchanged |
 | 07 | Motor mount, strap | **1 Dec** `print/reprint_2026-12-01/07_motor_mount_narrow_ears.stl`, `07_strap.stl` | the 30 Nov mount's strap ears block the post screws' heads |
 | 07 | Motor gear | **1 Dec** `print/reprint_2026-12-01/` (fit set) | the tightest that pushes on by hand |
-| 07 | Front washer 0.6 mm | **1 Dec** `print/reprint_2026-12-01/` | replaces the 2 mm front spacer; **no rear spacer** (the bearing's inner race does that job) |
 | 08 | Chute, pill cup, 3 brackets | **29 Nov** `3_chute_set/` | only to test in the V7 housing |
 
 Check each printed back plate, disc and stub belong to the same kit (`sambucol_s70`): the disc
@@ -58,11 +57,12 @@ No glue anywhere.
    the tube end.
 4. **Shaft and disc.** Use the 2" shaft uncut. Press 02 disc onto it, the shaft's flat
    in the disc's D-bore. The shaft end must **not stick out past the top of the disc's centre
-   boss** (flush or a little below is fine). Slide the **0.6 mm front washer**
-   (`print/reprint_2026-12-01/front_washer_0.6mm_x2.stl`) on behind the disc, **not the old 2 mm
-   spacer**. Pass the shaft through both bearings from the front.
-   *Why:* the BOM bearing's inner race stands about 1.45 mm proud of its flange: it is a
-   built-in spacer. The washer only makes up the rest of the 0.4 mm running gap.
+   boss** (flush or a little below is fine). Pass the shaft through both bearings from the
+   front. **No front washer or spacer** with the 1 Dec back plate: the disc sits straight on
+   the front bearing's proud inner race, which holds it 0.4 mm off the plate.
+   **Check:** the disc's flat face is **about 3.2 mm** above the back plate's front face
+   (3.1–3.4 is fine) and it turns freely. If it reads about 5 mm, the bearing's flange is not
+   down in its recess (step 2).
 5. **Shaft gear.** **No rear spacer**: slide 07 shaft gear on behind the rear bearing, gear
    face toward the bearing, and push it against the bearing's proud inner race (that keeps
    it about 1.4 mm off the flange). Hold the disc against the front bearing and tighten the

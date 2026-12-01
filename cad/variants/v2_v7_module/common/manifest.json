@@ -15,18 +15,6 @@
       "max_overhang_mm2": 4.0
     },
     {
-      "name": "spacer",
-      "stl": "spacer.stl",
-      "step": "spacer.step",
-      "print_rotation": [
-        0,
-        0,
-        0
-      ],
-      "bed": "flat",
-      "max_overhang_mm2": 4.0
-    },
-    {
       "name": "shaft_gear",
       "stl": "shaft_gear.stl",
       "step": "shaft_gear.step",

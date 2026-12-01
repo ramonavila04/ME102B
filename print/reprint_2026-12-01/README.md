@@ -1,9 +1,11 @@
-# Reprint, 1 Dec: motor gear fit set + front washer
+# Reprint, 1 Dec
 
-**Front washer** `front_washer_0.6mm_x2.stl` (print 2, one spare): replaces the 2 mm front
-spacer. The BOM bearing's inner race stands ~1.45 mm proud of its flange, so the old front
-spacer (2 mm) and rear spacer (2.6 mm) made the shaft stack ~4 mm too long. Use this washer in
-front and **no rear spacer**: the shaft gear sits straight on the rear bearing's inner race.
+**Bearing fit, from McMaster's drawing of 6383K213:** flange Ø20.50 × 1.27 mm, inner race
+1.59 mm proud of the flange. The back plate's flange recess is now Ø21.0 (was 20.7, which
+printed too tight: the flange stuck ~2.2 mm above its seat and the disc face measured 5.2 mm
+above the plate instead of 3.2) and 1.19 mm deep, so the proud inner race holds the disc
+exactly 0.4 mm off the plate. **No front washer and no rear spacer.** The shaft gear sits
+straight on the rear bearing's inner race.
 
 **Canister** `05_canister_sambucol_s70_screw_ears_FLIP_open_top_down.stl` **+ stub**
 `04_stub_sambucol_s70_insert_columns.stl` (reprint both): the crush-rib canister did not hold

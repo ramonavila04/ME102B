@@ -63,3 +63,12 @@ Items marked **MEASURE** need a team member with calipers or a bench supply.
 | X4 | Lower-body joint. | Dovetails with 0.2 mm clearance, no fastener: the lobe is held down by its own weight and the weighing station. | Dry-fit; add a drop of CA if it lifts. |
 | X5 | BOM bearing (McMaster 6383K213). | Bore 1/4" and OD 11/16" measured by the team (6.5, 17.5 mm). Flange Ø20.4 × 1.1 mm measured by the team. Width 1/4" (6.35 mm) is from a catalogue listing (mcmaster.com is blocked here). | Measure the width. |
 | X6 | BOM D-profile shaft (McMaster 8632T139). | Ø1/4" (−0.003" to 0), flat 1/8" wide: 5.92 mm across the flat from the listing, **5.9 mm measured by the team**. The disc's D-bore is cut for that plus the team's snug fit (+0.20). | Closed. |
+
+## Bearing and shaft from McMaster's drawings (1 Dec)
+
+- Bearing 6383K213: housing bore 0.690" (17.53), flange Ø0.807" × 0.050" (20.50 × 1.27),
+  outer ring incl. flange 0.250" (6.35) wide, inner race 0.312" (7.92) wide, so it stands
+  1.59 mm proud on the flange side. These replace the team's caliper values (20.4 × 1.1, ~1.45).
+  The back plate's flange recess is Ø21.0 × 1.19 deep so the race holds the disc 0.4 mm off
+  the plate with no washer.
+- Shaft 8632T139: Ø0.250" +0/−0.003, flat 0.125" wide → 5.93 mm across the flat (design 5.92).

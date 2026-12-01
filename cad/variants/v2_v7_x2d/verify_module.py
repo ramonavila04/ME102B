@@ -21,18 +21,19 @@ kit='sambucol_s70'; pp=b.pocket_params(kit); L=m.frames(pp)
 print('=== 1. Print files (print/reprint_2026-12-01 + parts reused) ===')
 R='print/reprint_2026-12-01/'
 files=[(R+'05_canister_sambucol_s70_screw_ears_FLIP_open_top_down.stl',[180,0,0]),(R+'03_backplate_sambucol_s70_OPAQUE_nut_pockets.stl',[0,0,0]),
-       (R+'07_motor_mount_narrow_ears.stl',[180,0,0]),(R+'07_strap.stl',[180,0,0]),(R+'front_washer_0.6mm_x2.stl',[0,0,0])]+[(R+f'motor_gear_bore_0{c}_{k}dot.stl',[0,0,0]) for k,c in enumerate(('35','45','55','65'),1)]
+       (R+'07_motor_mount_narrow_ears.stl',[180,0,0]),(R+'07_strap.stl',[180,0,0])]+[(R+f'motor_gear_bore_0{c}_{k}dot.stl',[0,0,0]) for k,c in enumerate(('35','45','55','65'),1)]
 for f,rot in files:
     t=trimesh.load(f); w=wall_thickness(t,n=4000)
     print(f'  {f.split("/")[-1]:58s} watertight {t.is_watertight}  bodies {t.body_count}  overhang {overhang_area(t,rot):5.1f} mm2  wall p1 {w[0]:.2f}  size {t.extents.round(1).tolist()}')
 print('=== 2. Dimensions ===')
-w=trimesh.load(R+'front_washer_0.6mm_x2.stl'); print('  front washer thickness',round(w.extents[2],2),'mm (needed: 1.6 recess + 0.4 run - 1.45 proud = 0.55)')
+need=b.spacer_needed(); print(f'  front washer needed: {need:.2f} mm (flange recess {b.BRG_RECESS:.2f} + run {b.RUN} - proud inner race {b.BRG_INNER_PROUD}) -> {"none" if need < 0.05 else "print one"}')
 for k,c in enumerate(('35','45','55','65'),1):
     t=trimesh.load(R+f'motor_gear_bore_0{c}_{k}dot.stl'); s=t.section(plane_origin=[0,0,3],plane_normal=[0,0,1]); v=s.vertices[:,:2]; r=np.hypot(*v.T); v=v[r<3]; r=np.hypot(*v.T)
     s0=t.section(plane_origin=[0,0,0.1],plane_normal=[0,0,1]); v0=s0.vertices[:,:2]; r0=np.hypot(*v0.T); r0=r0[r0<3]
     print(f'  motor gear {k} dot: bore dia {2*r.max():.2f} (shaft 3.00), across flat {r.max()+v[:,0].max():.2f} (2.50), entry dia {2*r0.max():.2f}')
 zf=L['z_front']; inner_front=zf-b.BRG_RECESS+b.BRG_INNER_PROUD; disc_back=zf+b.RUN
-print(f'  shaft stack, front: inner race face at {inner_front-zf:+.2f} from plate face; washer {w.extents[2]:.2f} -> disc-to-plate gap {inner_front+w.extents[2]-zf:.2f} mm (design run 0.40)')
+wt=0.0 if need < 0.05 else 0.6
+print(f'  shaft stack, front: inner race face at {inner_front-zf:+.2f} from plate face; washer {wt:.2f} -> disc-to-plate gap {inner_front+wt-zf:.2f} mm (design run {b.RUN}); disc face {inner_front+wt-zf+pp["depth"]:.2f} mm above the plate')
 rear_inner=L['tube_rear']-b.BRG_FL_T-b.BRG_INNER_PROUD
 print(f'  shaft stack, rear: gear sits on the inner race {L["tube_rear"]-b.BRG_FL_T-rear_inner:.2f} mm behind the flange face; designed gear plane {L["tube_rear"]-L["gear_front"]:.2f} behind the tube end, actual {L["tube_rear"]-rear_inner:.2f} -> mesh overlap {m.GEAR_W-abs((L["tube_rear"]-L["gear_front"])-(L["tube_rear"]-rear_inner)):.2f} of {m.GEAR_W} mm')
 print('=== 3. Assembly interference (module frame, Sambucol s70, current parts) ===')

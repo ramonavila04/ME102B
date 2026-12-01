@@ -66,7 +66,7 @@ GEAR_BACKLASH = 0.10              # tooth thinning per gear at the pitch circle
 CD = GEAR_M * GEAR_Z + 0.15       # centre distance (0.15 mm running allowance)
 MOTOR_BORE_CLEAR = 0.35          # motor gear bore over the 3 mm D-shaft, on the diameter and across
                                   # the flat: the team's fit coupon fitted at +0.35 (0.10 did not go on)
-GEAR_GAP = 1.5 + b.BRG_FL_T       # rear bearing face to shaft gear (printed rear spacer): 1.5 mm
+GEAR_GAP = b.BRG_FL_T + b.BRG_INNER_PROUD   # tube end to the shaft gear: the gear sits on the rear bearing's proud inner race (no spacer)
                                   # clear of the rear bearing's flange, which sits on the tube end
 HUB_L, HUB_R = 7.0, 9.0           # set-screw hub behind the shaft gear
 MOTOR_GAP = 1.0                   # motor gear to the motor mount's front wall
@@ -299,7 +299,7 @@ def make_backplate(pp: dict) -> cq.Workplane:
     # The seat under the flange is a 50° cone, not a flat step: the plate prints front face down,
     # where a flat ring would be a ceiling (298 mm² of overhang). The flange rests on the cone's
     # rim, which also centres the bearing.
-    r_fl = (b.BRG_FL_OD + b.BRG_FIT + 0.2) / 2
+    r_fl = (b.BRG_FL_OD + b.BRG_FL_CLEAR) / 2
     z_seat = zf - b.BRG_RECESS - b.BRG_FL_T
     h_c = (r_fl - r_p) * math.tan(math.radians(50))
     plate = plate.cut(cq.Workplane("XY").workplane(offset=z_seat).circle(r_fl)
@@ -573,7 +573,7 @@ def build_common():
     bb = cheek.val().BoundingBox()
     parts = [
         ("cover", b.make_cover(), [180, 0, 0], "outer face down"),
-        ("spacer", b.make_spacer(), [0, 0, 0], "flat"),
+        *([("spacer", b.make_spacer(), [0, 0, 0], "flat")] if b.spacer_needed() > 0.05 else []),
         ("shaft_gear", make_shaft_gear(), [180, 0, 0], "gear face down, hub up", 12.0),
         ("motor_gear", make_motor_gear(), [0, 0, 0], "flat"),
         ("strap", make_strap(), [180, 0, 0], "rib up"),

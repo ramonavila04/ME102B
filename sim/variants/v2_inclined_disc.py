@@ -128,7 +128,7 @@ def spec(pill_id: str) -> dict:
     _ok = _np.array([accept(px, py, pz, pill_r) for px, py, pz in _pts])
     _a = _pts[_ok]
     xs, ys = (_a[:, 0].min() - 1, _a[:, 0].max() + 1), (_a[:, 1].min() - 1, _a[:, 1].max() + 1)
-    fills = {"iron": (3, 20), "iron_nm": (3, 20), "iron_nm70": (3, 20), "iron_nm70r": (3, 20), "iron_nm70u": (3, 20), "iron_nm55": (3, 20), "small": (3, 30), "caplet": (3, 12), "cap0": (3, 12), "sjw": (3, 12), "sjw_skim": (3, 12), "sjw_long": (3, 12), "sjw_m12": (3, 12), "sjw_m18": (3, 12), "sjw_m0": (3, 12), "sjw_m6": (3, 12), "sjw_oldbp": (3, 12), "sjw_nc": (3, 12), "sjw_nh": (3, 12), "sjw_h45": (3, 12), "sjw_h55": (3, 12), "sambucol": (3, 20), "sambucol_open": (3, 20), "sambucol_s55": (3, 20), "sambucol_s70": (3, 20), "sambucol_s70n": (3, 20), "sambucol_s70nb": (3, 20), "sambucol_s70w": (3, 20), "sambucol_step70": (3, 20), "sambucol_step55": (3, 20)}
+    fills = {"iron": (3, 20), "iron_nm": (3, 20), "iron_nm70": (3, 20), "iron_nm80": (3, 20), "iron_nm70r": (3, 20), "iron_nm70u": (3, 20), "iron_nm55": (3, 20), "small": (3, 30), "caplet": (3, 12), "cap0": (3, 12), "sjw": (3, 12), "sjw_skim": (3, 12), "sjw_long": (3, 12), "sjw_m12": (3, 12), "sjw_m18": (3, 12), "sjw_m0": (3, 12), "sjw_m6": (3, 12), "sjw_oldbp": (3, 12), "sjw_nc": (3, 12), "sjw_nh": (3, 12), "sjw_h45": (3, 12), "sjw_h55": (3, 12), "sambucol": (3, 20), "sambucol_open": (3, 20), "sambucol_s55": (3, 20), "sambucol_s70": (3, 20), "sambucol_s70n": (3, 20), "sambucol_s70nb": (3, 20), "sambucol_s70w": (3, 20), "sambucol_step70": (3, 20), "sambucol_step55": (3, 20)}
     return dict(
         name="V2 inclined pocket disc",
         parts=parts,

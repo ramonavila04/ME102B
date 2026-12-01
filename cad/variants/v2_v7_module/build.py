@@ -299,7 +299,7 @@ def make_backplate(pp: dict) -> cq.Workplane:
     # The seat under the flange is a 50° cone, not a flat step: the plate prints front face down,
     # where a flat ring would be a ceiling (298 mm² of overhang). The flange rests on the cone's
     # rim, which also centres the bearing.
-    r_fl = (b.BRG_FL_OD + b.BRG_FL_CLEAR) / 2
+    r_fl = b.BRG_FL_RECESS_D / 2
     z_seat = zf - b.BRG_RECESS - b.BRG_FL_T
     h_c = (r_fl - r_p) * math.tan(math.radians(50))
     plate = plate.cut(cq.Workplane("XY").workplane(offset=z_seat).circle(r_fl)

@@ -66,6 +66,10 @@ Items marked **MEASURE** need a team member with calipers or a bench supply.
 
 ## Bearing and shaft from McMaster's drawings (1 Dec)
 
+- Module 1 runs **6384K342**: flange Ø0.813" × 0.060" (20.65 × 1.52), race 0.375" vs ring 0.313" (1.58 proud),
+  body 0.688" (17.48). The team also has 12 × 6383K213 (below). The CAD selects one with V2_BEARING
+  (default 6383K213); `print/reprint_2026-12-01/` has a back plate for each.
+
 - Bearing 6383K213: housing bore 0.690" (17.53), flange Ø0.807" × 0.050" (20.50 × 1.27),
   outer ring incl. flange 0.250" (6.35) wide, inner race 0.312" (7.92) wide, so it stands
   1.59 mm proud on the flange side. These replace the team's caliper values (20.4 × 1.1, ~1.45).

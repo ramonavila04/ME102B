@@ -20,7 +20,7 @@ def mesh(s):
 kit='sambucol_s70'; pp=b.pocket_params(kit); L=m.frames(pp)
 print('=== 1. Print files (print/reprint_2026-12-01 + parts reused) ===')
 R='print/reprint_2026-12-01/'
-files=[(R+'05_canister_sambucol_s70_screw_ears_FLIP_open_top_down.stl',[180,0,0]),(R+'03_backplate_sambucol_s70_OPAQUE_nut_pockets.stl',[0,0,0]),
+files=[(R+'05_canister_sambucol_s70_screw_ears_FLIP_open_top_down.stl',[180,0,0]),(R+f'03_backplate_sambucol_s70_for_{b.BEARING}.stl',[0,0,0]),
        (R+'07_motor_mount_narrow_ears.stl',[180,0,0]),(R+'07_strap.stl',[180,0,0])]+[(R+f'motor_gear_bore_0{c}_{k}dot.stl',[0,0,0]) for k,c in enumerate(('35','45','55','65'),1)]
 for f,rot in files:
     t=trimesh.load(f); w=wall_thickness(t,n=4000)

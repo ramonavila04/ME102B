@@ -74,12 +74,19 @@ DRIVE_FLAT = 5.92      # across the flat of the team's BOM shaft, McMaster 8632T
 DRIVE_LEN = 57.15      # 2-1/4" shaft
 BRG_OD, BRG_W = 17.4625, 6.35  # team BOM bearing, McMaster 6383K213: 1/4" bore × 11/16" OD (17.5 mm
                                # measured by the team) × 1/4" wide (width: listing, not measured)
-BRG_FL_OD, BRG_FL_T = 20.50, 1.27   # McMaster 6383K213 drawing: flange 0.807" × 0.050" (team had measured 20.4 × 1.1)
-BRG_FL_CLEAR = 0.5     # flange recess diameter over the flange: the 20.7 recess (+0.2 on 20.5) printed too tight and held the
-                       # flange ~2.2 mm above its seat (team: disc face 5.2 mm above the plate, design 3.2)
-BRG_INNER_PROUD = 1.59  # inner race past the flange face: drawing 0.312" − 0.250" (team, calipers: 1.4–1.5);
-#   it is the bearing's own spacer, so the printed spacers shrink by it    # its flange, measured by the team (listing said 0.807" × 0.05").
-                               # Was R4-ZZ 15.875 × 4.98, which was not the part the team bought.
+# Flanged 1/4" bearings, from McMaster's drawings (inches → mm). Pick with V2_BEARING (default:
+# the 12 the team bought for the six modules). Body OD is covered by the pocket (BRG_OD + BRG_FIT).
+BEARINGS = {
+    "6383K213": dict(fl_od=20.50, fl_t=1.27, proud=1.59, w=6.35),    # 0.807 × 0.050 flange; race 0.312 vs ring 0.250
+    "6384K342": dict(fl_od=20.65, fl_t=1.524, proud=1.575, w=7.95),  # 0.813 × 0.060 flange; race 0.375 vs ring 0.313
+}
+BEARING = _os.environ.get("V2_BEARING", "6383K213")
+_B = BEARINGS[BEARING]
+BRG_FL_OD, BRG_FL_T = _B["fl_od"], _B["fl_t"]
+BRG_FL_RECESS_D = 21.2   # flange recess diameter: fits either flange (20.50 / 20.65) as printed; the 20.7 recess
+                         # held the 20.65 flange ~2 mm above its seat (team: disc face 5.2 mm above the plate)
+BRG_INNER_PROUD = _B["proud"]   # inner race past the flange face
+BRG_W = _B["w"]                 # outer ring width including the flange
 BRG_FIT = 0.10         # pocket diameter over the bearing (light press in PLA)
 BRG_RECESS = BRG_INNER_PROUD - RUN   # flange top below the plate's front face (1.19): the proud inner race then
                        # holds the disc exactly RUN off the plate, with no washer
@@ -87,7 +94,7 @@ BRG_TUBE = 28.0        # bearing tube length from the plate's front face
 BRG_WALL = 2.4
 COLLAR_LEN, COLLAR_BOSS = 9.0, 0.6   # printed set-screw collar behind the rear bearing
 COUPLER = (19.0, 25.0)  # flexible coupler 3 mm to 6.35 mm, Ø19 × 25
-MOTOR_SHAFT = 9.0      # gearmotor shaft length
+MOTOR_SHAFT = 10.0     # gearmotor shaft length (Pololu drawing)
 MOTOR_LEN = 35.0       # gearbox + motor + encoder
 SADDLE = (5.0, 15.0)   # the saddle grips the gearbox rear and motor can, this far behind the gearbox face
 RAIL_X = (11.5, 15.5)  # the two rails that carry the motor socket behind the bearing tube

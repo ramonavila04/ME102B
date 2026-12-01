@@ -8,7 +8,7 @@ reprint notes. Picture of the parts: `print/parts_sheet.png` and `print/module_e
 | # | Part | Use the file from | Notes |
 | --- | --- | --- | --- |
 | 02 | Disc (Sambucol, 8 notches) | **30 Nov** `1_module1_reprint/02_disc_sambucol_s70_BOMshaft.stl` | D-bore for the BOM shaft. The 29 Nov disc does not fit it |
-| 03 | Back plate (opaque) | **1 Dec** `print/reprint_2026-12-01/03_backplate_sambucol_s70_OPAQUE_nut_pockets.stl` | BOM bearing pockets; stand tabs now take M3 screw + nut |
+| 03 | Back plate (opaque) | **1 Dec** `print/reprint_2026-12-01/03_backplate_sambucol_s70_for_<bearing>.stl` | pick the file for the bearing you fit: `for_6383K213` (the 12 bought) or `for_6384K342` (in module 1 now). Flange recess Ø21.2, depth set so the disc sits 0.4 mm off the plate with no washer |
 | 04 | Stub | **1 Dec** `print/reprint_2026-12-01/04_stub_sambucol_s70_insert_columns.stl` | two columns with heat-set inserts for the canister screws (your kit has no M3 × 30) |
 | 05 | Canister | **1 Dec** `print/reprint_2026-12-01/05_canister_sambucol_s70_screw_ears_FLIP_open_top_down.stl` | two screw ears: held by 2 × M3 × 10 into inserts in the new stub, no glue (the 30 Nov crush-rib canister does not hold) |
 | 06 | Stand | **29 Nov** `2_module_x1/06_stand.stl` (or one from `2_modules2-6_x5`) | unchanged |
@@ -51,7 +51,7 @@ No glue anywhere.
    finishes about 1.6 mm below the plate's front face). Push on the flange or outer race only.
    **Check:** the flange is below the plate surface, not on top of it, and the inner race's top
    is about flush with the plate face (design: 0.15 mm below). If the flange will not drop into
-   the recess, open the recess to about 20.8 mm. A flange resting on the surface lifts the disc
+   the recess, open the recess to about 21.2 mm. A flange resting on the surface lifts the disc
    about 2.6 mm and makes the pockets too deep (tablets stack).
 3. **Rear bearing.** Press it into the back end of the bearing tube until its flange sits on
    the tube end.

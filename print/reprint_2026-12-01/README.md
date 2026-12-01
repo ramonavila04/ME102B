@@ -1,11 +1,18 @@
 # Reprint, 1 Dec
 
-**Bearing fit, from McMaster's drawing of 6383K213:** flange Ø20.50 × 1.27 mm, inner race
-1.59 mm proud of the flange. The back plate's flange recess is now Ø21.0 (was 20.7, which
-printed too tight: the flange stuck ~2.2 mm above its seat and the disc face measured 5.2 mm
-above the plate instead of 3.2) and 1.19 mm deep, so the proud inner race holds the disc
-exactly 0.4 mm off the plate. **No front washer and no rear spacer.** The shaft gear sits
-straight on the rear bearing's inner race.
+**Back plate: pick the file for your bearing** (both from McMaster's drawings):
+
+| Bearing | File | Flange | Recess (Ø × depth) |
+| --- | --- | --- | --- |
+| 6383K213 (the 12 bought for the six modules) | `03_backplate_sambucol_s70_for_6383K213.stl` | 20.50 × 1.27 | 21.2 × 2.46 |
+| 6384K342 (in module 1 now) | `03_backplate_sambucol_s70_for_6384K342.stl` | 20.65 × 1.52 | 21.2 × 2.70 |
+
+With either, the bearing's proud inner race holds the disc exactly 0.4 mm off the plate (disc
+face 3.2 mm above it): **no front washer, no rear spacer**. The 30 Nov plate's recess was right
+in depth for 6384K342 but 20.7 across, too tight for its 20.65 flange as printed; the flange
+stuck ~2 mm high and the disc face read 5.2 mm. **Module 1 without a reprint:** open that
+recess to about 21.2 mm (file, or a 13/16" bit turned by hand) so the flange sits flat on the
+bottom.
 
 **Canister** `05_canister_sambucol_s70_screw_ears_FLIP_open_top_down.stl` **+ stub**
 `04_stub_sambucol_s70_insert_columns.stl` (reprint both): the crush-rib canister did not hold
@@ -15,7 +22,7 @@ heat-set insert from the top, and 2 × M3 × 10 go through the ears into them (t
 screw longer than M3 × 16). Print the stub flange down and the canister open top down, no
 supports.
 
-**Back plate** `03_backplate_sambucol_s70_OPAQUE_nut_pockets.stl` (opaque): the four stand
+**Back plate** `03_backplate_sambucol_s70_for_<bearing>.stl` (opaque): the four stand
 tabs had Ø2.5 pilots for thread-forming screws, which ordinary M3 screws will not go into by
 hand. Now Ø3.4 clearance holes with an **M3 nut pocket** on each tab's inner face. Same
 bearing pockets, posts and stub holes as the 30 Nov plate.

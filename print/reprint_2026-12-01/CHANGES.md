@@ -24,10 +24,12 @@ print, dimension and interference check.
 | 6 | **Motor gear** (fit set) | `motor_gear_bore_0NN_Kdot.stl` | `step/motor_gear_bore_0NN_Kdot.step` | n/a | Bores +0.35 / 0.45 / 0.55 / 0.65 mm on the 3 mm D-shaft, marked with 1–4 dots, plus a 0.5 mm lead-in at both ends. Use the tightest one that pushes on by hand. | [`make_motor_gear`](https://github.com/ramonavila04/ME102B/blob/feature/v7-canister/cad/variants/v2_v7_module/build.py#L205) |
 | 7 | **Stub** (optional) | `04_stub_sambucol_s70_optional.stl` | `step/04_stub_sambucol_s70.step` | n/a | Only the flange's outer corners are filleted 1 mm. Your current stub works, so there's no need to reprint it. | [`stub`](https://github.com/ramonavila04/ME102B/blob/feature/v7-canister/cad/variants/v2_v7_vertical/concept.py#L75) |
 
-**Unchanged:** disc 02 (`sambucol_s70`, 8 notches 10.85 × 2.83 mm), shaft gear, stand.
+| 8 | **Disc** (option) | `02_disc_sambucol_s70n_snug_10.55.stl` | `step/02_disc_sambucol_s70n_snug_10.55.step` | n/a | Notches 10.55 mm wide (was 10.85), same 2.83 mm depth, so it fits the current back plate and stub. At high friction (μ 0.5–0.8, 4 tablets) it scored 39/40 trials with 0 doubles and 1 miss, against 37/40 with 3 doubles for the current disc. Normal-friction check running. | [`FDM_KIT`](https://github.com/ramonavila04/ME102B/blob/feature/v7-canister/cad/variants/v2_inclined_disc/build.py#L398) |
 
-**Under test** (not in this set yet): a deeper-notch disc against stacking. It may replace disc
-02 with `sambucol_open` (3.75 mm deep).
+**Unchanged:** shaft gear, stand.
+
+**Rejected against stacking:** a deeper notch (3.75 mm: 3 doubles in ~25 trials) and a rigid
+wiper over the pockets (jams).
 
 ## Removed or no longer used
 

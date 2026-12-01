@@ -1,6 +1,6 @@
 """Re-check the Sambucol module as it will be built: print checks on the 1 Dec reprint files,
 shaft-stack and bore dimensions, and an interference check of every part and screw.
-    python cad/variants/v2_v7_x2d/verify_module.py   (run with ulimit -v 3500000)"""
+    python cad/variants/v2_v7_x2d/verify_module.py [kit]   (run with ulimit -v 3500000; default sambucol_s70)"""
 import sys, math, json, importlib.util, tempfile, itertools, numpy as np, trimesh, manifold3d as m3, cadquery as cq
 sys.path.insert(0,'cad'); from check_printability import overhang_area
 def wall_thickness(t, n=4000):
@@ -17,10 +17,14 @@ A=load('a','cad/variants/v2_v7_module/assemble.py')
 man=lambda t: m3.Manifold(m3.Mesh(np.asarray(t.vertices,np.float32),np.asarray(t.faces,np.uint32)))
 def mesh(s):
     f=tempfile.mktemp(suffix='.stl'); cq.exporters.export(s,f,tolerance=0.03,angularTolerance=0.08); return trimesh.load(f)
-kit='sambucol_s70'; pp=b.pocket_params(kit); L=m.frames(pp)
+kit=sys.argv[1] if len(sys.argv)>1 else 'sambucol_s70'; pp=b.pocket_params(kit); L=m.frames(pp)
 print('=== 1. Print files (print/reprint_2026-12-01 + parts reused) ===')
 R='print/reprint_2026-12-01/'
-files=[(R+'05_canister_sambucol_s70_screw_ears_FLIP_open_top_down.stl',[180,0,0]),(R+f'03_backplate_sambucol_s70_for_{b.BEARING}.stl',[0,0,0]),
+if kit=='sambucol_s70':
+    CAN=R+'05_canister_sambucol_s70_screw_ears_FLIP_open_top_down.stl'; BP=R+f'03_backplate_sambucol_s70_for_{b.BEARING}.stl'
+else:   # other kits: straight from their build outputs (same files the print set copies)
+    CAN=f'cad/variants/v2_v7_vertical/{kit}/canister.stl'; BP=f'cad/variants/v2_v7_x2d/parts/backplate_{kit}.stl'
+files=[(CAN,[180,0,0]),(BP,[0,0,0]),(f'cad/variants/v2_v7_module/{kit}/disc.stl',[0,0,0]),(f'cad/variants/v2_v7_vertical/{kit}/stub.stl',[0,0,0]),
        (R+'07_motor_mount_narrow_ears.stl',[180,0,0]),(R+'07_strap.stl',[180,0,0])]+[(R+f'motor_gear_bore_0{c}_{k}dot.stl',[0,0,0]) for k,c in enumerate(('35','45','55','65'),1)]
 for f,rot in files:
     t=trimesh.load(f); w=wall_thickness(t,n=4000)
@@ -36,14 +40,14 @@ wt=0.0 if need < 0.05 else 0.6
 print(f'  shaft stack, front: inner race face at {inner_front-zf:+.2f} from plate face; washer {wt:.2f} -> disc-to-plate gap {inner_front+wt-zf:.2f} mm (design run {b.RUN}); disc face {inner_front+wt-zf+pp["depth"]:.2f} mm above the plate')
 rear_inner=L['tube_rear']-b.BRG_FL_T-b.BRG_INNER_PROUD
 print(f'  shaft stack, rear: gear sits on the inner race {L["tube_rear"]-b.BRG_FL_T-rear_inner:.2f} mm behind the flange face; designed gear plane {L["tube_rear"]-L["gear_front"]:.2f} behind the tube end, actual {L["tube_rear"]-rear_inner:.2f} -> mesh overlap {m.GEAR_W-abs((L["tube_rear"]-L["gear_front"])-(L["tube_rear"]-rear_inner)):.2f} of {m.GEAR_W} mm')
-print('=== 3. Assembly interference (module frame, Sambucol s70, current parts) ===')
+print(f'=== 3. Assembly interference (module frame, {kit}, current parts) ===')
 B={n:(s,bought) for n,c,s,bought in A.module_bodies(kit)}
 B['backplate']=(X.backplate_with_pilots(kit,module_frame=True),False)
 B.pop('hopper',None); B.pop('cover',None); B.pop('base',None); B.pop('cheek_left',None); B.pop('cheek_right',None)
 B['stub']=(C.m.to_module(C.stub(pp)),False)
 ref=max((X.b.pocket_params(p) for p in X.m.KITS), key=lambda q:q['depth']); B['stand']=(X.make_stand(ref),False)
 M={n:man(mesh(s)) for n,(s,_) in B.items()}
-M['canister']=man(trimesh.load(R+'05_canister_sambucol_s70_screw_ears_FLIP_open_top_down.stl'))
+M['canister']=man(trimesh.load(CAN))
 # screws
 def screws():
     out={}

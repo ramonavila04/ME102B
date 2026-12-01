@@ -49,9 +49,9 @@ def screws():
     z0=-pp['depth']-b.RUN; ztop=z0+C.stub_l(pp)+C.EAR_H; s=None
     for a in C.EAR_ANGLES:
         t=math.radians(a); x,y=b.BOLT_R*math.cos(t),b.BOLT_R*math.sin(t)
-        q=cq.Workplane("XY").workplane(offset=ztop-30).center(x,y).circle(1.4).extrude(30).union(cq.Workplane("XY").workplane(offset=ztop).center(x,y).circle(2.75).extrude(3))
+        q=cq.Workplane("XY").workplane(offset=ztop-10).center(x,y).circle(1.4).extrude(10).union(cq.Workplane("XY").workplane(offset=ztop).center(x,y).circle(2.75).extrude(3))
         s=q if s is None else s.union(q)
-    out['canister M3x30 (2)']=C.m.to_module(s)
+    out['canister M3x10 into stub inserts (2)']=C.m.to_module(s)
     gw,gh=b.GEARBOX; xh,yh=gw/2+b.RUN,gh/2+b.RUN; ex=xh+m.SLEEVE_WALL+m.EAR/2; s=None
     for sx in (-1,1):
         q=(cq.Workplane("XY").workplane(offset=-7).center(sx*m.POST_XY[0],0).circle(2.75).extrude(3).union(cq.Workplane("XY").workplane(offset=-4).center(sx*m.POST_XY[0],0).circle(1.4).extrude(12)))

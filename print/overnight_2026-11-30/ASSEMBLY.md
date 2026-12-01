@@ -9,8 +9,8 @@ reprint notes. Picture of the parts: `print/parts_sheet.png` and `print/module_e
 | --- | --- | --- | --- |
 | 02 | Disc (Sambucol, 8 notches) | **30 Nov** `1_module1_reprint/02_disc_sambucol_s70_BOMshaft.stl` | D-bore for the BOM shaft. The 29 Nov disc does not fit it |
 | 03 | Back plate (opaque) | **1 Dec** `print/reprint_2026-12-01/03_backplate_sambucol_s70_OPAQUE_nut_pockets.stl` | BOM bearing pockets; stand tabs now take M3 screw + nut |
-| 04 | Stub | **29 Nov** `2_module_x1/04_stub_sambucol_s70.stl` | unchanged; no new stub needed for the crush ribs |
-| 05 | Canister | **1 Dec** `print/reprint_2026-12-01/05_canister_sambucol_s70_screw_ears_FLIP_open_top_down.stl` | two screw ears: held by 2 × M3 × 30, no glue (the 30 Nov crush-rib canister does not hold) |
+| 04 | Stub | **1 Dec** `print/reprint_2026-12-01/04_stub_sambucol_s70_insert_columns.stl` | two columns with heat-set inserts for the canister screws (your kit has no M3 × 30) |
+| 05 | Canister | **1 Dec** `print/reprint_2026-12-01/05_canister_sambucol_s70_screw_ears_FLIP_open_top_down.stl` | two screw ears: held by 2 × M3 × 10 into inserts in the new stub, no glue (the 30 Nov crush-rib canister does not hold) |
 | 06 | Stand | **29 Nov** `2_module_x1/06_stand.stl` (or one from `2_modules2-6_x5`) | unchanged |
 | 07 | Shaft gear | **29 Nov** `2_module_x1/07_shaft_gear.stl` (or one from `2_modules2-6_x5`) | unchanged |
 | 07 | Motor mount, strap | **1 Dec** `print/reprint_2026-12-01/07_motor_mount_narrow_ears.stl`, `07_strap.stl` | the 30 Nov mount's strap ears block the post screws' heads |
@@ -30,7 +30,8 @@ depth sets where the back plate and stub sit, so never mix kits.
 | Pololu gearmotor with encoder (#5229) | 1 |
 | M3 × 6 heat-set inserts (OD 5): 4 in the back plate's stub bosses, 2 in the motor posts | 6 |
 | M3 × 12 socket screws: stub to back plate (2), motor mount to posts (2) | 4 |
-| **M3 × 30** socket screws (M3 × 35 also fits): canister ears through the stub flange into the back plate | 2 |
+| **M3 × 10** screws (M3 × 12 also fits): canister ears into the 2 inserts in the stub's columns | 2 |
+| M3 heat-set inserts in the stub's 2 columns (from the top) | 2 |
 | M3 × 10 or M3 × 12 screws + 4 M3 nuts: stand to back plate (nuts in the tab pockets). M3 × 16 grazes the motor posts: if that is all you have, add two nuts under the head as spacers | 4 + 4 nuts |
 | M3 × 16 screws + 2 M3 nuts, strap to motor mount | 2 + 2 nuts |
 | M3 × 6 set screw + M3 nut, shaft gear | 1 each |
@@ -64,8 +65,8 @@ No glue anywhere.
    no end play you can feel and a visible gap (about 0.4 mm) between the disc and the back
    plate. Optional: the collar behind the gear.
 6. **Stub.** 04 onto the front of 03, its relief groove over the exit hole (12 o'clock). Put
-   M3 × 12 screws only in the **two flange holes nearest the relief groove**; leave the two
-   holes on the far side (away from the groove) empty: the canister's screws go there.
+   M3 × 12 screws in the **two flange holes nearest the relief groove**. The other two holes are
+   filled by the stub's columns (the canister screws into those).
 7. **Motor.** Slide 07 motor gear onto the motor's D-shaft, flush with the shaft end (tape on
    the shaft if it creeps). Motor into 07 motor mount, gearbox face against the front wall.
    **First** screw the mount onto the two posts with 2 × M3 × 12 (into the inserts) — their
@@ -80,11 +81,11 @@ No glue anywhere.
     inserts in the deck top. Current V7 deck: 2 × M3 × 6 inserts into the stand's two bosses
     from underneath, then the V7's 2 × M3 × 12 from under the deck. For the bench test, the
     stand can just sit on the table.
-11. **Canister.** Its cap slab goes into the upper half of the stub's bore with the key in the
-    relief groove (fits one way only, rim upright); the two ears land over the two empty
-    flange holes. Drive 2 × M3 × 30 straight down through the ears, past the outside of the
-    stub, through the flange into the back plate's inserts. Snug, not tight (PLA ears).
-    To clean: two screws out, canister off.
+11. **Canister.** First press an M3 heat-set insert into the top of each of the stub's two
+    columns (the ones on the far side from the relief groove), flush. Then fit the canister:
+    its cap slab goes into the upper half of the stub's bore with the key in the relief groove
+    (fits one way only, rim upright); the two ears land on the two columns. 2 × M3 × 10 through
+    the ears into the inserts. Snug, not tight (PLA ears). To clean: two screws out, canister off.
 12. **Chute set (08), only in the housing:** take out the V7 funnel; brackets onto the three
     funnel posts with M3 × 16 (inserts in the brackets); lower the chute in 40 mm behind its
     place, slide it forward and screw it to the brackets (M3 × 16 countersunk at the sides,

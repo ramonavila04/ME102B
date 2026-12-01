@@ -79,6 +79,19 @@ def stub(pp):
     z0 = -pp["depth"] - b.RUN
     keep = cq.Workplane("XY").workplane(offset=z0 - 5).rect(400, 400).extrude(stub_l(pp) + 5)
     s = h.intersect(keep).intersect(envelope_local())
+    if SCREW_EARS:
+        # canister lock with short screws (the team's kit stops at M3 × 16): a column on the
+        # flange at each canister-ear position, merged with the stub wall, with an M3 heat-set
+        # insert in its top; the canister ear screws into it with M3 × 10. The flange hole
+        # under each column is no longer used (the stub bolts down with the other two).
+        z_top = z0 + stub_l(pp)
+        for a in EAR_ANGLES:
+            t = math.radians(a)
+            x, y = b.BOLT_R * math.cos(t), b.BOLT_R * math.sin(t)
+            col = cq.Workplane("XY").workplane(offset=z0).center(x, y).circle(COLUMN_R).extrude(z_top - z0)   # from the bed: fills the unused flange hole
+            s = s.union(col.intersect(envelope_local()))
+            s = s.cut(cq.Workplane("XY").workplane(offset=z_top - INSERT_DEPTH).center(x, y).circle(2.0).extrude(INSERT_DEPTH + 1))
+            s = s.cut(cq.Workplane(obj=cq.Solid.makeCone(2.0 + 0.6 + 0.01, 2.0 - 0.01, 0.62, cq.Vector(x, y, z_top + 0.01), cq.Vector(0, 0, -1))))
     # 1 mm fillets on the flange's outer vertical corners; the bore is untouched
     return m.soften(s, keep=lambda e: min(math.hypot(v.X, v.Y) for v in e.Vertices()) < 33.5, vert_r=1.0)
 
@@ -231,6 +244,8 @@ def hub_clearance(pp, z_end):
 
 
 SCREW_EARS = True
+COLUMN_R = 3.75               # stub column under each ear: 1.75 mm of plastic round a Ø4.0 insert hole
+INSERT_DEPTH = 7.0            # insert hole depth from the stub's top face (M3 insert up to 6 mm long)
 EAR_ANGLES = (225.0, 315.0)   # two of the stub's four flange bolts (local angle); a driver
                               # reaches them along the bolt axis past the canister (45/135 do not)
 EAR_H = 5.0                   # ear thickness above the stub's top face

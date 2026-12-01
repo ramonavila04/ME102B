@@ -53,7 +53,7 @@ def canister_solid(pp):
 
 
 def screws(pp, L):
-    """Stand-ins for the M3 screws: canister (2 × M3 × 30), mount to posts (2 × M3 × 12),
+    """Stand-ins for the M3 screws: canister (2 × M3 × 10 into inserts in the stub), mount to posts (2 × M3 × 12),
     strap (2 × M3 × 16), stand (4 × M3 × 12). Module frame."""
     out = []
     z0 = -pp["depth"] - b.RUN
@@ -61,9 +61,9 @@ def screws(pp, L):
     for a in C.EAR_ANGLES:
         t = math.radians(a)
         x, y = b.BOLT_R * math.cos(t), b.BOLT_R * math.sin(t)
-        s = (cq.Workplane("XY").workplane(offset=ztop - 30).center(x, y).circle(1.5).extrude(30)
+        s = (cq.Workplane("XY").workplane(offset=ztop - 10).center(x, y).circle(1.5).extrude(10)
              .union(cq.Workplane("XY").workplane(offset=ztop).center(x, y).circle(2.75).extrude(3)))
-        out.append((f"screw_canister_M3x30_{int(a)}", C.m.to_module(s)))
+        out.append((f"screw_canister_M3x10_{int(a)}", C.m.to_module(s)))
     gw, gh = b.GEARBOX
     xh, yh = gw / 2 + b.RUN, gh / 2 + b.RUN
     ex = xh + m.SLEEVE_WALL + m.EAR / 2

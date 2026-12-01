@@ -5,11 +5,13 @@ spacer. The BOM bearing's inner race stands ~1.45 mm proud of its flange, so the
 spacer (2 mm) and rear spacer (2.6 mm) made the shaft stack ~4 mm too long. Use this washer in
 front and **no rear spacer**: the shaft gear sits straight on the rear bearing's inner race.
 
-**Canister** `05_canister_sambucol_s70_screw_ears_FLIP_open_top_down.stl`: replaces the
-crush-rib canister, which did not hold (0.15 mm of rib is within print tolerance). Two ears
-on the stub's rim, over the two flange holes on the far side from the relief groove; 2 ×
-M3 × 30 go through the ears, down the outside of the stub (1.7 mm clear) and through the
-flange into the back plate's inserts. Same stub. Print it open top on the bed, no supports.
+**Canister** `05_canister_sambucol_s70_screw_ears_FLIP_open_top_down.stl` **+ stub**
+`04_stub_sambucol_s70_insert_columns.stl` (reprint both): the crush-rib canister did not hold
+(0.15 mm of rib is within print tolerance). Two ears on the canister's rim sit on two columns on
+the new stub (at the flange holes away from the relief groove); each column takes an M3
+heat-set insert from the top, and 2 × M3 × 10 go through the ears into them (the kit has no
+screw longer than M3 × 16). Print the stub flange down and the canister open top down, no
+supports.
 
 **Back plate** `03_backplate_sambucol_s70_OPAQUE_nut_pockets.stl` (opaque): the four stand
 tabs had Ø2.5 pilots for thread-forming screws, which ordinary M3 screws will not go into by
@@ -32,7 +34,6 @@ corners 1 mm). Pill-path edges (bore, exit hole, notches) unchanged, as simulate
 chamfers: use the slicer's elephant-foot compensation (Bambu Studio: Quality → Elephant foot
 compensation, 0.15 mm) for the first-layer lip.
 
-`04_stub_sambucol_s70_optional.stl`: same stub, corners rounded; only reprint it if you want to.
 
 ## Motor gear fit set
 

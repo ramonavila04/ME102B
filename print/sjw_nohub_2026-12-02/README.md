@@ -1,4 +1,10 @@
-# St John's Wort capsule (21.75 × Ø7.75): leaning-hopper kit, no hub (2 Dec)
+# St John's Wort capsule (21.75 × Ø7.75): no-hub disc (2 Dec)
+
+**Two ways to build it, with the same disc and back plate:**
+- **Vertical canister** (`vertical_canister/`: stub + canister, fits the V7 body).
+  **Recommended.** 30 capsules: 12 / 12 trials; campaign 567 / 570 with no doubles and no jams.
+- **Leaning hopper** (hopper + cover below). Campaign 599 / 600; it sticks out past the V7
+  body.
 
 This replaces `print/sjw_test_2026-12-01/`. Two things changed:
 - **The disc has no hub.** The old disc's Ø40 × 6 mm hub with its 60° cone held a second
@@ -44,7 +50,7 @@ The module leans outward (the hopper reaches past the V7 body), so bench-test it
 PLATFORMIO_BUILD_FLAGS=-DMECH_PILL_SJW pio run -e motion
 ```
 
-4 notches at 90°, 5 rpm, rock after 8 empty notches. Weigh one capsule: the threshold assumes
+4 notches at 90°, 5 rpm, rock after **4** empty notches (changed 2 Dec: it breaks up capsules interlocked in the pool). Weigh one capsule: the threshold assumes
 0.50 g.
 
 ## Simulated (leaning hopper, same seeds for both discs)

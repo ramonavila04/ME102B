@@ -75,7 +75,7 @@ So the no-hub disc was also tried in it.
 | Vertical canister | 12 capsules (24 trials) | 30 capsules, full canister (12 trials) | 200-trial campaign, 3–12 capsules |
 | --- | --- | --- | --- |
 | hub with cone (1 Dec) | **7 failing of ~14** valid (3 doubles, 5 jams) | 8 / 12 (2 doubles, 2 jams) | not run |
-| **no hub** | **51 / 51 doses** (17 valid) | **36 / 36 doses (12 / 12)** | VERT_CAMP |
+| **no hub** | **51 / 51 doses** (17 valid) | **36 / 36 doses (12 / 12)** | rock every 8: **565 / 570, 0 doubles, 0 jams** (190 valid trials). Rock every 4: **567 / 570, 0 doubles, 0 jams** (187 valid) |
 
 Trials that could not place all 12 capsules at the start are a spawn limit of the simulator,
 not an outcome, and are left out. With no hub, seed 2002, which doubled with the hub, passes.
@@ -88,4 +88,25 @@ not an outcome, and are left out. With no hub, seed 2002, which doubled with the
 - **Print files:** `print/sjw_nohub_2026-12-02/vertical_canister/` (stub and canister; disc and
   back plate as in the leaning set).
 
-VERT_ROCK
+- **Misses with a rock every 8 empty pockets (5):**
+  - 3 are the last capsules of a 4-capsule fill (seeds 1070, 1114, 1187), the benign "report
+    EMPTY" case.
+  - 2 are a real lock (seeds 1038 at 7 capsules and 1135 at 11). The capsules interlock in the
+    pool at the disc, and none seats for 16 indexes, even after the rock at index 8.
+- **Fix:** rock after **4** empty pockets (as Sambucol already does). Both lock seeds pass in
+  replay, and the campaign keeps only the 3 last-capsule misses: **567 / 570**.
+- **Now in the firmware:** `MECH_PILL_SJW` rocks after 4 (`include/mechanism.h`, generated from
+  `sim/variants/v2_inclined_disc.py`). Native firmware tests: 43 / 43 pass, both the default
+  and the SJW build.
+- **Not re-run:** the leaning-hopper campaign (599 / 600) used a rock every 8. Its one miss was
+  last-capsule, so the change does not affect it.
+
+## Recommendations
+
+1. **Sambucol (Wednesday):** the current s70 disc on the 6383K213 back plate with the flat
+   bearing shoulder, no washer, about 20 tablets
+   (`print/module_6383K213_2026-12-01/`).
+2. **Iron:** the 70 % notch disc set (`print/iron_nm_2026-12-02/`) on the default firmware.
+3. **St John's Wort:** the no-hub disc (`print/sjw_nohub_2026-12-02/`) in the **vertical
+   canister** (`vertical_canister/`), which fits the V7 body. The leaning hopper is the
+   fallback. Firmware: `-DMECH_PILL_SJW` (now rocks after 4).

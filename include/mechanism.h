@@ -91,7 +91,7 @@ constexpr float MECH_REVERSE_DEG = 45.0f;         // back off half a pitch
 constexpr uint8_t MECH_MAX_RETRIES = 2;
 constexpr float MECH_HOME_OFFSET_DEG = 0.0f;      // set during BUILD.md step "home offset"
 constexpr int MECH_MAX_INDEX_STEPS = 16;           // two revolutions (sim value)
-constexpr int MECH_ROCK_AFTER = 8;               // empty steps before a rock: back one pitch, return (0 = never)
+constexpr int MECH_ROCK_AFTER = 4;               // empty steps before a rock: back one pitch, return (0 = never)
 constexpr float MECH_PILL_MASS_G_MIN = 0.4f;     // 80 % of nominal pill mass
 #else
 // Nature Made Iron 65 mg (team test pill, ESTIMATED size)

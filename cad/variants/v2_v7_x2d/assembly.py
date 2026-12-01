@@ -60,7 +60,7 @@ def screws(pp, L):
     ztop = z0 + C.stub_l(pp) + C.EAR_H
     for a in C.EAR_ANGLES:
         t = math.radians(a)
-        x, y = b.BOLT_R * math.cos(t), b.BOLT_R * math.sin(t)
+        x, y = C.EAR_BOLT_R * math.cos(t), C.EAR_BOLT_R * math.sin(t)
         s = (cq.Workplane("XY").workplane(offset=ztop - 10).center(x, y).circle(1.5).extrude(10)
              .union(cq.Workplane("XY").workplane(offset=ztop).center(x, y).circle(2.75).extrude(3)))
         out.append((f"screw_canister_M3x10_{int(a)}", C.m.to_module(s)))

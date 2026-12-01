@@ -70,8 +70,8 @@ No glue anywhere.
    no end play you can feel and a visible gap (about 0.4 mm) between the disc and the back
    plate. Optional: the collar behind the gear.
 6. **Stub.** 04 onto the front of 03, its relief groove over the exit hole (12 o'clock). Put
-   M3 × 12 screws in the **two flange holes nearest the relief groove**. The other two holes are
-   filled by the stub's columns (the canister screws into those).
+   M3 × 12 screws in the **two flange holes nearest the relief groove**. The other two flange holes
+   stay empty; the canister screws into the stub's two columns instead.
 7. **Motor.** Slide 07 motor gear onto the motor's D-shaft and **line it up with the shaft
    gear, about 1.5 mm short of the shaft end** (not flush: Pololu's shaft is 10 mm long, the
    gear plane is 2.5–8.5 mm from the gearbox face). Tape on the shaft holds it if it creeps.
@@ -90,7 +90,7 @@ No glue anywhere.
     from underneath, then the V7's 2 × M3 × 12 from under the deck. For the bench test, the
     stand can just sit on the table.
 11. **Canister.** First press an M3 heat-set insert into the top of each of the stub's two
-    columns (the ones on the far side from the relief groove), flush. Then fit the canister:
+    columns (low on the stub, on the far side from the relief groove), flush. Then fit the canister:
     its cap slab goes into the upper half of the stub's bore with the key in the relief groove
     (fits one way only, rim upright); the two ears land on the two columns. 2 × M3 × 10 through
     the ears into the inserts. Snug, not tight (PLA ears). To clean: two screws out, canister off.

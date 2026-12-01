@@ -82,13 +82,13 @@ def stub(pp):
     if SCREW_EARS:
         # canister lock with short screws (the team's kit stops at M3 × 16): a column on the
         # flange at each canister-ear position, merged with the stub wall, with an M3 heat-set
-        # insert in its top; the canister ear screws into it with M3 × 10. The flange hole
-        # under each column is no longer used (the stub bolts down with the other two).
+        # insert in its top; the canister ear screws into it with M3 × 10. The flange holes at 225/315 are
+        # left unused (the stub still bolts down at 45/135).
         z_top = z0 + stub_l(pp)
         for a in EAR_ANGLES:
             t = math.radians(a)
-            x, y = b.BOLT_R * math.cos(t), b.BOLT_R * math.sin(t)
-            col = cq.Workplane("XY").workplane(offset=z0).center(x, y).circle(COLUMN_R).extrude(z_top - z0)   # from the bed: fills the unused flange hole
+            x, y = EAR_BOLT_R * math.cos(t), EAR_BOLT_R * math.sin(t)
+            col = cq.Workplane("XY").workplane(offset=z0).center(x, y).circle(COLUMN_R).extrude(z_top - z0)   # from the bed
             s = s.union(col.intersect(envelope_local()))
             s = s.cut(cq.Workplane("XY").workplane(offset=z_top - INSERT_DEPTH).center(x, y).circle(2.0).extrude(INSERT_DEPTH + 1))
             s = s.cut(cq.Workplane(obj=cq.Solid.makeCone(2.0 + 0.6 + 0.01, 2.0 - 0.01, 0.62, cq.Vector(x, y, z_top + 0.01), cq.Vector(0, 0, -1))))
@@ -246,10 +246,12 @@ def hub_clearance(pp, z_end):
 SCREW_EARS = True
 COLUMN_R = 3.75               # stub column under each ear: 1.75 mm of plastic round a Ø4.0 insert hole
 INSERT_DEPTH = 7.0            # insert hole depth from the stub's top face (M3 insert up to 6 mm long)
-EAR_ANGLES = (225.0, 315.0)   # two of the stub's four flange bolts (local angle); a driver
-                              # reaches them along the bolt axis past the canister (45/135 do not)
+EAR_ANGLES = (200.0, 340.0)   # canister screw positions (local angle). At the flange bolts (225/315, r 36)
+                              # the V7 body trim (r 111 from the enclosure axis) cut each ear and stub column
+                              # through the hole; here hole, ear wall and column stay inside it
+EAR_BOLT_R = 34.5             # canister screw radius (local): 2.5 mm of wall from the insert hole to the bore
 EAR_H = 5.0                   # ear thickness above the stub's top face
-EAR_D = 7.2                   # ear width (2 mm of plastic round the Ø3.4 hole)
+EAR_D = 8.6                   # ear width: ≥ 1.2 mm round the Ø3.4 teardrop hole even at the drafted (narrower) base
 EAR_R_IN = 31.0               # inner end of the ear, inside the throat wall (bore 30.4)
 
 
@@ -263,8 +265,8 @@ def canister_ears(pp):
     ears = None
     for a in EAR_ANGLES:
         t = math.radians(a)
-        rm = 0.5 * (b.BOLT_R + EAR_R_IN)
-        ln = b.BOLT_R - EAR_R_IN + EAR_D
+        rm = 0.5 * (EAR_BOLT_R + EAR_R_IN)
+        ln = EAR_BOLT_R - EAR_R_IN + EAR_D
         # 8° draft (narrower at the stub's face): the canister prints open top down, where
         # walls parallel to the stub axis lean 40° from horizontal
         dr = EAR_H * math.tan(math.radians(8.0))
@@ -272,7 +274,7 @@ def canister_ears(pp):
              .slot2D(ln - 2 * dr, EAR_D - 2 * dr, a).workplane(offset=EAR_H).slot2D(ln, EAR_D, a).loft())
         # teardrop hole: the canister prints open top down, so this hole runs ~50° off
         # vertical and its upper side would be a ceiling; the point faces print-up
-        cx, cy = b.BOLT_R * math.cos(t), b.BOLT_R * math.sin(t)
+        cx, cy = EAR_BOLT_R * math.cos(t), EAR_BOLT_R * math.sin(t)
         o = np.array(m.pt_module((0.0, 0.0, 0.0)))
         up = -np.array([np.array(m.pt_module(e_))[2] - o[2] for e_ in ((1, 0, 0), (0, 1, 0))])  # module −z, local xy
         up = up / np.linalg.norm(up)

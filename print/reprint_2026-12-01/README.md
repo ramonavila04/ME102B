@@ -17,7 +17,7 @@ bottom.
 **Canister** `05_canister_sambucol_s70_screw_ears_FLIP_open_top_down.stl` **+ stub**
 `04_stub_sambucol_s70_insert_columns.stl` (reprint both): the crush-rib canister did not hold
 (0.15 mm of rib is within print tolerance). Two ears on the canister's rim sit on two columns on
-the new stub (at the flange holes away from the relief groove); each column takes an M3
+the new stub (low on the stub, away from the relief groove; each hole fully enclosed); each column takes an M3
 heat-set insert from the top, and 2 × M3 × 10 go through the ears into them (the kit has no
 screw longer than M3 × 16). Print the stub flange down and the canister open top down, no
 supports.

@@ -49,7 +49,7 @@ def screws():
     out={}
     z0=-pp['depth']-b.RUN; ztop=z0+C.stub_l(pp)+C.EAR_H; s=None
     for a in C.EAR_ANGLES:
-        t=math.radians(a); x,y=b.BOLT_R*math.cos(t),b.BOLT_R*math.sin(t)
+        t=math.radians(a); x,y=C.EAR_BOLT_R*math.cos(t),C.EAR_BOLT_R*math.sin(t)
         q=cq.Workplane("XY").workplane(offset=ztop-10).center(x,y).circle(1.4).extrude(10).union(cq.Workplane("XY").workplane(offset=ztop).center(x,y).circle(2.75).extrude(3))
         s=q if s is None else s.union(q)
     out['canister M3x10 into stub inserts (2)']=C.m.to_module(s)

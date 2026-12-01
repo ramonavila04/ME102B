@@ -40,8 +40,8 @@ compensation 0.15 mm.
 ## Key points (full steps: `print/overnight_2026-11-30/ASSEMBLY.md`)
 
 1. Inserts in flush; nuts into the four tab pockets (tape them in).
-2. **Front bearing:** body into the bore, flange on top, sitting flat at the bottom of its
-   recess (below the plate surface). **Rear bearing:** into the back of the tube, flange on the
+2. **Front bearing:** body into the bore, flange on top, sitting flat on the square shoulder
+   at the bottom of its recess (below the plate surface). **Rear bearing:** into the back of the tube, flange on the
    tube end.
 3. Disc on the shaft (shaft end no higher than the disc's centre boss), shaft through both
    bearings. Shaft gear on behind, pushed against the rear bearing's inner race, set screw on

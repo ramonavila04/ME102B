@@ -295,17 +295,14 @@ def make_backplate(pp: dict) -> cq.Workplane:
     # bearing pockets, cone, shaft bore
     z_p = zf - b.BRG_RECESS - b.BRG_W
     plate = plate.cut(cq.Workplane("XY").workplane(offset=z_p).circle(r_p).extrude(b.BRG_RECESS + b.BRG_W + 1))
-    # the front bearing goes in from the front: its flange (BOM bearing) seats in a counterbore
-    # The seat under the flange is a 50° cone, not a flat step: the plate prints front face down,
-    # where a flat ring would be a ceiling (298 mm² of overhang). The flange rests on the cone's
-    # rim, which also centres the bearing.
+    # the front bearing goes in from the front: its flange seats on a FLAT, square shoulder at
+    # z_seat (counterbore Ø BRG_FL_RECESS_D, then the Ø r_p bore). It was a 50° cone (to avoid a
+    # ceiling when printed front face down), but the flange then sank 0.42 mm down the cone and
+    # the disc touched the plate (team, 1 Dec). The flat ring prints as a 1.8 mm-wide ledge.
     r_fl = b.BRG_FL_RECESS_D / 2
     z_seat = zf - b.BRG_RECESS - b.BRG_FL_T
-    h_c = (r_fl - r_p) * math.tan(math.radians(50))
     plate = plate.cut(cq.Workplane("XY").workplane(offset=z_seat).circle(r_fl)
                       .extrude(b.BRG_RECESS + b.BRG_FL_T + 1))
-    plate = plate.cut(cq.Workplane("XY").workplane(offset=z_seat - h_c).circle(r_p)
-                      .workplane(offset=h_c + 0.01).circle(r_fl).loft())
     # Flanged BOM bearings locate on their flanges (front: the counterbore seat; rear: the tube's
     # end face), so the tube needs no shoulder between them: it is bored straight through at the
     # pocket diameter. (A shoulder with a 50° cone under it no longer fitted between the 1/4"-wide

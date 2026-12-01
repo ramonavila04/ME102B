@@ -98,6 +98,8 @@ PILLS = {
                  mass_g=0.40),
     "sambucol_s70n": Pill("sambucol_s70n", "Sambucol tablet, 70% open notch, snug 10.55 (10 x 4.2)", "tablet",
                  length=10.0, width=10.0, thickness=4.2, band=2.2, tol=0.15, tol_length=0.15, mass_g=0.40),
+    "sambucol_s70nb": Pill("sambucol_s70nb", "Sambucol tablet, snug 10.55 disc on the current (s70) back plate (10 x 4.2)", "tablet",
+                 length=10.0, width=10.0, thickness=4.2, band=2.2, tol=0.15, tol_length=0.15, mass_g=0.40),
     "sambucol_s70w": Pill("sambucol_s70w", "Sambucol tablet, 70% open notch + wiper 2.4 mm (10 x 4.2)", "tablet",
                  length=10.0, width=10.0, thickness=4.2, band=2.2, tol=0.15, tol_length=0.15, mass_g=0.40),
     "sambucol_step70": Pill("sambucol_step70", "Sambucol tablet, stepped notch 70% inboard (10 x 4.2)", "tablet",

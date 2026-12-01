@@ -389,14 +389,14 @@ def rib_stop_r(pill_id: str) -> float:
 # Kits built with the open notch (no closed pocket, no liner rib) even when pair-prone:
 # 'sambucol_open' (10 x 4.2 mm): in the closed pocket two tablets stood on edge against the
 # liner at the bottom of the pool through 16 pockets and the rock (seed 1051).
-TABLET_DEPTH_FRAC = {"sambucol_s55": 0.55, "sambucol_s70": 0.70, "sambucol_s70n": 0.70, "sambucol_s70w": 0.70}
+TABLET_DEPTH_FRAC = {"sambucol_s55": 0.55, "sambucol_s70": 0.70, "sambucol_s70n": 0.70, "sambucol_s70nb": 0.70, "sambucol_s70w": 0.70}
 # Stepped notch: full depth in a rim band one tablet-thickness wide next to the wall (a lone
 # tablet standing on edge there is carried to the exit), the face stepped down inboard by a
 # 45° ramp so the notch is only FRAC deep there (a second tablet standing beside the first
 # is top-heavy and falls out). The disc keeps the full thickness, so the back plate fits.
 FACE_STEP_FRAC = {"sambucol_step70": 0.70, "sambucol_step55": 0.55}
-FDM_KIT = {"sambucol_s70n": 0.20}   # snugger notch (team: printed notches look oversize; 10.55 for Ø10 ± 0.15)
-FORCE_OPEN = {"sambucol_s70n", "sambucol_s70w", "sambucol_open", "sambucol_s55", "sambucol_s70", "sambucol_step70", "sambucol_step55"}
+FDM_KIT = {"sambucol_s70n": 0.20, "sambucol_s70nb": 0.20}   # snugger notch (team: printed notches look oversize; 10.55 for Ø10 ± 0.15)
+FORCE_OPEN = {"sambucol_s70nb", "sambucol_s70n", "sambucol_s70w", "sambucol_open", "sambucol_s55", "sambucol_s70", "sambucol_step70", "sambucol_step55"}
 
 
 def pair_prone(pill_id: str, notch_w: float) -> bool:

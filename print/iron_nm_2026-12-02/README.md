@@ -16,8 +16,7 @@ compensation 0.15 mm.
 
 | File | On the bed | Notes |
 | --- | --- | --- |
-| `02_disc_iron_nm70_back_face_down.stl` | as saved | **Use this one.** 8 open notches, 8.95 wide × 3.39 deep (70 % of the 5.0 mm tablet); D-bore for the 1/4" D-shaft |
-| `02_disc_iron_nm70u_undercut_ALT_back_face_down.stl` | as saved | Alternative, same fit: the same notch with its trailing wall undercut 20°. Results below |
+| `02_disc_iron_nm70_back_face_down.stl` | as saved | 8 open notches, 8.95 wide × 3.39 deep (70 % of the 5.0 mm tablet); D-bore for the 1/4" D-shaft |
 | `03_backplate_iron_6383K213_OPAQUE_front_face_down.stl` | as saved | **opaque** filament (the beam looks across the duct). Flat square bearing shoulder |
 | `04_stub_iron_insert_columns_flange_down.stl` | as saved | two insert columns for the canister screws |
 | `05_canister_iron_FLIP_open_top_down.stl` | **turn over**: open top on the bed | |
@@ -56,6 +55,11 @@ With the partner's Arduino sketch, set 8 pockets. Weigh one tablet: the threshol
 
 | Disc | 200-trial campaign (3–20 tablets, μ 0.2–0.6) | High friction (μ 0.5–0.8, 4 tablets, 40 trials) |
 | --- | --- | --- |
-| **70 % notch** (this set) | **598 / 600**, no doubles, no jams | 3 misses in ~31 trials (stopped) |
-| 70 % + 20° undercut (ALT) | see results file | 118 / 120 |
+| **70 % notch** (this set) | **598 / 600**: no doubles, no jams; 1 miss, 1 lost (sim artifact) | 3 misses in ~31 trials (stopped) |
+| 70 % + 20° undercut (rejected) | 388 / 390 in 130 trials (stopped): **1 double**, 1 lost (sim artifact) | 118 / 120 |
 | 91 % notch (first design) | 196 / 200 trials: **2 doubles**, 1 miss, 1 jam | 117 / 118 |
+
+The undercut disc was rejected: a tablet tilted under the undercut wall hung over the exit and
+fell with the next one (seed 1116; the plain 70 % disc passes that trial). "Lost" in both
+campaigns is a simulator artifact: a tablet at rest in the pool was thrown out at 1.3–1.7 m/s,
+15–20 times the disc's rim speed (0.08 m/s).

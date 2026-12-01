@@ -127,6 +127,10 @@ def backplate_with_pilots(kit, module_frame=False):
         # M3 nut pocket on the tab's inner face (the screw comes in through the cheek)
         xi = math.copysign(m.TAB_X[0], x)
         plate = plate.cut(m.nut_pocket("x", (y, z), xi, math.copysign(m.NUT_T, x)))
+    # 1 mm fillets on the outer vertical corners (where the |x| = 34 trim meets the round
+    # plate); exit hole, bearing seat and relief edges stay as simulated
+    corner = lambda e: e.Length() > 1.0 and all(abs(abs(v.X) - m.PLATE_TRIM) < 0.05 and math.hypot(v.X, v.Y) > b.FLANGE_R - 0.2 for v in e.Vertices())
+    plate = m.soften(plate, keep=lambda e: not corner(e), vert_r=1.0)
     return m.to_module(plate) if module_frame else plate.rotate((0, 0, 0), (1, 0, 0), 180)
 
 

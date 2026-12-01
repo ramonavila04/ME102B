@@ -78,7 +78,9 @@ def stub(pp):
     h = m.make_hopper(pp)
     z0 = -pp["depth"] - b.RUN
     keep = cq.Workplane("XY").workplane(offset=z0 - 5).rect(400, 400).extrude(stub_l(pp) + 5)
-    return h.intersect(keep).intersect(envelope_local())
+    s = h.intersect(keep).intersect(envelope_local())
+    # 1 mm fillets on the flange's outer vertical corners; the bore is untouched
+    return m.soften(s, keep=lambda e: min(math.hypot(v.X, v.Y) for v in e.Vertices()) < 33.5, vert_r=1.0)
 
 
 def _rings(pp, z_l, inset, lift, wall, chord=None):
@@ -271,7 +273,7 @@ def canister_ears(pp):
     return ears.cut(cq.Workplane(obj=throat_and_canister(pp, return_inner=True)))
 
 
-SKIM_Z = {"sjw_skim": 5.5}   # skimmer underside above the disc face, per kit
+SKIM_Z = {"sjw_skim": 5.5, "sambucol_s70w": 2.4}   # skimmer underside above the disc face, per kit
 SKIM_DRAFT = 8.0             # deg, on the curved faces (printed with the tube end on the bed)
 
 
@@ -284,8 +286,11 @@ def skimmer(pp, z_hi):
     lying on it meets the skimmer's straight edge and falls back to the pool (gravity in the
     disc plane points away from that edge)."""
     z_lo = SKIM_Z[pp["pill"]]
-    assert z_lo > (pp["width"] - pp["depth"]) + 1.0, "skimmer must clear a seated pill"
-    r_in = pp["hub_r"] + 1.0
+    p = b.PILLS[pp["pill"]]
+    proud = (p.width if p.kind == "capsule" else p.thickness) + p.tol - pp["depth"]   # seated pill above the face
+    assert z_lo > proud + 0.5, "skimmer must clear a seated pill"
+    # over the pocket track only: outside a long-pill disc's hub, or inside the notches' inner edge
+    r_in = pp["hub_r"] + 1.0 if pp.get("hub_r", 0.0) > 0 else pp["r_inner"] - 1.0
     zs = [z_lo + (z_hi - z_lo) * k / 8 for k in range(9)]
 
     def rad(t):

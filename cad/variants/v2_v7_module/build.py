@@ -284,6 +284,7 @@ def make_backplate(pp: dict) -> cq.Workplane:
         # 4 mm mount ear ends 6 mm in, so the hole runs 3 mm past the screw tip
         plate = plate.cut(cq.Workplane("XY").workplane(offset=L["mount_front"] - 1).center(px, py)
                           .circle(2.0).extrude(10.0))
+        plate = plate.cut(_insert_lead_in(px, py, L["mount_front"], +1))
     # stand tabs
     for sx in (-1, 1):
         for y in TAB_Y:
@@ -321,7 +322,25 @@ def make_backplate(pp: dict) -> cq.Workplane:
     plate = plate.union(bosses.intersect(_box(-CHEEK_X + 0.5, CHEEK_X - 0.5, -60, 60, zb - 10, zb + 1)))
     holes = (cq.Workplane("XY").workplane(offset=zb - HOPPER_BOSS_H - 1)
              .polarArray(b.BOLT_R, 45, 360, 4).circle(2.0).extrude(HOPPER_BOSS_H + b.BP_T + 2))
-    return plate.cut(holes).intersect(from_module(wedge_module()))
+    plate = plate.cut(holes)
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        plate = plate.cut(_insert_lead_in(b.BOLT_R * math.cos(a), b.BOLT_R * math.sin(a), zb - HOPPER_BOSS_H, +1))
+    return plate.intersect(from_module(wedge_module()))
+
+
+INSERT_LEAD_IN = 0.6   # 45° countersink at the mouth of each heat-set insert hole: the plastic the
+                       # insert displaces collects there instead of standing proud (the team had to
+                       # file the surface flush after pressing)
+
+
+def _insert_lead_in(x, y, z_face, into):
+    """Cone at a Ø4 insert hole's mouth on the face at z_face; `into` = +1 if the hole runs
+    toward +z from that face."""
+    r0, c = 2.0, INSERT_LEAD_IN
+    if into > 0:
+        return cq.Workplane(obj=cq.Solid.makeCone(r0 + c + 0.01, r0 - 0.01, c + 0.02, cq.Vector(x, y, z_face - 0.01)))
+    return cq.Workplane(obj=cq.Solid.makeCone(r0 + c + 0.01, r0 - 0.01, c + 0.02, cq.Vector(x, y, z_face + 0.01), cq.Vector(0, 0, -1)))
 
 
 def _label(text: str, plane: cq.Plane) -> cq.Workplane:
@@ -374,7 +393,41 @@ def make_motor_mount() -> cq.Workplane:
         blk = blk.cut(cq.Workplane("XZ").workplane(offset=yh + 1)
                       .polyline([(xc - r * 0.7071, zc - r * 0.7071), (xc, zc - r * 1.5),
                                  (xc + r * 0.7071, zc - r * 0.7071)]).close().extrude(-8))
-    return blk
+    # soften: 0.5 fillets on the outer vertical corners (the motor channel's corners stay sharp
+    # for the square gearbox). No bed chamfer: a 45° chamfer on the bed edge is itself an
+    # overhang at the limit; the slicer's elephant-foot compensation handles the first layer
+    return soften(blk, keep=lambda e: all(abs(v.X) <= xh + 0.1 for v in e.Vertices()), vert_r=0.5)
+
+
+def soften(part: cq.Workplane, keep=None, bed_z=None, bed_c=0.4, vert_r=0.0) -> cq.Workplane:
+    """Edge treatment for printed parts: a bed_c chamfer on the outer edges lying in the plane
+    z = bed_z (the face on the print bed: no elephant-foot lip), and a vert_r fillet on edges
+    parallel to z (outer corners). `keep(edge)` returns True for edges to leave sharp (pill
+    path). Each edge set falls back to leaving the edges as they are if OpenCASCADE refuses."""
+    solid = part.val()
+    def pick(test):
+        out = []
+        for e in solid.Edges():
+            if keep is not None and keep(e):
+                continue
+            if test(e):
+                out.append(e)
+        return out
+    if bed_z is not None and bed_c > 0:
+        es = pick(lambda e: all(abs(v.Z - bed_z) < 1e-3 for v in e.Vertices()) and e.geomType() == "LINE")
+        try:
+            if es:
+                solid = solid.chamfer(bed_c, None, es)
+        except Exception:
+            pass
+    if vert_r > 0:
+        es = pick(lambda e: e.geomType() == "LINE" and abs(abs(e.tangentAt(0).z) - 1) < 1e-6)
+        try:
+            if es:
+                solid = solid.fillet(vert_r, es)
+        except Exception:
+            pass
+    return cq.Workplane(obj=solid)
 
 
 NUT_AF, NUT_T = 5.5 + 0.3, 2.4 + 0.3   # M3 hex nut pocket (across flats, depth) with print clearance
@@ -409,7 +462,7 @@ def make_strap() -> cq.Workplane:
     plate = (cq.Workplane("XY").rect(2 * xe + 6, 6).extrude(3.0)
              .cut(cq.Workplane("XY").workplane(offset=-1).pushPoints([(-xe, 0), (xe, 0)]).circle(STRAP_CLEAR_R).extrude(5)))
     rib = cq.Workplane("XY").rect(gw - 2.0, 6).extrude(-(b.RUN + STRAP_SQUEEZE))
-    return plate.union(rib)
+    return soften(plate.union(rib), vert_r=1.0)
 
 
 # ----------------------------------------------------------------- stand

@@ -22,6 +22,18 @@ to the back-plate posts (they sit at x ±17). The ears now stop at x 14.0, with 
 an M3 screw and nut; the strap is shorter to match. Checked: post-screw heads and the driver
 clear the mount; strap screws (M3 × 16 + nut) clear everything.
 
+**Heat-set holes** (back plate: 4 stub bosses, 2 motor posts): Ø4.0 for M3 heat-set inserts,
+now with a 0.6 mm × 45° lead-in at the mouth so the plastic the insert pushes up collects there
+and the insert finishes flush (no filing). These holes are for inserts only: a bare M3 screw
+does not bite in Ø4. Plain M3 screws + nuts go in the Ø3.4 stand-tab holes.
+
+**Edges:** outer vertical corners rounded (mount 0.5 mm, strap 1 mm, back plate and stub flange
+corners 1 mm). Pill-path edges (bore, exit hole, notches) unchanged, as simulated. No bed-edge
+chamfers: use the slicer's elephant-foot compensation (Bambu Studio: Quality → Elephant foot
+compensation, 0.15 mm) for the first-layer lip.
+
+`04_stub_sambucol_s70_optional.stl`: same stub, corners rounded; only reprint it if you want to.
+
 ## Motor gear fit set
 
 Two gears at +0.35 were too tight on the motor's 3 mm D-shaft, although the coupon's "35"

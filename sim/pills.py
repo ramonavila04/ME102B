@@ -79,6 +79,8 @@ PILLS = {
                     mass_g=0.40),
     "iron_nm70": Pill("iron_nm70", "Nature Made Iron 8.1 x 5.0, open notch 70% deep", "tablet",
                     length=8.1, width=8.1, thickness=5.0, band=3.0, tol=0.15, tol_length=0.15, mass_g=0.40),
+    "iron_nm70r": Pill("iron_nm70r", "Nature Made Iron 8.1 x 5.0, 70% notch, rock every 4 empty pockets", "tablet",
+                    length=8.1, width=8.1, thickness=5.0, band=3.0, tol=0.15, tol_length=0.15, mass_g=0.40),
     "iron_nm55": Pill("iron_nm55", "Nature Made Iron 8.1 x 5.0, open notch 55% deep", "tablet",
                     length=8.1, width=8.1, thickness=5.0, band=3.0, tol=0.15, tol_length=0.15, mass_g=0.40),
     "small": Pill("small", "Small round tablet (81 mg aspirin class)", "tablet",

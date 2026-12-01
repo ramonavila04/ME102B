@@ -27,6 +27,9 @@ RPM = BASE.RPM
 site_namer = BASE.site_namer
 
 
+ROCK4 = {"iron_nm70r"}   # kits that rock after 4 empty pockets (firmware MECH_ROCK_AFTER)
+
+
 def spec(pill_id: str) -> dict:
     if not (CAD / pill_id / "sim_cap.stl").exists():
         C.export_sim(pill_id, CAD / pill_id)
@@ -52,7 +55,7 @@ def spec(pill_id: str) -> dict:
     ys = (-(C.CAN_Y + R) + Y0, -(C.CAN_Y - R) + Y0)
     zs = (C.THROAT_Z - Z0, C.CAN_TOP_Z + 150 - Z0)
     s["spawn"] = dict(x=xs, y=(min(ys), max(ys)), z=zs, accept=accept)
-    if pill_id.startswith("sambucol"):
+    if pill_id.startswith("sambucol") or pill_id in ROCK4:
         # Ø10 × 4.2 tablets: a lone tablet can stand on edge against the wall for 8+ pockets
         # (sambucol_s70 seed 1067); rocking every 4 empty pockets frees it
         s["drive"] = dict(s["drive"], rock_after=4)

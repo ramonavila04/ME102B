@@ -25,6 +25,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -51,6 +52,7 @@ RELIEF_CONE_R0 = {"sjw": 19.0, "sjw_skim": 19.0, "sjw_long": 19.0, "sjw_m12": 19
 #   section (default 28). The capsule's relief section reaches in to r ≈ 19, so a cone from 28
 #   left its sides as a flat ceiling (4.8 mm²) over a 0.2 mm wall; the thicker relief-section
 #   duct wall is carried over the longer cone too.
+BEAM_BREAK = os.environ.get("V2_BEAM", "1") == "1"   # V2_BEAM=0: back plate without the beam-break holes
 DUCT_WALL = {"sjw": 2.0, "sjw_skim": 2.0, "sjw_long": 2.0, "sjw_m12": 2.0, "sjw_m18": 2.0, "sjw_m0": 2.0, "sjw_m6": 2.0, "sjw_nc": 2.0, "sjw_nh": 2.0, "sjw_h45": 2.0, "sjw_h55": 2.0}           # duct wall per kit (default 1.6): the capsule's wide exit hole
                                   # left 1.19 mm walls at 1.6
 RELIEF_DUCT = 12.0                # length of duct that keeps the exit-relief section
@@ -268,8 +270,9 @@ def make_backplate(pp: dict) -> cq.Workplane:
             .union(b._relief_prism(pp_open, zb - RELIEF_DUCT - (h_c if pp["pill"] in RELIEF_CONE_R0 else 0.0),
                                    RELIEF_DUCT + b.BP_T + (h_c if pp["pill"] in RELIEF_CONE_R0 else 0.0), grow=dw)))
     plate = plate.union(duct).cut(hole)
-    hw = (pp["length"] if pp["shape"] == "oblong" else pp["width"]) / 2 + b.EXIT_MARGIN + dw
-    plate = plate.cut(b._teardrop_x(-hw - 2, hw + 2, pp["r_center"], zb - b.BEAM_Z, 1.6))
+    if BEAM_BREAK:   # IR pair across the duct (dropped 2 Dec: the team counts with the scale only)
+        hw = (pp["length"] if pp["shape"] == "oblong" else pp["width"]) / 2 + b.EXIT_MARGIN + dw
+        plate = plate.cut(b._teardrop_x(-hw - 2, hw + 2, pp["r_center"], zb - b.BEAM_Z, 1.6))
     # bearing tube
     r_p = (b.BRG_OD + b.BRG_FIT) / 2
     r_o = r_p + b.BRG_WALL

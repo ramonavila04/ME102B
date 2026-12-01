@@ -37,6 +37,8 @@ import concept as C  # noqa: E402
 
 m, b = X.m, X.b
 OUT = HERE / "assembly"
+CHUTE = True    # the dispenser assembly uses the jam-free chute set instead of the V7 funnel
+CHUTE_DIR = ROOT / "cad" / "variants" / "v2_v7_module" / "chute"
 
 COL = {"printed": cq.Color(0.95, 0.55, 0.65), "printed2": cq.Color(0.55, 0.75, 0.95),
        "disc": cq.Color(0.70, 0.80, 0.95), "metal": cq.Color(0.75, 0.75, 0.78),
@@ -90,8 +92,8 @@ def module_parts(kit):
     ref = max((X.b.pocket_params(p) for p in X.m.KITS), key=lambda q: q["depth"])
     shaft = A.cyl(b.DRIVE_D / 2, L["shaft_front"] - 50.8, L["shaft_front"])   # the team's 2" shafts
     parts = [
-        ("02_disc_sambucol_s70", B["disc"][1], "disc"),
-        (f"03_backplate_{b.BEARING}", X.backplate_with_pilots(kit, module_frame=True), "printed"),
+        (f"02_disc_{kit}", B["disc"][1], "disc"),
+        (f"03_backplate_{kit}_{b.BEARING}" + ("" if m.BEAM_BREAK else "_nobeam"), X.backplate_with_pilots(kit, module_frame=True), "printed"),
         ("04_stub_insert_columns", C.m.to_module(C.stub(pp)), "printed2"),
         ("05_canister_screw_ears", canister_solid(pp), "printed2"),
         ("06_stand", X.make_stand(ref), "printed"),
@@ -123,7 +125,12 @@ def main():
     print("module:", len(parts), "parts")
     disp = cq.Assembly(name=f"dispenser_{kit}")
     for n, s in A.v7_parts():
+        if CHUTE and n.startswith("Funnel") and not n.startswith("Funnel_mounts"):
+            continue          # replaced by the jam-free chute set below
         disp.add(s, name="v7_" + n.replace(" ", "_"), color=cq.Color(0.9, 0.9, 0.9))
+    if CHUTE:   # enclosure frame, as cad/variants/v2_v7_module/chute.py writes them
+        for n in ("chute", "bracket_right", "bracket_left", "bracket_front", "pill_cup"):
+            disp.add(cq.importers.importStep(str(CHUTE_DIR / f"{n}.step")), name=f"08_{n}", color=COL["printed2"])
     for k in range(6):
         loc = cq.Location(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), m.MOD_ANGLES[k] - 90) * cq.Location(cq.Vector(0, m.MOD_R, 0))
         disp.add(mod, name=f"module_{k + 1}", loc=loc)

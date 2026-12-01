@@ -428,16 +428,34 @@ def export_print(kit: str, out: Path):
     nrm = np.array(m.pt_module((0.0, 0.0, 1.0))) - o           # local +z in the module frame
     off = float(np.dot(nrm, np.array(m.pt_module((0.0, 0.0, z_top)))))
     throat = M(_mesh(throat_and_canister(pp))).trim_by_plane(nrm.tolist(), off)
-    can = throat + M(_mesh(cap_slab(pp))) + M(_mesh(crush_ribs(pp)))
-    if SCREW_EARS:
-        can = can + M(_mesh(canister_ears(pp)))
-    mm = can.to_mesh()
-    t = trimesh.Trimesh(mm.vert_properties[:, :3], mm.tri_verts)
-    t.merge_vertices()
-    if not t.is_watertight:   # a rib edge touching the slab along a line: re-run through Manifold once
-        mm = max(M(t).decompose(), key=lambda x: x.volume()).to_mesh()
+    base = throat + M(_mesh(cap_slab(pp))) + M(_mesh(crush_ribs(pp)))
+    ears0 = M(_mesh(canister_ears(pp))) if SCREW_EARS else None
+    for grow in (1.0, 1.001, 1.002, 1.004):
+        can = base
+        if ears0 is not None:
+            ears = ears0
+            if grow != 1.0:
+                # The ears are cut by the same bore solid as the throat, so their cut faces lie on
+                # the bore wall; the two tessellations can leave slivers (sjw_nh). Scaling each ear
+                # 0.1-0.4 % about its own centre (~0.03-0.1 mm) breaks the coincidence.
+                parts = []
+                for e in ears0.decompose():
+                    bb = e.bounding_box()
+                    ce = [(bb[i] + bb[i + 3]) / 2 for i in range(3)]
+                    parts.append(e.translate([-v for v in ce]).scale([grow] * 3).translate(ce))
+                ears = parts[0]
+                for e in parts[1:]:
+                    ears = ears + e
+            can = can + ears
+        mm = can.to_mesh()
         t = trimesh.Trimesh(mm.vert_properties[:, :3], mm.tri_verts)
         t.merge_vertices()
+        if not t.is_watertight:   # a rib edge touching the slab along a line: re-run through Manifold once
+            mm = max(M(t).decompose(), key=lambda x: x.volume()).to_mesh()
+            t = trimesh.Trimesh(mm.vert_properties[:, :3], mm.tri_verts)
+            t.merge_vertices()
+        if t.is_watertight:
+            break
     assert t.is_watertight, "canister mesh not watertight"
     t.export(out / "canister.stl")
     cq.exporters.export(stub(pp), str(out / "stub.stl"), tolerance=0.03, angularTolerance=0.08)

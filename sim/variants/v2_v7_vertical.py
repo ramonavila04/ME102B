@@ -52,6 +52,10 @@ def spec(pill_id: str) -> dict:
     ys = (-(C.CAN_Y + R) + Y0, -(C.CAN_Y - R) + Y0)
     zs = (C.THROAT_Z - Z0, C.CAN_TOP_Z + 150 - Z0)
     s["spawn"] = dict(x=xs, y=(min(ys), max(ys)), z=zs, accept=accept)
+    if pill_id.startswith("sambucol"):
+        # Ø10 × 4.2 tablets: a lone tablet can stand on edge against the wall for 8+ pockets
+        # (sambucol_s70 seed 1067); rocking every 4 empty pockets frees it
+        s["drive"] = dict(s["drive"], rock_after=4)
     s["fill_s"] = 4.5          # a longer fall than the V2's pour into the leaning hopper
     s["name"] = "V2 inclined pocket disc, V7 module, vertical canister"
     return s

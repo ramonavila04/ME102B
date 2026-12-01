@@ -6,6 +6,8 @@
     "shape": "round",
     "width": 10.35,
     "length": 10.35,
+    "face_step_r": 0.0,
+    "face_step_h": 0.0,
     "r_center": 25.225,
     "r_inner": 20.05,
     "depth": 4.55,

@@ -39,6 +39,8 @@ R_DISC = 30.0          # disc radius
 R_WALL = R_DISC + RUN  # hopper bore
 WALL = 2.4             # hopper wall thickness (≥1.2 mm; 6 perimeters at 0.4 mm)
 HOPPER_DEPTH = 70.0    # hopper wall height in front of the disc (along the axis). rev 9: was 40;
+import os as _os
+HOPPER_DEPTH = float(_os.environ.get("V2_HOPPER_DEPTH", HOPPER_DEPTH))   # exploration override (capsule kits sjw_h*)
                        # +30 raises the low front lip ~19 mm so a 20-tablet fill can't spill
 FILL_EXT = 0.0
 ANTI_ARCH_Z0, ANTI_ARCH_Z1, ANTI_ARCH_DEG = 12.0, 45.0, 15.0
@@ -64,9 +66,18 @@ SHAFT_D, SHAFT_FLAT = 3.0, 2.5  # Pololu micro-gearmotor D shaft (Ø3, 2.5 acros
 # Transmission: the disc sits on a 1/4" shaft carried by two ball bearings in a tube behind
 # the back plate; a flexible coupler joins the shaft to the gearmotor.
 DRIVE_D = 6.35         # 1/4" drive shaft
-DRIVE_FLAT = 5.75      # across the flat filed on the shaft's front 10 mm (0.6 mm deep)
+SHAFT_SLIDE, SHAFT_SNUG = 0.30, 0.20   # bore over the 1/4" shaft, on the diameter, from the team's
+                                      # fit coupon (X2D): +0.30 runs free (spacers), +0.20 is snug (disc, gear)
+DRIVE_FLAT = 5.92      # across the flat of the team's BOM shaft, McMaster 8632T139 (1/4" D-profile,
+                       # 12 in, 11/17 order): its 1/8"-wide flat is 0.43 mm deep (listing; 5.9 measured by the team).
+                       # Was 5.75 for a hand-filed flat.
 DRIVE_LEN = 57.15      # 2-1/4" shaft
-BRG_OD, BRG_W = 15.875, 4.98   # R4-ZZ ball bearing, 1/4" × 5/8" × 0.196"
+BRG_OD, BRG_W = 17.4625, 6.35  # team BOM bearing, McMaster 6383K213: 1/4" bore × 11/16" OD (17.5 mm
+                               # measured by the team) × 1/4" wide (width: listing, not measured)
+BRG_FL_OD, BRG_FL_T = 20.4, 1.1
+BRG_INNER_PROUD = 1.45  # inner race stands this far past the flange face (team, calipers: 1.4–1.5);
+#   it is the bearing's own spacer, so the printed spacers shrink by it    # its flange, measured by the team (listing said 0.807" × 0.05").
+                               # Was R4-ZZ 15.875 × 4.98, which was not the part the team bought.
 BRG_FIT = 0.10         # pocket diameter over the bearing (light press in PLA)
 BRG_RECESS = 1.6       # front bearing sits this far below the plate's front face
 BRG_TUBE = 28.0        # bearing tube length from the plate's front face
@@ -183,7 +194,7 @@ def pocket_params(pill_id: str) -> dict:
         inner_chamfer = 0.0
         d_max = p.length + p.tol
         t_min = p.thickness - p.tol
-        w = d_max + 2 * FDM                     # notch diameter
+        w = d_max + 2 * FDM_KIT.get(pill_id, FDM)   # notch diameter
         closed = pair_prone(pill_id, w) and pill_id not in FORCE_OPEN
         # open notch: centre of a pill lying against the wall; closed: RIM_WEB inside the rim
         r_c = (min(rib_stop_r(pill_id), R_DISC - RIM_WEB) - w / 2) if closed else (R_WALL - w / 2)
@@ -252,7 +263,12 @@ def pocket_params(pill_id: str) -> dict:
     # at the exit (1 double in 100 caplet trials). It was added in rev 4 against a wedging
     # problem that came from the old collision shapes.
     chamfer = 0.0
+    face_step_r = face_step_h = 0.0
+    if pill_id in FACE_STEP_FRAC:
+        face_step_r = round(R_DISC - (p.thickness + p.tol + 2 * FDM), 2)
+        face_step_h = round(depth - FACE_STEP_FRAC[pill_id] * t_min, 2)
     return dict(pill=pill_id, shape=shape, width=round(w, 3), length=round(length, 3),
+                face_step_r=face_step_r, face_step_h=face_step_h,
                 r_center=round(r_c, 3), r_inner=round(r_in, 3), depth=depth, n=n,
                 pitch_deg=360.0 / n, chamfer=chamfer, pocket=pocket,
                 trail_chamfer=round(min(2.5, 0.35 * depth), 2)
@@ -373,8 +389,14 @@ def rib_stop_r(pill_id: str) -> float:
 # Kits built with the open notch (no closed pocket, no liner rib) even when pair-prone:
 # 'sambucol_open' (10 x 4.2 mm): in the closed pocket two tablets stood on edge against the
 # liner at the bottom of the pool through 16 pockets and the rock (seed 1051).
-TABLET_DEPTH_FRAC = {"sambucol_s55": 0.55, "sambucol_s70": 0.70}
-FORCE_OPEN = {"sambucol_open", "sambucol_s55", "sambucol_s70"}
+TABLET_DEPTH_FRAC = {"sambucol_s55": 0.55, "sambucol_s70": 0.70, "sambucol_s70n": 0.70, "sambucol_s70nb": 0.70, "sambucol_s70w": 0.70}
+# Stepped notch: full depth in a rim band one tablet-thickness wide next to the wall (a lone
+# tablet standing on edge there is carried to the exit), the face stepped down inboard by a
+# 45° ramp so the notch is only FRAC deep there (a second tablet standing beside the first
+# is top-heavy and falls out). The disc keeps the full thickness, so the back plate fits.
+FACE_STEP_FRAC = {"sambucol_step70": 0.70, "sambucol_step55": 0.55}
+FDM_KIT = {"sambucol_s70n": 0.20, "sambucol_s70nb": 0.20}   # snugger notch (team: printed notches look oversize; 10.55 for Ø10 ± 0.15)
+FORCE_OPEN = {"sambucol_s70nb", "sambucol_s70n", "sambucol_s70w", "sambucol_open", "sambucol_s55", "sambucol_s70", "sambucol_step70", "sambucol_step55"}
 
 
 def pair_prone(pill_id: str, notch_w: float) -> bool:
@@ -407,11 +429,17 @@ def _rot_world(shape: cq.Workplane) -> cq.Workplane:
 def make_disc(pp: dict) -> cq.Workplane:
     t = pp["depth"]
     disc = cq.Workplane("XY").circle(R_DISC).extrude(-t)          # z ∈ [-t, 0]
+    sh, sr = pp.get("face_step_h", 0.0), pp.get("face_step_r", 0.0)
+    if sh > 0:
+        # stepped face (FACE_STEP_FRAC): lower the face inboard of sr by sh, through a 45° ramp
+        disc = disc.cut(cq.Workplane("XY").workplane(offset=-sh).circle(sr)
+                        .workplane(offset=sh + 0.01).circle(sr + sh + 0.01).loft())
     # hub boss on the front: cone so pills slide off; carries the D-bore
     boss_h = max(0.0, 8.0 - t) + (CONE_H if pp.get("pocket") == "standing slot" else 0.0)
     if boss_h > 0:
         # r 8 → 5 (was 7 → 3.5 on the 3 mm motor shaft): leaves 1.8 mm round the 1/4" bore
-        boss = cq.Workplane("XY").circle(8.0).workplane(offset=boss_h).circle(5.0).loft()
+        boss = (cq.Workplane("XY").workplane(offset=-sh).circle(8.0)
+                .workplane(offset=boss_h + sh).circle(5.0).loft())
         disc = disc.union(boss)
     if pp.get("pocket") == "standing slot":
         r_top = pp["r_inner"] - CONE_H / math.tan(math.radians(CONE_DEG))
@@ -487,10 +515,10 @@ def make_disc(pp: dict) -> cq.Workplane:
     # D-bore through boss and disc (through the cone too: no blind ceiling to bridge)
     hub_top = (pp["hub_h"] + (pp["hub_r"] - 4.0) * math.tan(math.radians(LONG_CONE_DEG))) if pp.get("hub_r", 0.0) > 0 else 0.0
     h_tot = t + max(boss_h, pp.get("cone_h", 0.0), hub_top)
-    bore = (cq.Workplane("XY").workplane(offset=-t - 1).circle(DRIVE_D / 2 + 0.05)
+    bore = (cq.Workplane("XY").workplane(offset=-t - 1).circle(DRIVE_D / 2 + SHAFT_SNUG / 2)
             .extrude(h_tot + 2))
     flat_cut = (cq.Workplane("XY").workplane(offset=-t - 1)
-                .center(DRIVE_FLAT - DRIVE_D / 2 + 0.05 + 2, 0).rect(4, 8).extrude(h_tot + 2))
+                .center(DRIVE_FLAT - DRIVE_D / 2 + SHAFT_SNUG / 2 + 2, 0).rect(4, 8).extrude(h_tot + 2))
     disc = disc.cut(bore.cut(flat_cut))
     return disc
 
@@ -630,8 +658,11 @@ CLAMP_X = 13.5
 
 def make_spacer() -> cq.Workplane:
     """Thrust ring between the disc's back face and the front bearing's inner race. Its
-    thickness sets the disc-to-plate running gap."""
-    return cq.Workplane("XY").circle(4.5).circle(DRIVE_D / 2 + 0.1).extrude(BRG_RECESS + RUN)
+    thickness sets the disc-to-plate running gap. The BOM bearing's inner race stands
+    BRG_INNER_PROUD past its flange, so only BRG_RECESS + RUN − BRG_INNER_PROUD (0.55) is left:
+    printed as 0.6 (three 0.2 mm layers; gap 0.45)."""
+    t = max(0.6, math.ceil((BRG_RECESS + RUN - BRG_INNER_PROUD) / 0.2 - 1e-6) * 0.2)
+    return cq.Workplane("XY").circle(4.6).circle(DRIVE_D / 2 + SHAFT_SLIDE / 2).extrude(t)
 
 
 def make_collar() -> cq.Workplane:

@@ -39,18 +39,6 @@
       "max_overhang_mm2": 12.0
     },
     {
-      "name": "rear_spacer",
-      "stl": "rear_spacer.stl",
-      "step": "rear_spacer.step",
-      "print_rotation": [
-        0,
-        0,
-        0
-      ],
-      "bed": "flat",
-      "max_overhang_mm2": 4.0
-    },
-    {
       "name": "motor_gear",
       "stl": "motor_gear.stl",
       "step": "motor_gear.step",

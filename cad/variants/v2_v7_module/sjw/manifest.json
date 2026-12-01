@@ -6,6 +6,8 @@
     "shape": "oblong",
     "width": 8.55,
     "length": 22.75,
+    "face_step_r": 0.0,
+    "face_step_h": 0.0,
     "r_center": 25.505,
     "r_inner": 21.23,
     "depth": 4.21,

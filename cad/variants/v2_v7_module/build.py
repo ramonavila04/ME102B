@@ -47,7 +47,11 @@ FUNNEL_TOP_Z = -36.0              # top of the V7 funnel below the deck
 
 # ----------------------------------------------------------------- placement
 Y0, Z0 = 6.0, 64.0                # disc centre in the module frame
-DUCT_WALL = {"sjw": 2.0}           # duct wall per kit (default 1.6): the capsule's wide exit hole
+RELIEF_CONE_R0 = {"sjw": 19.0, "sjw_skim": 19.0, "sjw_long": 19.0, "sjw_m12": 19.0, "sjw_m18": 19.0, "sjw_m0": 19.0, "sjw_m6": 19.0, "sjw_h45": 19.0, "sjw_h55": 19.0}     # start radius of the taper cone that closes the exit-relief
+#   section (default 28). The capsule's relief section reaches in to r ≈ 19, so a cone from 28
+#   left its sides as a flat ceiling (4.8 mm²) over a 0.2 mm wall; the thicker relief-section
+#   duct wall is carried over the longer cone too.
+DUCT_WALL = {"sjw": 2.0, "sjw_skim": 2.0, "sjw_long": 2.0, "sjw_m12": 2.0, "sjw_m18": 2.0, "sjw_m0": 2.0, "sjw_m6": 2.0, "sjw_h45": 2.0, "sjw_h55": 2.0}           # duct wall per kit (default 1.6): the capsule's wide exit hole
                                   # left 1.19 mm walls at 1.6
 RELIEF_DUCT = 12.0                # length of duct that keeps the exit-relief section
 DUCT_LEN = 38.0                   # exit duct behind the plate (V2 stand-alone: 96). Long
@@ -60,7 +64,10 @@ GEAR_M, GEAR_Z, GEAR_W = 1.5, 14, 6.0   # module 1.5, 14 teeth each: 1:1, 21 mm 
 GEAR_PA = 20.0                    # pressure angle
 GEAR_BACKLASH = 0.10              # tooth thinning per gear at the pitch circle
 CD = GEAR_M * GEAR_Z + 0.15       # centre distance (0.15 mm running allowance)
-GEAR_GAP = 1.5                    # rear bearing face to shaft gear (printed rear spacer)
+MOTOR_BORE_CLEAR = 0.35          # motor gear bore over the 3 mm D-shaft, on the diameter and across
+                                  # the flat: the team's fit coupon fitted at +0.35 (0.10 did not go on)
+GEAR_GAP = 1.5 + b.BRG_FL_T       # rear bearing face to shaft gear (printed rear spacer): 1.5 mm
+                                  # clear of the rear bearing's flange, which sits on the tube end
 HUB_L, HUB_R = 7.0, 9.0           # set-screw hub behind the shaft gear
 MOTOR_GAP = 1.0                   # motor gear to the motor mount's front wall
 MOUNT_WALL = 1.5                  # motor mount front wall (the gearbox face rests on it)
@@ -73,7 +80,11 @@ LABEL_H, LABEL_DEPTH = 3.6, 0.6   # kit name debossed on the back plate and hopp
 MOTOR_LEN = 35.0                  # gearbox + motor + encoder
 SLEEVE_L = 24.0                   # motor channel length (grips gearbox and can)
 SLEEVE_WALL = 2.0
-EAR = 5.0                         # strap ear width
+EAR = 5.6                         # strap ear width: ends at x 14.0, clear of the post screws' heads (Ø5.5 at x ±17 start at 14.25;
+                                  #   the 7 mm ear reached 15.4 and stopped them seating). Ø3.4 hole: M3 screw + nut, no pilot
+STRAP_Z = -7.5                    # strap screw position along the mount (front wall z = 0): the nut pocket clears the post ears (z > −4)
+STRAP_PILOT_R, STRAP_CLEAR_R = 1.25, 1.7   # M3 thread-forming into the ears, through the strap
+                                  # (the team has no M2 screws; M3 is in the BOM kit)
 PLATE_TRIM = 34.0                 # back plate and hopper flange trimmed to |x| ≤ this
 TAB_X = (24.0, 29.0)              # stand tabs behind the plate, local |x|
 TAB_Y = (-16.0, -3.0)             # on the low side, clear of the hopper bolt inserts
@@ -172,7 +183,7 @@ def make_shaft_gear() -> cq.Workplane:
     V2 collar). Modelled with the gear face at z=0 and the hub toward −z."""
     g = _involute_gear(GEAR_Z, GEAR_M, GEAR_W).translate((0, 0, -GEAR_W))
     g = g.union(cq.Workplane("XY").workplane(offset=-GEAR_W - HUB_L).circle(HUB_R).extrude(HUB_L))
-    g = g.cut(cq.Workplane("XY").workplane(offset=-GEAR_W - HUB_L - 1).circle(b.DRIVE_D / 2 + 0.1)
+    g = g.cut(cq.Workplane("XY").workplane(offset=-GEAR_W - HUB_L - 1).circle(b.DRIVE_D / 2 + b.SHAFT_SNUG / 2)
               .extrude(GEAR_W + HUB_L + 2))
     zc, r = -GEAR_W - HUB_L / 2, 1.65
     g = g.cut(cq.Workplane("XY").workplane(offset=-GEAR_W - HUB_L - 1).center(5.9, 0).rect(2.7, 5.8)
@@ -186,16 +197,30 @@ def make_shaft_gear() -> cq.Workplane:
 
 def make_rear_spacer() -> cq.Workplane:
     """Ring between the rear bearing's inner race and the shaft gear."""
-    return cq.Workplane("XY").circle(4.5).circle(b.DRIVE_D / 2 + 0.1).extrude(GEAR_GAP)
+    return cq.Workplane("XY").circle(4.6).circle(b.DRIVE_D / 2 + b.SHAFT_SLIDE / 2).extrude(GEAR_GAP)
 
 
-def make_motor_gear() -> cq.Workplane:
-    """Gear on the gearmotor's 3 mm D-shaft: light press fit, one drop of CA on the flat."""
+MOTOR_BORE_CHAMFER = 0.5     # 45° lead-in at both ends of the motor-gear bore
+
+def make_motor_gear(clear: float = MOTOR_BORE_CLEAR) -> cq.Workplane:
+    """Gear on the gearmotor's 3 mm D-shaft. The team's coupon took the shaft at +0.35, but two
+    gears printed at +0.35 (100 % infill, fine layers, face down) were too tight: solid,
+    fine-layer prints close holes more than the 15 % coupon, and the first layer's squash
+    narrows the entry. Both ends get a 45° lead-in; `motor_gear_fit/` has a bore set."""
     g = _involute_gear(GEAR_Z, GEAR_M, GEAR_W).translate((0, 0, -GEAR_W))
-    bore = cq.Workplane("XY").workplane(offset=-GEAR_W - 1).circle(b.SHAFT_D / 2 + 0.05).extrude(GEAR_W + 2)
+    c = clear / 2
+    r = b.SHAFT_D / 2 + c
+    bore = cq.Workplane("XY").workplane(offset=-GEAR_W - 1).circle(r).extrude(GEAR_W + 2)
     flat = (cq.Workplane("XY").workplane(offset=-GEAR_W - 1)
-            .center(b.SHAFT_FLAT - b.SHAFT_D / 2 + 0.05 + 2, 0).rect(4, 6).extrude(GEAR_W + 2))
-    return g.cut(bore.cut(flat))
+            .center(b.SHAFT_FLAT - b.SHAFT_D / 2 + c + 2, 0).rect(4, 6).extrude(GEAR_W + 2))
+    g = g.cut(bore.cut(flat))
+    ch = MOTOR_BORE_CHAMFER
+    for z0, up in ((-GEAR_W, True), (0.0, False)):
+        cone = cq.Solid.makeCone(r + ch + 0.01, r - 0.01, ch + 0.02,
+                                 cq.Vector(0, 0, z0 - 0.01 if up else z0 + 0.01),
+                                 cq.Vector(0, 0, 1 if up else -1))
+        g = g.cut(cq.Workplane(obj=cone))
+    return g
 
 
 # ----------------------------------------------------------------- back plate
@@ -232,14 +257,16 @@ def make_backplate(pp: dict) -> cq.Workplane:
     # face down
     ze = zb - RELIEF_DUCT
     r_out = b.R_WALL + b.RELIEF + 1.0
-    h_c = 1.25 * (r_out - 28.0)                 # 51° from horizontal
-    cone = (cq.Workplane("XY").workplane(offset=ze - h_c).circle(28.0)
+    r_c0 = RELIEF_CONE_R0.get(pp["pill"], 28.0)
+    h_c = 1.25 * (r_out - r_c0)                 # 51° from horizontal
+    cone = (cq.Workplane("XY").workplane(offset=ze - h_c).circle(r_c0)
             .workplane(offset=h_c).circle(r_out).loft())
     hole = hole.union(b._relief_prism(pp_open, ze - h_c, h_c + 0.01).intersect(cone))
     dw = DUCT_WALL.get(pp["pill"], 1.6)
     duct = (b._extruded_notch(pp_open, zb - DUCT_LEN, DUCT_LEN, grow=em + dw, outer=b.R_WALL + dw)
             .rotate((0, 0, 0), (0, 0, 1), b.EXIT_ANGLE)
-            .union(b._relief_prism(pp_open, zb - RELIEF_DUCT, RELIEF_DUCT + b.BP_T, grow=dw)))
+            .union(b._relief_prism(pp_open, zb - RELIEF_DUCT - (h_c if pp["pill"] in RELIEF_CONE_R0 else 0.0),
+                                   RELIEF_DUCT + b.BP_T + (h_c if pp["pill"] in RELIEF_CONE_R0 else 0.0), grow=dw)))
     plate = plate.union(duct).cut(hole)
     hw = (pp["length"] if pp["shape"] == "oblong" else pp["width"]) / 2 + b.EXIT_MARGIN + dw
     plate = plate.cut(b._teardrop_x(-hw - 2, hw + 2, pp["r_center"], zb - b.BEAM_Z, 1.6))
@@ -257,6 +284,7 @@ def make_backplate(pp: dict) -> cq.Workplane:
         # 4 mm mount ear ends 6 mm in, so the hole runs 3 mm past the screw tip
         plate = plate.cut(cq.Workplane("XY").workplane(offset=L["mount_front"] - 1).center(px, py)
                           .circle(2.0).extrude(10.0))
+        plate = plate.cut(_insert_lead_in(px, py, L["mount_front"], +1))
     # stand tabs
     for sx in (-1, 1):
         for y in TAB_Y:
@@ -267,8 +295,23 @@ def make_backplate(pp: dict) -> cq.Workplane:
     # bearing pockets, cone, shaft bore
     z_p = zf - b.BRG_RECESS - b.BRG_W
     plate = plate.cut(cq.Workplane("XY").workplane(offset=z_p).circle(r_p).extrude(b.BRG_RECESS + b.BRG_W + 1))
-    plate = plate.cut(cq.Workplane("XY").workplane(offset=z_p - 3.0).circle(5.5)
-                      .workplane(offset=3.0).circle(r_p).loft())
+    # the front bearing goes in from the front: its flange (BOM bearing) seats in a counterbore
+    # The seat under the flange is a 50° cone, not a flat step: the plate prints front face down,
+    # where a flat ring would be a ceiling (298 mm² of overhang). The flange rests on the cone's
+    # rim, which also centres the bearing.
+    r_fl = (b.BRG_FL_OD + b.BRG_FIT + 0.2) / 2
+    z_seat = zf - b.BRG_RECESS - b.BRG_FL_T
+    h_c = (r_fl - r_p) * math.tan(math.radians(50))
+    plate = plate.cut(cq.Workplane("XY").workplane(offset=z_seat).circle(r_fl)
+                      .extrude(b.BRG_RECESS + b.BRG_FL_T + 1))
+    plate = plate.cut(cq.Workplane("XY").workplane(offset=z_seat - h_c).circle(r_p)
+                      .workplane(offset=h_c + 0.01).circle(r_fl).loft())
+    # Flanged BOM bearings locate on their flanges (front: the counterbore seat; rear: the tube's
+    # end face), so the tube needs no shoulder between them: it is bored straight through at the
+    # pocket diameter. (A shoulder with a 50° cone under it no longer fitted between the 1/4"-wide
+    # bearings and left a knife edge.)
+    plate = plate.cut(cq.Workplane("XY").workplane(offset=L["tube_rear"] - 1).circle(r_p)
+                      .extrude(z_p - L["tube_rear"] + 1.01))
     plate = plate.cut(cq.Workplane("XY").workplane(offset=L["tube_rear"] - 1).circle(5.5).extrude(TUBE))
     plate = plate.cut(cq.Workplane("XY").workplane(offset=L["tube_rear"] - 1).circle(r_p).extrude(b.BRG_W + 1))
     # hopper bolt holes: heat-set inserts pressed in from the back, flush with the boss end.
@@ -279,7 +322,25 @@ def make_backplate(pp: dict) -> cq.Workplane:
     plate = plate.union(bosses.intersect(_box(-CHEEK_X + 0.5, CHEEK_X - 0.5, -60, 60, zb - 10, zb + 1)))
     holes = (cq.Workplane("XY").workplane(offset=zb - HOPPER_BOSS_H - 1)
              .polarArray(b.BOLT_R, 45, 360, 4).circle(2.0).extrude(HOPPER_BOSS_H + b.BP_T + 2))
-    return plate.cut(holes).intersect(from_module(wedge_module()))
+    plate = plate.cut(holes)
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        plate = plate.cut(_insert_lead_in(b.BOLT_R * math.cos(a), b.BOLT_R * math.sin(a), zb - HOPPER_BOSS_H, +1))
+    return plate.intersect(from_module(wedge_module()))
+
+
+INSERT_LEAD_IN = 0.6   # 45° countersink at the mouth of each heat-set insert hole: the plastic the
+                       # insert displaces collects there instead of standing proud (the team had to
+                       # file the surface flush after pressing)
+
+
+def _insert_lead_in(x, y, z_face, into):
+    """Cone at a Ø4 insert hole's mouth on the face at z_face; `into` = +1 if the hole runs
+    toward +z from that face."""
+    r0, c = 2.0, INSERT_LEAD_IN
+    if into > 0:
+        return cq.Workplane(obj=cq.Solid.makeCone(r0 + c + 0.01, r0 - 0.01, c + 0.02, cq.Vector(x, y, z_face - 0.01)))
+    return cq.Workplane(obj=cq.Solid.makeCone(r0 + c + 0.01, r0 - 0.01, c + 0.02, cq.Vector(x, y, z_face + 0.01), cq.Vector(0, 0, -1)))
 
 
 def _label(text: str, plane: cq.Plane) -> cq.Workplane:
@@ -322,17 +383,69 @@ def make_motor_mount() -> cq.Workplane:
         blk = blk.union(_box(sx * x_o if sx > 0 else -POST_XY[0] - 4, POST_XY[0] + 4 if sx > 0 else -x_o,
                              -4, 4, -4, 0))
         blk = blk.cut(cq.Workplane("XY").workplane(offset=-5).center(sx * POST_XY[0], 0).circle(1.7).extrude(6))
-    # strap ears on the open side, M2 pilot holes along y (teardrop roof toward −z, which
+    # strap ears on the open side, M3 pilot holes along y (teardrop roof toward −z, which
     # is up when printed front wall down)
     ear_x = xh + SLEEVE_WALL + EAR / 2
     for sx in (-1, 1):
         blk = blk.union(_box(sx * ear_x - EAR / 2, sx * ear_x + EAR / 2, -yh, -yh + 6, -MOUNT_L, 0))
-        xc, zc, r = sx * ear_x, -MOUNT_L / 2 - 1, 0.8
+        xc, zc, r = sx * ear_x, STRAP_Z, STRAP_CLEAR_R
         blk = blk.cut(cq.Workplane("XZ").workplane(offset=yh + 1).center(xc, zc).circle(r).extrude(-8))
         blk = blk.cut(cq.Workplane("XZ").workplane(offset=yh + 1)
                       .polyline([(xc - r * 0.7071, zc - r * 0.7071), (xc, zc - r * 1.5),
                                  (xc + r * 0.7071, zc - r * 0.7071)]).close().extrude(-8))
-    return blk
+    # soften: 0.5 fillets on the outer vertical corners (the motor channel's corners stay sharp
+    # for the square gearbox). No bed chamfer: a 45° chamfer on the bed edge is itself an
+    # overhang at the limit; the slicer's elephant-foot compensation handles the first layer
+    return soften(blk, keep=lambda e: all(abs(v.X) <= xh + 0.1 for v in e.Vertices()), vert_r=0.5)
+
+
+def soften(part: cq.Workplane, keep=None, bed_z=None, bed_c=0.4, vert_r=0.0) -> cq.Workplane:
+    """Edge treatment for printed parts: a bed_c chamfer on the outer edges lying in the plane
+    z = bed_z (the face on the print bed: no elephant-foot lip), and a vert_r fillet on edges
+    parallel to z (outer corners). `keep(edge)` returns True for edges to leave sharp (pill
+    path). Each edge set falls back to leaving the edges as they are if OpenCASCADE refuses."""
+    solid = part.val()
+    def pick(test):
+        out = []
+        for e in solid.Edges():
+            if keep is not None and keep(e):
+                continue
+            if test(e):
+                out.append(e)
+        return out
+    if bed_z is not None and bed_c > 0:
+        es = pick(lambda e: all(abs(v.Z - bed_z) < 1e-3 for v in e.Vertices()) and e.geomType() == "LINE")
+        try:
+            if es:
+                solid = solid.chamfer(bed_c, None, es)
+        except Exception:
+            pass
+    if vert_r > 0:
+        es = pick(lambda e: e.geomType() == "LINE" and abs(abs(e.tangentAt(0).z) - 1) < 1e-6)
+        try:
+            if es:
+                solid = solid.fillet(vert_r, es)
+        except Exception:
+            pass
+    return cq.Workplane(obj=solid)
+
+
+NUT_AF, NUT_T = 5.5 + 0.3, 2.4 + 0.3   # M3 hex nut pocket (across flats, depth) with print clearance
+
+
+def nut_pocket(axis: str, c: tuple, start: float, depth: float) -> cq.Workplane:
+    """Hex pocket for an M3 nut, axis along 'x' or 'y', starting at that coordinate and running
+    `depth` toward +axis (negative depth: toward −axis). A vertex points along local −z, which
+    is up as these parts print, so the pocket has a 60° roof instead of a flat ceiling."""
+    r = NUT_AF / math.sqrt(3)                               # centre to vertex
+    pts = [(r * math.sin(math.radians(60 * k)), -r * math.cos(math.radians(60 * k))) for k in range(6)]
+    if axis == "x":                                         # YZ plane: local (y, z)
+        wp = cq.Workplane("YZ").workplane(offset=min(start, start + depth))
+        pts = [(c[0] + u, c[1] + v) for u, v in pts]
+    else:                                                   # XZ plane: (x, z), normal −y in cadquery
+        wp = cq.Workplane("XZ").workplane(offset=-max(start, start + depth))
+        pts = [(c[0] + u, c[1] + v) for u, v in pts]
+    return wp.polyline(pts).close().extrude(abs(depth))
 
 
 STRAP_SQUEEZE = 0.6               # clamp interference: the rib stops the strap this far off the ears
@@ -341,15 +454,15 @@ STRAP_SQUEEZE = 0.6               # clamp interference: the rib stops the strap 
 def make_strap() -> cq.Workplane:
     """Plate over the open side of the motor mount, modelled with the motor-side face at
     z=0. A rib on that face reaches RUN + STRAP_SQUEEZE below it, so it presses on the
-    motor before the plate reaches the ears: tightening the two M2 screws clamps the motor
+    motor before the plate reaches the ears: tightening the two M3 screws clamps the motor
     against the channel floor and the friction holds it along its axis (the spur gears put
     no axial load on it; its own weight along the axis is about 0.1 N)."""
     gw, gh = b.GEARBOX
     xe = gw / 2 + b.RUN + SLEEVE_WALL + EAR / 2
     plate = (cq.Workplane("XY").rect(2 * xe + 6, 6).extrude(3.0)
-             .cut(cq.Workplane("XY").workplane(offset=-1).pushPoints([(-xe, 0), (xe, 0)]).circle(1.1).extrude(5)))
+             .cut(cq.Workplane("XY").workplane(offset=-1).pushPoints([(-xe, 0), (xe, 0)]).circle(STRAP_CLEAR_R).extrude(5)))
     rib = cq.Workplane("XY").rect(gw - 2.0, 6).extrude(-(b.RUN + STRAP_SQUEEZE))
-    return plate.union(rib)
+    return soften(plate.union(rib), vert_r=1.0)
 
 
 # ----------------------------------------------------------------- stand
@@ -462,7 +575,6 @@ def build_common():
         ("cover", b.make_cover(), [180, 0, 0], "outer face down"),
         ("spacer", b.make_spacer(), [0, 0, 0], "flat"),
         ("shaft_gear", make_shaft_gear(), [180, 0, 0], "gear face down, hub up", 12.0),
-        ("rear_spacer", make_rear_spacer(), [0, 0, 0], "flat"),
         ("motor_gear", make_motor_gear(), [0, 0, 0], "flat"),
         ("strap", make_strap(), [180, 0, 0], "rib up"),
         ("motor_mount", make_motor_mount(), [180, 0, 0], "front wall down"),

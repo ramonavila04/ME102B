@@ -20,7 +20,7 @@ CB, SB = math.cos(B), math.sin(B)
 # Per-pill disc speed while indexing (default 25 rpm). Long pills run at 5 rpm: their
 # pockets are snug in length (0.9 mm slack), so at 25 rpm a caplet lying ready on the pocket
 # track is fully over a passing pocket for ~0.013 s and needs ~0.03 s to drop 3.5 mm.
-RPM = {"caplet": 5.0, "cap0": 5.0, "sjw": 5.0}
+RPM = {"caplet": 5.0, "cap0": 5.0, "sjw": 5.0, "sjw_skim": 5.0, "sjw_long": 5.0, "sjw_m12": 5.0, "sjw_m18": 5.0, "sjw_m0": 5.0, "sjw_m6": 5.0, "sjw_h45": 5.0, "sjw_h55": 5.0}
 
 
 def to_local(x, y, z):
@@ -128,7 +128,7 @@ def spec(pill_id: str) -> dict:
     _ok = _np.array([accept(px, py, pz, pill_r) for px, py, pz in _pts])
     _a = _pts[_ok]
     xs, ys = (_a[:, 0].min() - 1, _a[:, 0].max() + 1), (_a[:, 1].min() - 1, _a[:, 1].max() + 1)
-    fills = {"iron": (3, 20), "small": (3, 30), "caplet": (3, 12), "cap0": (3, 12), "sjw": (3, 12), "sambucol": (3, 20), "sambucol_open": (3, 20), "sambucol_s55": (3, 20), "sambucol_s70": (3, 20)}
+    fills = {"iron": (3, 20), "small": (3, 30), "caplet": (3, 12), "cap0": (3, 12), "sjw": (3, 12), "sjw_skim": (3, 12), "sjw_long": (3, 12), "sjw_m12": (3, 12), "sjw_m18": (3, 12), "sjw_m0": (3, 12), "sjw_m6": (3, 12), "sjw_h45": (3, 12), "sjw_h55": (3, 12), "sambucol": (3, 20), "sambucol_open": (3, 20), "sambucol_s55": (3, 20), "sambucol_s70": (3, 20), "sambucol_s70n": (3, 20), "sambucol_s70nb": (3, 20), "sambucol_s70w": (3, 20), "sambucol_step70": (3, 20), "sambucol_step55": (3, 20)}
     return dict(
         name="V2 inclined pocket disc",
         parts=parts,
@@ -137,7 +137,7 @@ def spec(pill_id: str) -> dict:
         drive=dict(index_deg=pp["pitch_deg"], rpm=RPM.get(pill_id, 25.0), dir=1, accel_s=0.12, settle_s=0.6,
                    start_deg=0.0, max_steps=max(16, 2 * pp["n"]),  # try 16 pockets (at least two
                    # revolutions) before reporting empty; a 4-pocket long-pill disc needed 13 once
-                   rock_after=8),  # after 8 empty pockets, back off one pitch and return, once,
+                   rock_after=4 if pill_id.startswith("sambucol") else 8),  # after 8 empty pockets, back off one pitch and return, once,
                    # halfway (a lone small tablet stood on edge against the liner for all 16
                    # pockets once, v2_v7_vertical small seed 1148; the rock knocks it flat)
         spawn=dict(x=(min(xs), max(xs)), y=(min(ys), max(ys)), z=(min(zs), max(zs)), accept=accept),

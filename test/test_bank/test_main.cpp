@@ -227,7 +227,7 @@ void test_rock_after_empty_revolution() {
   const Result r = p.bank.result();
   TEST_ASSERT_EQUAL_STRING("OK", outcomeName(r.outcome));
   TEST_ASSERT_EQUAL(MECH_ROCK_AFTER + 5, r.steps);
-  TEST_ASSERT_EQUAL(1, p.bank.rocks());
+  TEST_ASSERT_EQUAL((MECH_ROCK_AFTER + 4) / MECH_ROCK_AFTER, p.bank.rocks());   // one per MECH_ROCK_AFTER empties
   // it went back one pitch from the MECH_ROCK_AFTER-th pocket
   const double back = p.index0[4] + (MECH_ROCK_AFTER - 1) * dc::degToCounts(MECH_INDEX_DEG);
   TEST_ASSERT_DOUBLE_WITHIN(dc::degToCounts(2.0f), back, minPos);

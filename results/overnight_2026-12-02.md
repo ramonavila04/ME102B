@@ -72,4 +72,20 @@ The hub is the only thing that changes.
 The vertical canister's capsule double had the same cause, a capsule riding on a seated one.
 So the no-hub disc was also tried in it.
 
-VERT_PENDING
+| Vertical canister | 12 capsules (24 trials) | 30 capsules, full canister (12 trials) | 200-trial campaign, 3–12 capsules |
+| --- | --- | --- | --- |
+| hub with cone (1 Dec) | **7 failing of ~14** valid (3 doubles, 5 jams) | 8 / 12 (2 doubles, 2 jams) | not run |
+| **no hub** | **51 / 51 doses** (17 valid) | **36 / 36 doses (12 / 12)** | VERT_CAMP |
+
+Trials that could not place all 12 capsules at the start are a spawn limit of the simulator,
+not an outcome, and are left out. With no hub, seed 2002, which doubled with the hub, passes.
+
+- **Module check:** the vertical no-hub module passes `verify_module.py sjw_nh`:
+  - disc face 4.61 mm above the plate;
+  - full 6 mm gear mesh;
+  - no overlaps, including between the disc and the canister's cap;
+  - no screw clashes.
+- **Print files:** `print/sjw_nohub_2026-12-02/vertical_canister/` (stub and canister; disc and
+  back plate as in the leaning set).
+
+VERT_ROCK

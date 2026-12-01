@@ -5,7 +5,8 @@ surfaces are sampled every ~0.4 mm and must stay `margin` mm outside every piece
 import sys, trimesh, numpy as np
 sys.path.insert(0,'.')
 from sim.convexify import decompose_file
-pieces=decompose_file('cad/variants/v2_v7_module/chute/pill_cup.stl', tol=0.1, min_cell=1.0)
+CUP_DIR = sys.argv[1] if len(sys.argv) > 1 else 'chute_v2'   # python sim/v7_cup_removal.py [chute|chute_v2]
+pieces=decompose_file(f'cad/variants/v2_v7_module/{CUP_DIR}/pill_cup.stl', tol=0.1, min_cell=1.0)
 hulls=[]
 for p in pieces:
     v=np.asarray(p.vertices if hasattr(p,'vertices') else p['vertices'] if isinstance(p,dict) else p[0])
@@ -16,12 +17,12 @@ def crop(m):
     return m.submesh([np.where(k)[0]],append=True)
 obs={}
 for k,f in [('enclosure','sim/.cache/v7_parts/Enclosure.stl'),('station','sim/.cache/v7_parts/Weighing_station.stl'),
-            ('front_panel','sim/.cache/v7_parts/Front_panel_controls.stl'),('chute','cad/variants/v2_v7_module/chute/chute.stl')]:
+            ('front_panel','sim/.cache/v7_parts/Front_panel_controls.stl'),('chute',f'cad/variants/v2_v7_module/{CUP_DIR}/chute.stl')]:
     m=crop(trimesh.load(f)); p,_=trimesh.sample.sample_surface(m,min(int(m.area/0.15)+1,400000)); obs[k]=np.vstack([p,m.vertices])
 def hit(off,margin=0.3):
     res={}
     for k,p in obs.items():
-        q=p-off; box=(q[:,0]>-26)&(q[:,0]<26)&(q[:,1]>-138)&(q[:,1]<-113)&(q[:,2]>-136)&(q[:,2]<-114); q=q[box]
+        q=p-off; box=(q[:,0]>-26)&(q[:,0]<26)&(q[:,1]>-138)&(q[:,1]<-113)&(q[:,2]>-136)&(q[:,2]<-94); q=q[box]
         n=0
         for A,b in hulls: n+=int(((q@A.T)-b < -margin).all(1).sum())
         if n: res[k]=n

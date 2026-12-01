@@ -38,7 +38,7 @@ import concept as C  # noqa: E402
 m, b = X.m, X.b
 OUT = HERE / "assembly"
 CHUTE = True    # the dispenser assembly uses the jam-free chute set instead of the V7 funnel
-CHUTE_DIR = ROOT / "cad" / "variants" / "v2_v7_module" / "chute"
+CHUTE_DIR = ROOT / "cad" / "variants" / "v2_v7_module" / "chute_v2"   # cup with the raised front wall
 
 COL = {"printed": cq.Color(0.95, 0.55, 0.65), "printed2": cq.Color(0.55, 0.75, 0.95),
        "disc": cq.Color(0.70, 0.80, 0.95), "metal": cq.Color(0.75, 0.75, 0.78),

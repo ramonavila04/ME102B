@@ -259,6 +259,12 @@ def release_state(kit, k, pill, tilt, spin, az, v_tan):
     # orientation: pill thickness axis along the disc axis, tilted and spun
     def rot(axis, deg):
         return trimesh.transformations.rotation_matrix(math.radians(deg), axis)[:3, :3]
+    if pill.length > 1.3 * pill.width:
+        # long pill (capsule, caplet): it lies along its rim-wise pocket, i.e. its length (pill x)
+        # along the tangent at the exit; a random spin would put it through the pocket walls (it
+        # started 5.6 mm inside them and was thrown out, 2 Dec). Same draws, mapped to ±3°.
+        az = math.degrees(ang) + 90.0 + (az / 360.0 - 0.5) * 6.0
+        spin = 0.0
     R_p = R_le @ rot([0, 0, 1], az) @ rot([1, 0, 0], tilt) @ rot([0, 0, 1], spin)
     # pocket velocity: the disc turns about local +z (drive dir=1), tangent at the exit angle
     v_loc = np.array([-math.sin(ang), math.cos(ang), 0.0]) * v_tan

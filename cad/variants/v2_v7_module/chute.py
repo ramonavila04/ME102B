@@ -33,7 +33,7 @@ import cadquery as cq
 HERE = Path(__file__).resolve().parent
 import os
 CATCH = os.environ.get("CHUTE_CATCH", "0") == "1"     # catch box at the lip: tried, off (see catch_box)
-OUT = HERE / ("chute_catchbox" if CATCH else "chute")
+OUT = HERE / os.environ.get("CHUTE_OUT", "chute_catchbox" if CATCH else "chute_v2")   # chute_v2: cup front wall raised (2 Dec)
 
 FLOOR_DEG = 37.0
 LIP_Y, LIP_Z = -116.0, -119.0      # floor top at the lip (station plate below at about z −131)
@@ -231,7 +231,13 @@ def bracket(p):
 # The cup's back wall stops 1.5 mm under the chute floor; the other walls are 20 mm (top
 # 0.6 mm under enclosure ribs at |x| > 22).
 CUP = dict(y0=-136.3, y1=-114.5, half_x=25.0, z0=-135.0, top=-115.0, back_top=-121.5,
-           wall=2.0, floor=1.6, r=6.0)
+           wall=2.0, floor=1.6, r=6.0,
+           front_top=float(os.environ.get("CUP_FRONT_TOP", "-95.0")))
+# front_top (2 Dec): the team's 8.1 x 5.0 iron tablet comes off the 37° chute at ~1 m/s, airborne
+# over the lip, hits the cup's front wall near its top (z -115) and bounced out of the window
+# (2 of 200 in sim.v7_drop --chute). The front wall now rises to front_top. It sits in front of
+# the front panel's controls (they start at y -132.3), where the window is open to z -60, and
+# the removal path moves the cup forward before it lifts.
 
 
 def pill_cup():
@@ -246,7 +252,13 @@ def pill_cup():
     # low back wall (under the chute lip)
     notch = (cq.Workplane("XY").workplane(offset=c["back_top"]).center(0, c["y1"] - 4)
              .rect(w - 2 * c["r"], 10).extrude(30))
-    return cup.cut(notch)
+    cup = cup.cut(notch)
+    if c["front_top"] > c["top"]:
+        # raised front wall: same plan as the cup's front wall, fillets at the two corners
+        fw = (cq.Workplane("XY").workplane(offset=c["top"] - 0.5).center(0, c["y0"] + c["wall"] / 2)
+              .rect(w - 2 * c["r"] + 2 * c["wall"], c["wall"]).extrude(c["front_top"] - c["top"] + 0.5))
+        cup = cup.union(fw).edges("|Y").edges(">Z").fillet(0.8)
+    return cup
 
 
 def build():

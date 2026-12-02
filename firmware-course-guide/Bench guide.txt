@@ -1,0 +1,17 @@
+Beam-only screen and automatic schedules | ME 102B inert-piece prototype
+Micro-USB HUZZAH32 display with protocol 14 | USB-C Feather ESP32 V2 motor firmware unchanged
+
+First setup after a display restart
+Keep 12 V motor power off and place the receiving bowl under the chute. Choose Calibration > Check outlet beam, drop one inert piece by hand, wait for BEAM PASS, then remove the piece. Choose Open main menu to leave Calibration and enable the scheduler. The clock must be set and the motor board online. No tare, demo switch, or bowl arming is required. The beam cannot detect a missing bowl or distinguish two objects that pass together. Use inert test pieces for the course prototype.
+
+Dispense now
+With power off, load a configured canister, check the wheel and chute are clear, and install an empty bowl. With hands clear, turn on motor power. Choose Menu > Dispense now, select the canister and quantity, and use the final Dispense choice to start. The beam counts the requested pieces. There is no second empty-bowl screen or load-cell check.
+
+Add or view a schedule
+Save the canister, weekdays, hour, minute and quantity. A dose due at a future minute starts automatically from the clock, main menu or View schedule. No user input is needed at the scheduled time or between pieces in that delivery. If multiple configured canisters are due the same minute, the prototype runs them in sequence and gives one combined pickup prompt. Only canister 1 is currently enabled on the physical motor controller. The saved schedule stays in the existing display storage.
+
+What limits a run
+For each piece, a 30-degree move is followed by an observation window of about two seconds after settling. Two distinct, clean passages in one move’s observation window count as two for that canister. With three requested, a double leaves one to dispense. With two requested, a double finishes the delivery. With one remaining, a double stops all further moves and shows an extra-piece warning; count and empty the bowl before acknowledging. Two touching pieces can produce only one crossing. Three or more crossings in one window, a late crossing, or a noisy or blocked beam still require inspection. An eighth clean miss stops that run. Back, an ambiguous passage, loss of the board link, or a jam can stop it sooner. A one-minute per-piece timeout remains. Inspect and count the actual contents before acknowledging pickup. A later dose is not added to an uncollected delivery; missed minutes are not automatically replayed. Testing, editing a schedule, clock discontinuities and unresolved faults can inhibit a start.
+
+Files
+The Display_HUZZAH32 folder is the screen sketch. The Motor_Feather_V2 folder contains the matching, unchanged motor sketch. The tests folder contains host simulations; those checks do not operate a physical motor. Firmware images should be uploaded with motor power disconnected.

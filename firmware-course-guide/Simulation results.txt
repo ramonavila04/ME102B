@@ -1,0 +1,5 @@
+default beam-only prototype: 160/160 passed
+opt-in demo compatibility: 150/150 passed
+inert scale restored: 135/135 passed
+445 scenario runs passed across all three build settings.
+The 18 focused double-drop scenarios include the screen alert and its detected/requested counts, two plus one for a three-piece request, two on the last move, group attribution, eighth-move detection, merged/glitch/late signal handling, and no subsequent motor request after overfill. Screen build verified by USB after installation. Motor firmware unchanged. No physical dispense run was performed.

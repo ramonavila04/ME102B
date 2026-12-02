@@ -1,0 +1,1 @@
+struct FakeWire{void begin(int,int,int){} void setTimeOut(int){} void beginTransmission(int){} void write(int){} void write(const uint8_t*,size_t){} int endTransmission(bool=true){return 1;} int requestFrom(int,int){return 0;} int read(){return -1;}};inline FakeWire Wire;

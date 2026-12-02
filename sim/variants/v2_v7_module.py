@@ -28,7 +28,7 @@ site_namer = V2.site_namer
 def spec(pill_id: str) -> dict:
     if not (CAD / pill_id / "sim_backplate.stl").exists():
         M.build(pill_id)
-    V2.build.DUCT_LEN = M.DUCT_LEN            # exit_fn reads this when it is called
+    V2.build.DUCT_LEN = M.DUCT_LEN_KIT.get(pill_id, M.DUCT_LEN)   # exit_fn reads this when it is called
     s = V2.spec(pill_id)
     for p in s["parts"]:
         if p["name"] in ("backplate", "hopper"):

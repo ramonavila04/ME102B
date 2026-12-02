@@ -86,25 +86,28 @@ def screws(pp, L):
 
 
 def beam_sensors(g):
-    """Stand-ins for the Adafruit 2167 pair (body 20 × 10 × 8 mm, Ø8 lens 2 mm proud) and their two
-    M3 × 8 clamp screws, from the back plate's beam geometry (local frame -> module frame)."""
+    """Stand-ins for the Adafruit 2167 pair (body 20 × 10 × 8 mm, Ø8 lens 2 mm proud, assumed), their printed
+    clips and M3 × 8 clip screws, from the back plate's beam geometry (local frame -> module frame)."""
+    st = g["stand"]
     out = []
-    xs = g["xf"] - m.SENS_RECESS
-    for sx, nm in ((-1, "emitter"), (1, "receiver")):
-        body = m._box(min(sx * xs, sx * (xs + 8)), max(sx * xs, sx * (xs + 8)), g["y0"], g["y1"],
-                      g["z"] - m.SENS_W / 2, g["z"] + m.SENS_W / 2)
-        lens = (cq.Workplane("YZ").workplane(offset=sx * xs).center(g["y"], g["z"]).circle(4.0).extrude(-sx * 2.0))   # lens 2 mm proud (assumed)
-        out.append((f"ir_{nm}_adafruit2167", m.to_module(body.union(lens)), "screw"))
-        yc, zc = g["clamp"]
-        c = m.CLIP
-        y_over = g["y0"] + c["over"]                          # clip runs (along y) from beyond the screw to over the housing
-        clip = m._box(min(sx * g["xf"], sx * (g["xf"] + c["t"])), max(sx * g["xf"], sx * (g["xf"] + c["t"])),
-                      yc - c["end"], y_over, zc - c["w"] / 2, zc + c["w"] / 2)
-        out.append((f"07_beam_clip_{nm}", m.to_module(clip), "printed2"))
-        x_head = g["xf"] + c["t"]
-        scr = (cq.Workplane("YZ").workplane(offset=sx * x_head).center(yc, zc).circle(1.5).extrude(-sx * 8.0)
-               .union(cq.Workplane("YZ").workplane(offset=sx * x_head).center(yc, zc).circle(2.75).extrude(sx * 3.0)))
-        out.append((f"screw_beam_clip_M3x8_{nm}", m.to_module(scr), "screw"))
+    for (box, lens, clip, scr), nm in zip(zip(st["bodies"], st["lenses"], st["clips"], st["screws"]), ("emitter", "receiver")):
+        body = m._box(*box)
+        ax, pos, a, c_, d = lens          # lens: axis, housing-face position, the two other coordinates, direction
+        wp = cq.Workplane("YZ" if ax == "x" else "XZ")
+        if ax == "x":
+            lz = wp.workplane(offset=pos).center(a, c_).circle(4.0).extrude(2.0 * d)
+        else:   # XZ normal is -y: offset -pos puts the plane at y = pos; extrude(-2d) goes +2d along y
+            lz = wp.workplane(offset=-pos).center(a, c_).circle(4.0).extrude(-2.0 * d)
+        out.append((f"ir_{nm}_adafruit2167", m.to_module(body.union(lz)), "screw"))
+        out.append((f"07_beam_clip_{nm}", m.to_module(m._box(*clip)), "printed2"))
+        ax, pos, a, c_, d = scr           # screw: axis, head-base position, coordinates, outward direction
+        if ax == "x":
+            shank = cq.Workplane("YZ").workplane(offset=pos).center(a, c_).circle(1.5).extrude(-8.0 * d)
+            head = cq.Workplane("YZ").workplane(offset=pos).center(a, c_).circle(2.75).extrude(3.0 * d)
+        else:
+            shank = cq.Workplane("XZ").workplane(offset=-pos).center(a, c_).circle(1.5).extrude(8.0 * d)
+            head = cq.Workplane("XZ").workplane(offset=-pos).center(a, c_).circle(2.75).extrude(-3.0 * d)
+        out.append((f"screw_beam_clip_M3x8_{nm}", m.to_module(shank.union(head)), "screw"))
     return out
 
 

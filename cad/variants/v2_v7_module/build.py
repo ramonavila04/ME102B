@@ -58,8 +58,12 @@ BEAM_BREAK = BEAM_MODE == "1"
 # Adafruit 2167 IR break beam (3 mm LEDs), team drawing + Adafruit: body 20 × 10 × 8 mm, lens Ø8 (protrudes a
 # little), mounting hole Ø2.4 with its centre 10 mm from the lens centre. Lens pocket allows 3.5 mm of lens.
 BEAM_ABOVE_FLOOR = 2.5     # beam axis above the duct's lower surface (pills slide on it: tablets 4.2-5 thick)
-BEAM_Z_IN = 27.0           # beam this far behind the plate's back face: past the duct's wide relief/cone section
+BEAM_Z_IN = 24.0           # beam this far behind the plate's back face: past the duct's wide relief/cone section
                            # (narrow by 22 mm), so the 10 mm housing sits where the duct is only the pill's notch
+SENS_FLIP = True           # housings point down (hole and leads toward the shaft): clear of the neighbouring
+                           # modules' sensors, which the upward housings hit in the six-module ring
+BEAM_VERTICAL_KIT = {"sjw_nh"}   # wide capsule duct: emitter under the floor, receiver over the ceiling,
+                                 # beam up through the duct on its centre line (side pads hit the neighbours)
 SENS_L, SENS_W = 20.0, 10.0        # housing: along local y (lens end toward the floor), along z
 SENS_LENS_TO_HOLE = 10.0
 SENS_CLR = 0.2             # recess clearance per side
@@ -74,6 +78,7 @@ CLIP = dict(t=2.0, w=8.0, over=3.0, end=4.0)   # clip thickness, width (along y)
 DUCT_WALL = {"sjw": 2.0, "sjw_skim": 2.0, "sjw_long": 2.0, "sjw_m12": 2.0, "sjw_m18": 2.0, "sjw_m0": 2.0, "sjw_m6": 2.0, "sjw_nc": 2.0, "sjw_nh": 2.0, "sjw_h45": 2.0, "sjw_h55": 2.0}           # duct wall per kit (default 1.6): the capsule's wide exit hole
                                   # left 1.19 mm walls at 1.6
 RELIEF_DUCT = 12.0                # length of duct that keeps the exit-relief section
+DUCT_LEN_KIT = {"sjw_nh": 47.0}   # capsule: longer duct so the beam-break pair under/over it sits behind the gear hub
 DUCT_LEN = 38.0                   # exit duct behind the plate (V2 stand-alone: 96). Long
                                   # enough that a pill leaving it falls past the end of the
                                   # drive, not onto the gears or the motor
@@ -261,12 +266,26 @@ def tab_holes_local(pp=None):
     return [(sx * (TAB_X[0] + TAB_X[1]) / 2, y, zc) for sx in (-1, 1) for y in TAB_Y]
 
 
+def duct_len(pp):
+    return DUCT_LEN_KIT.get(pp["pill"], DUCT_LEN)
+
+
+def _teardrop_y(y0, y1, x, z, r):
+    """Hole along local y (horizontal when the plate prints front face down), with a 45° roof toward −z."""
+    prof = cq.Workplane("XZ").workplane(offset=-y1).center(x, z).circle(r).extrude(y1 - y0)
+    roof = (cq.Workplane("XZ").workplane(offset=-y1)
+            .polyline([(x - r * 0.7071, z - r * 0.7071), (x, z - r * 1.6), (x + r * 0.7071, z - r * 0.7071), (x, z)])
+            .close().extrude(y1 - y0))
+    return prof.union(roof)
+
+
 def _duct_span(hole, axis, y=None, z=0.0):
     """Interior of the duct at height z: axis "floor" -> lowest interior y on the centre line (x = 0);
     axis "half" -> interior half-width (max |x|) at local y."""
-    if axis == "floor":
+    if axis in ("floor", "ceil"):
         cut = hole.intersect(_box(-0.1, 0.1, -60, 60, z - 0.1, z + 0.1))
-        return cut.val().BoundingBox().ymin
+        bb = cut.val().BoundingBox()
+        return bb.ymin if axis == "floor" else bb.ymax
     cut = hole.intersect(_box(-60, 60, y - 0.05, y + 0.05, z - 0.1, z + 0.1))
     try:
         bb = cut.val().BoundingBox()
@@ -282,18 +301,36 @@ def beam_geometry(hole, zb):
     zbm = zb - BEAM_Z_IN
     floor = _duct_span(hole, "floor", z=zbm)
     yb = floor + BEAM_ABOVE_FLOOR
-    lens_end, hole_end = yb - SENS_L / 4, yb + 3 * SENS_L / 4      # lens 5 mm from one end, hole 10 mm beyond
-    hw = max(_duct_span(hole, "half", y, zbm) for y in [lens_end + 0.5 * k for k in range(int(SENS_L / 0.5) + 1)])
+    if SENS_FLIP:       # lens 5 mm from the top end; hole (10 mm below the lens) and leads at the bottom end
+        y_lo, y_hi = yb - 3 * SENS_L / 4, yb + SENS_L / 4
+    else:               # lens 5 mm from the bottom end; hole and leads up
+        y_lo, y_hi = yb - SENS_L / 4, yb + 3 * SENS_L / 4
+    hw = max(_duct_span(hole, "half", y, zbm) for y in [y_lo + 0.5 * k for k in range(int(SENS_L / 0.5) + 1)])
     # widest the duct gets over the lens pocket's height (it is round: wider above the beam)
     hw_lens = max(_duct_span(hole, "half", y, zbm)
                   for y in [yb - LENS_POCKET_R + 0.25 * k for k in range(int(8 * LENS_POCKET_R) + 1)])
     xf = max(hw_lens + BEAM_WALL + LENS_DEPTH + SENS_RECESS,   # lens pocket depth
              hw + 1.6 + SENS_RECESS,                           # pocket floor stays 1.6 mm off the duct
              6.5 + 1.0)                                        # insert hole (6.5 deep), below the duct
-    yc = lens_end - SENS_CLR - CLAMP_OFF                       # clip insert below the housing's lens end (solid pad,
-                                                               # clear of the hopper bosses and the plate edge)
-    return dict(z=zbm, floor=floor, y=yb, xf=xf, hw_lens=hw_lens, y0=lens_end, y1=hole_end,
-                clamp=(yc, zbm))
+    # clip insert: flipped -> beside the housing's middle, on the plate side (the screw head then sits where the
+    # neighbouring module is > 12 mm away); otherwise beyond the lens end
+    if SENS_FLIP:
+        yc, zc = (y_lo + y_hi) / 2, zbm + SENS_W / 2 + SENS_CLR + CLAMP_OFF
+    else:
+        yc, zc = y_lo - SENS_CLR - CLAMP_OFF, zbm
+    xs = xf - SENS_RECESS
+    c = CLIP
+    if SENS_FLIP:
+        clip_yz = (yc - c["w"] / 2, yc + c["w"] / 2, zbm + SENS_W / 2 - c["over"], zc + c["end"])
+    else:
+        clip_yz = (yc - c["end"], y_lo + c["over"], zbm - c["w"] / 2, zbm + c["w"] / 2)
+    stand = dict(bodies=[(min(sx * xs, sx * (xs + 8)), max(sx * xs, sx * (xs + 8)), y_lo, y_hi,
+                          zbm - SENS_W / 2, zbm + SENS_W / 2) for sx in (-1, 1)],
+                 lenses=[("x", sx * xs, yb, zbm, -sx) for sx in (-1, 1)],
+                 clips=[(min(sx * xf, sx * (xf + c["t"])), max(sx * xf, sx * (xf + c["t"])), *clip_yz) for sx in (-1, 1)],
+                 screws=[("x", sx * (xf + c["t"]), yc, zc, sx) for sx in (-1, 1)])
+    return dict(mode="side", z=zbm, floor=floor, y=yb, xf=xf, hw_lens=hw_lens, y0=y_lo, y1=y_hi,
+                clamp=(yc, zc), stand=stand)
 
 
 def beam_mount(plate, hole, zb, L=None):
@@ -305,13 +342,23 @@ def beam_mount(plate, hole, zb, L=None):
     # the pad ends at the pocket's far edge: the pocket is open on that side, so it has no ceiling when
     # the plate prints front face down (the lens in its round pocket and the pocket floor locate the housing)
     z_lo = zbm - SENS_W / 2 - SENS_CLR
-    pad = _box(-xf, xf, g["clamp"][0] - 2.0 - 1.6, g["y1"] + SENS_CLR, z_lo, zb + 0.5)
+    yc = g["clamp"][0]
+    if SENS_FLIP:
+        # full-width block from below the lens pocket to above the clip insert; below it only the two
+        # pocket walls continue down to the housings' lower ends (the shaft, tube and gear are in between)
+        xs = xf - SENS_RECESS
+        pad = _box(-xf, xf, yb - LENS_POCKET_R - 1.6, g["y1"] + SENS_CLR + 1.6, z_lo, zb + 0.5)
+        for sx in (-1, 1):
+            pad = pad.union(_box(min(sx * (xs - 1.6), sx * xf), max(sx * (xs - 1.6), sx * xf),
+                                 g["y0"] - SENS_CLR - 1.2, yb, z_lo, zb + 0.5))
+    else:
+        pad = _box(-xf, xf, yc - 2.0 - 1.6, g["y1"] + SENS_CLR, z_lo, zb + 0.5)
     # inside the plate's outline (R40, |x| ≤ PLATE_TRIM): the pad grows from the back face when printed
     pad = pad.intersect(cq.Workplane("XY").workplane(offset=z_lo - 1).circle(b.FLANGE_R - 0.5).extrude(zb - z_lo + 2))
     if L is not None:
         # behind the bearing tube the pad must leave room for the rear bearing's flange and the shaft gear
         # (outer radius 12): a Ø26 clearance round the shaft, only behind the tube end
-        r_g = GEAR_M * (GEAR_Z + 2) / 2 + 1.0
+        r_g = GEAR_M * (GEAR_Z + 2) / 2 + 0.6
         pad = pad.cut(cq.Workplane("XY").workplane(offset=z_lo - 1).circle(r_g).extrude(L["tube_rear"] - (z_lo - 1)))
     plate = plate.union(pad).cut(hole)
     # hopper bosses the pad covers (wide capsule duct): an access hole behind each, along z (vertical when
@@ -320,14 +367,15 @@ def beam_mount(plate, hole, zb, L=None):
         a = math.radians(45 + 90 * k)
         bx, by = b.BOLT_R * math.cos(a), b.BOLT_R * math.sin(a)
         r = HOPPER_BOSS_R + 0.5
-        if abs(bx) - r < xf and by + r > g["clamp"][0] - 3.6 and by - r < g["y1"]:
+        if abs(bx) - r < xf and by + r > min(g["y0"], yc) - 3.6 and by - r < max(g["y1"], yc) + 3.6:
             plate = plate.cut(cq.Workplane("XY").workplane(offset=z_lo - 1).center(bx, by).circle(r)
                               .extrude(zb - HOPPER_BOSS_H - (z_lo - 1) - 0.01))
     for sx in (-1, 1):
         x_seat = xf - SENS_RECESS
+        y_open = (g["y0"] - SENS_CLR - 30, g["y1"] + SENS_CLR) if SENS_FLIP else (g["y0"] - SENS_CLR, g["y1"] + 30)
         rec = _box(min(sx * x_seat, sx * (xf + 30)), max(sx * x_seat, sx * (xf + 30)),
-                   g["y0"] - SENS_CLR, g["y1"] + 30, zbm - SENS_W / 2 - SENS_CLR - 30, zbm + SENS_W / 2 + SENS_CLR)
-        plate = plate.cut(rec)       # open at the outer end: the leads leave either end or the back
+                   y_open[0], y_open[1], zbm - SENS_W / 2 - SENS_CLR - 30, zbm + SENS_W / 2 + SENS_CLR)
+        plate = plate.cut(rec)       # open at the lead end, at the back and on the side away from the plate
         xl = g["hw_lens"] + BEAM_WALL
         plate = plate.cut(b._teardrop_x(min(sx * xl, sx * (x_seat + 0.1)), max(sx * xl, sx * (x_seat + 0.1)),
                                         yb, zbm, LENS_POCKET_R))
@@ -335,6 +383,75 @@ def beam_mount(plate, hole, zb, L=None):
         yc, zc = g["clamp"]
         plate = plate.cut(b._teardrop_x(min(sx * (xf - 6.5), sx * (xf + 0.1)), max(sx * (xf - 6.5), sx * (xf + 0.1)),
                                         yc, zc, 2.0))
+    return plate
+
+
+def beam_mount_vertical(plate, hole, zb, L, pp):
+    """Capsule kit: the Adafruit 2167 pair above and below the duct, beam straight up through it on its centre
+    line (x = 0). A capsule always lies across x = 0 (21.75 long in a ~26 mm duct), so it breaks the beam
+    wherever it slides. Emitter under the floor (lens up), receiver over the ceiling (lens down); housings
+    lie across the duct with the hole and leads at the +x end. The lower pad sits behind the shaft-gear hub,
+    and both pads stand on 45° corbels, so the plate still prints front face down without supports."""
+    global LAST_BEAM
+    dl = duct_len(pp)
+    de = zb - dl                                                   # duct end
+    z_probe = de + 8.0
+    floor = _duct_span(hole, "floor", z=z_probe)
+    ceil = _duct_span(hole, "ceil", z=z_probe)
+    y_face_lo = floor - BEAM_WALL - LENS_DEPTH                     # emitter face (lens up)
+    y_bot = y_face_lo - SENS_RECESS                                # emitter back = pad face
+    y_face_hi = ceil + BEAM_WALL + LENS_DEPTH
+    y_top = y_face_hi + SENS_RECESS
+    gear_r = GEAR_M * (GEAR_Z + 2) / 2
+    r_o = (b.BRG_OD + b.BRG_FIT) / 2 + b.BRG_WALL
+    # plate-side face of the lower pad: its 45° corbel (rising 1:1 toward the floor) must clear the hub,
+    # the gear and the bearing tube, each by 0.6 mm
+    z_p = min(L["hub_rear"] - 0.6 - max(0.0, HUB_R - y_bot),
+              L["gear_rear"] - 0.6 - max(0.0, gear_r - y_bot),
+              L["tube_rear"] - 0.6 - max(0.0, r_o - y_bot))
+    zbm = z_p - 1.2 - SENS_W / 2 - SENS_CLR                        # beam / housing centre
+    if zbm - SENS_W / 2 - SENS_CLR < de:
+        raise ValueError(f"{pp['pill']}: duct too short for the beam break; needs >= "
+                         f"{zb - (zbm - SENS_W / 2 - SENS_CLR) + 0.3:.1f} mm (DUCT_LEN_KIT)")
+    x0, x1 = -SENS_L / 4, 3 * SENS_L / 4                          # lens at x = 0, 5 mm from the -x end
+    xc = x0 - SENS_CLR - CLAMP_OFF                                 # clip insert beyond the lens end
+    xa, xb = xc - 2.0 - 1.6, x1 + SENS_CLR + 1.6
+    # receiver over the ceiling lies ALONG the duct (10 mm across, not 20), body toward the plate: it sits where
+    # neighbouring modules converge (pointing past the duct end it met the next module's receiver). Lens 5 mm
+    # from its far end; hole and leads toward the plate. The pocket is open at both ends (no ceiling when
+    # printed; the lens in its round pocket locates the housing) and the clip, on the housing's back beside
+    # the lead end, holds it.
+    zr0, zr1 = zbm - SENS_L / 4, zbm + 3 * SENS_L / 4
+    zrc = zr1 + SENS_CLR + CLAMP_OFF
+    xr = SENS_W / 2 + SENS_CLR + 1.6
+    z_up = zrc + 2.0 + 1.6                                         # plate-side face of the upper pad
+    lo = _box(xa, xb, y_bot, floor, de, z_p)
+    lo = lo.union(cq.Workplane("YZ").workplane(offset=xa)
+                  .polyline([(y_bot, z_p - 0.01), (floor + 1.0, z_p + (floor + 1.0 - y_bot)), (floor + 1.0, z_p - 0.01)])
+                  .close().extrude(xb - xa))
+    hi = _box(-xr, xr, ceil, y_top, zr0 - SENS_CLR, z_up)
+    hi = hi.union(cq.Workplane("YZ").workplane(offset=-xr)
+                  .polyline([(y_top, z_up - 0.01), (ceil - 1.0, z_up + (y_top - ceil + 1.0)), (ceil - 1.0, z_up - 0.01)])
+                  .close().extrude(2 * xr))
+    plate = plate.union(lo).union(hi).cut(hole)
+    zc0, zc1 = zbm - SENS_W / 2 - SENS_CLR - 30, zbm + SENS_W / 2 + SENS_CLR       # pockets open beyond the duct end
+    plate = plate.cut(_box(x0 - SENS_CLR, x1 + 40, y_bot - 30, y_face_lo, zc0, zc1))  # emitter, from below
+    plate = plate.cut(_box(-SENS_W / 2 - SENS_CLR, SENS_W / 2 + SENS_CLR, y_face_hi, y_top + 30,
+                           zr0 - SENS_CLR - 30, zr1 + SENS_CLR))                       # receiver, open at the far end
+    plate = plate.cut(_teardrop_y(y_face_lo - 0.1, floor - BEAM_WALL, 0.0, zbm, LENS_POCKET_R))
+    plate = plate.cut(_teardrop_y(ceil + BEAM_WALL, y_face_hi + 0.1, 0.0, zbm, LENS_POCKET_R))
+    plate = plate.cut(_teardrop_y(floor - BEAM_WALL - 0.1, ceil + BEAM_WALL + 0.1, 0.0, zbm, 1.6))
+    plate = plate.cut(_teardrop_y(y_bot - 0.1, y_bot + 6.5, xc, zbm, 2.0))      # clip inserts
+    plate = plate.cut(_teardrop_y(y_top - 6.5, y_top + 0.1, 0.0, zrc, 2.0))
+    c = CLIP
+    stand = dict(bodies=[(x0, x1, y_bot, y_face_lo, zbm - SENS_W / 2, zbm + SENS_W / 2),
+                         (-SENS_W / 2, SENS_W / 2, y_face_hi, y_top, zr0, zr1)],
+                 lenses=[("y", y_face_lo, 0.0, zbm, +1), ("y", y_face_hi, 0.0, zbm, -1)],
+                 clips=[(xc - c["end"], x0 + c["over"], y_bot - c["t"], y_bot, zbm - c["w"] / 2, zbm + c["w"] / 2),
+                        (-c["w"] / 2, c["w"] / 2, y_top, y_top + c["t"], zr1 - c["over"], zrc + c["end"])],
+                 screws=[("y", y_bot - c["t"], xc, zbm, -1), ("y", y_top + c["t"], 0.0, zrc, +1)])
+    LAST_BEAM = dict(mode="vertical", z=zbm, floor=floor, ceil=ceil, y=None, xf=None, duct_end=de,
+                     y_bot=y_bot, y_top=y_top, stand=stand)
     return plate
 
 
@@ -356,7 +473,8 @@ def make_backplate(pp: dict) -> cq.Workplane:
     plate = cq.Workplane("XY").workplane(offset=zb).circle(b.FLANGE_R).extrude(b.BP_T).intersect(trim)
     # exit hole and short duct (same section as V2)
     em = b.EXIT_MARGIN + b.undercut_at_back(pp_open)
-    hole = (b._extruded_notch(pp_open, zb - DUCT_LEN - 1, b.BP_T + DUCT_LEN + 2, grow=em, outer=b.R_WALL)
+    dl = duct_len(pp)
+    hole = (b._extruded_notch(pp_open, zb - dl - 1, b.BP_T + dl + 2, grow=em, outer=b.R_WALL)
             .rotate((0, 0, 0), (0, 0, 1), b.EXIT_ANGLE)
             .union(b._relief_prism(pp_open, zb - RELIEF_DUCT, RELIEF_DUCT + b.BP_T + 1)))
     # 45° taper at the end of the relief section: a cone round the disc axis closes the
@@ -370,7 +488,7 @@ def make_backplate(pp: dict) -> cq.Workplane:
             .workplane(offset=h_c).circle(r_out).loft())
     hole = hole.union(b._relief_prism(pp_open, ze - h_c, h_c + 0.01).intersect(cone))
     dw = DUCT_WALL.get(pp["pill"], 1.6)
-    duct = (b._extruded_notch(pp_open, zb - DUCT_LEN, DUCT_LEN, grow=em + dw, outer=b.R_WALL + dw)
+    duct = (b._extruded_notch(pp_open, zb - dl, dl, grow=em + dw, outer=b.R_WALL + dw)
             .rotate((0, 0, 0), (0, 0, 1), b.EXIT_ANGLE)
             .union(b._relief_prism(pp_open, zb - RELIEF_DUCT - (h_c if pp["pill"] in RELIEF_CONE_R0 else 0.0),
                                    RELIEF_DUCT + b.BP_T + (h_c if pp["pill"] in RELIEF_CONE_R0 else 0.0), grow=dw)))
@@ -379,7 +497,10 @@ def make_backplate(pp: dict) -> cq.Workplane:
         hw = (pp["length"] if pp["shape"] == "oblong" else pp["width"]) / 2 + b.EXIT_MARGIN + dw
         plate = plate.cut(b._teardrop_x(-hw - 2, hw + 2, pp["r_center"], zb - b.BEAM_Z, 1.6))
     elif BEAM_MODE == "mount":
-        plate = beam_mount(plate, hole, zb, L)
+        if pp["pill"] in BEAM_VERTICAL_KIT:
+            plate = beam_mount_vertical(plate, hole, zb, L, pp)
+        else:
+            plate = beam_mount(plate, hole, zb, L)
     # bearing tube
     r_p = (b.BRG_OD + b.BRG_FIT) / 2
     r_o = r_p + b.BRG_WALL
@@ -657,7 +778,7 @@ def build(kit: str) -> dict:
                       "front face down (as saved)"),
         "hopper": (label_hopper(make_hopper(pp), pp, kit), "flange down (as saved)"),
     }
-    man = dict(variant="v2_v7_module", pill=kit, params=dict(pp, y0=Y0, z0=Z0, duct_len=DUCT_LEN,
+    man = dict(variant="v2_v7_module", pill=kit, params=dict(pp, y0=Y0, z0=Z0, duct_len=duct_len(pp),
                                                              tube=TUBE, gear_cd=CD), parts=[],
                clearances=[])
     for name, (shape, how) in parts.items():

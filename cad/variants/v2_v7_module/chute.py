@@ -33,7 +33,8 @@ import cadquery as cq
 HERE = Path(__file__).resolve().parent
 import os
 CATCH = os.environ.get("CHUTE_CATCH", "0") == "1"     # catch box at the lip: tried, off (see catch_box)
-OUT = HERE / os.environ.get("CHUTE_OUT", "chute_catchbox" if CATCH else "chute_v4")   # v4 (2 Dec): cup front raised, cup deeper, chute trimmed at the lip
+BEAM = os.environ.get("CHUTE_BEAM", "0") == "1"       # v5 (explored 2 Dec, not adopted): one Adafruit 2167 pair across the chute near the lip
+OUT = HERE / os.environ.get("CHUTE_OUT", "chute_catchbox" if CATCH else ("chute_v5_beam" if BEAM else "chute_v4"))   # v4 (2 Dec): cup front raised, cup deeper, chute trimmed at the lip
 
 FLOOR_DEG = 37.0
 FRONT_TRIM = os.environ.get("CHUTE_FRONT_TRIM", "1") == "1"
@@ -156,6 +157,100 @@ def _teardrop(origin, axis, roof, r, length):
     tri = cq.Workplane(cq.Plane(origin=origin, xDir=side, normal=axis)).polyline(
         [(-bx, by * sg), (bx, by * sg), (0, apex * sg)]).close().extrude(length)
     return cyl.union(tri)
+
+
+# ------------------------------------------------------------------ beam break at the lip (v5)
+# One Adafruit 2167 pair counts every pill from all six modules: the beam crosses the 26-29 mm
+# wide chute BEAM_S up the slope from the lip, BEAM_H above the floor, where every pill slides
+# (or skips) down the 37° floor. Placement from sim.v7_drop trajectories scored with the
+# prototype firmware's rules (Beam.h: blocked 1-350 ms, then clear >= 5 ms).
+# Each housing (GrabCAD: 20 × 10 × 8, Ø8 lens ring 1.02 proud, Ø3 LED 2.15 beyond, Ø2.4 hole
+# 10 mm from the lens) lies flat against a pad on the outside of a side wall, lens toward the
+# chute, its long side up the slope (hole end up the slope, leads out toward the back). A wood
+# dowel through its hole into a blind socket in the pad, and a push-on cap, hold it; the lens
+# ring in its pocket stops it turning (same as the back-plate mount).
+BEAM_S = float(os.environ.get("BEAM_S", "24.0"))   # 1 mm clear of the enclosure's front lobe, front bracket, cup
+BEAM_H = float(os.environ.get("BEAM_H", "3.0"))    # below the thinnest pill (Sambucol 4.2) sliding flat
+# Hood: pills reach the beam skipping (iron: 2/3 off the floor at s 24, 1 in 6 more than 3 mm up),
+# so a beam just over the floor misses them. A roof HOOD_G over the floor around the beam limits
+# how high a pill can pass: any pill thicker than HOOD_G - BEAM_H then covers the beam.
+HOOD_G = float(os.environ.get("HOOD_G", "9.5"))     # SJW capsule Ø7.75 passes with 1.75 mm
+HOOD = os.environ.get("CHUTE_HOOD", "1") == "1"
+HOOD_BEFORE, HOOD_AFTER, HOOD_RAMP = 8.0, 10.0, 8.0  # flat roof from s_b - 8 to s_b + 10; 45° lead-in above
+SENS_LEN, SENS_W, SENS_T, LENS_TO_END, LENS_TO_HOLE = 20.0, 10.0, 8.0, 5.0, 10.0
+LENS_POCKET_D, LENS_RING_DEPTH, LED_POCKET_D, LENS_DEPTH = 8.6, 1.3, 3.6, 3.3
+DOWEL_D = float(os.environ.get("DOWEL_D", "2.3"))
+DOWEL_SOCKET_D, DOWEL_DEPTH = DOWEL_D + 0.1, 2.5
+PAD_MARGIN = 1.5
+
+
+def beam_geometry():
+    """Pad face |x| (flat, ⟂ x, so the two lenses look straight at each other) and the points."""
+    s0, s1 = BEAM_S - LENS_TO_END - PAD_MARGIN, BEAM_S - LENS_TO_END + SENS_LEN + PAD_MARGIN
+    xs = max(width(s1) / 2 + T,                                    # covers the (tapered) wall
+             width(BEAM_S) / 2 + LENS_DEPTH + 1.2,                 # 1.2 mm in front of the LED pocket
+             width(BEAM_S + LENS_TO_HOLE) / 2 + DOWEL_DEPTH + 1.2) # blind socket, 1.2 mm to the inside
+    lens = O + E_B * BEAM_S + N * BEAM_H
+    hole = O + E_B * (BEAM_S + LENS_TO_HOLE) + N * BEAM_H
+    return dict(xs=xs, s0=s0, s1=s1, lens=lens, hole=hole)
+
+
+def _chute_box(x0, x1, s0, s1, n0, n1):
+    pl = cq.Plane(origin=O + E_B * s0 + N * n0 + cq.Vector(x0, 0, 0), xDir=cq.Vector(1, 0, 0), normal=N)
+    return cq.Workplane(pl).center((x1 - x0) / 2, (s1 - s0) / 2).rect(x1 - x0, s1 - s0).extrude(n1 - n0)
+
+
+def beam_pads(body):
+    g = beam_geometry()
+    xs = g["xs"]
+    n_top = BEAM_H + SENS_W / 2 + PAD_MARGIN
+    for sd in (-1, 1):
+        x0, x1 = sorted((sd * (width(g["s0"]) / 2 - 0.5), sd * xs))   # from inside the wall (re-opened below) to the face
+        body = body.union(_chute_box(x0, x1, g["s0"], g["s1"], -T, n_top))
+    # re-open the chute between the pads (the pads were boxes that reached in to the narrowest wall)
+    inner = [(-W_LIP / 2, 0), (W_LIP / 2, 0), (W_BACK / 2, L), (-W_BACK / 2, L)]
+    body = body.cut(cq.Workplane(plane_at(0)).polyline(inner).close().extrude(H + 1))
+    for sd in (-1, 1):
+        ax = cq.Vector(-sd, 0, 0)                                  # from the pad face inward
+        face = lambda p: cq.Vector(sd * xs, p.y, p.z)
+        lens, hole = g["lens"], g["hole"]
+        body = body.cut(_teardrop(face(lens) + cq.Vector(sd * 0.05, 0, 0), ax, N, LENS_POCKET_D / 2, LENS_RING_DEPTH + 0.05))
+        body = body.cut(_teardrop(face(lens) + cq.Vector(sd * 0.05, 0, 0), ax, N, LED_POCKET_D / 2, xs + 1))   # into the chute
+        body = body.cut(_teardrop(face(hole) + cq.Vector(sd * 0.05, 0, 0), ax, N, DOWEL_SOCKET_D / 2, DOWEL_DEPTH + 0.05))
+    return body
+
+
+def hood():
+    """Roof over the chute at the beam: flat underside HOOD_G above the floor, a 45° lead-in up the slope
+    (a pill meeting it is pushed down, not caught). Printed floor down it is a bridge between the two
+    walls (≤ 32 mm) plus a 45° face."""
+    s0, s1 = BEAM_S - HOOD_BEFORE, BEAM_S + HOOD_AFTER
+    xo = width(s1 + HOOD_RAMP) / 2 + T
+    prof = [(s0, HOOD_G), (s1, HOOD_G), (s1 + HOOD_RAMP, HOOD_G + HOOD_RAMP),
+            (s1 + HOOD_RAMP, HOOD_G + HOOD_RAMP + T * 1.4), (s1, HOOD_G + T * 1.4), (s0, HOOD_G + T)]
+    pl = cq.Plane(origin=O + cq.Vector(-xo, 0, 0), xDir=E_B, normal=cq.Vector(1, 0, 0))
+    roof = cq.Workplane(pl).polyline(prof).close().extrude(2 * xo)
+    # trim to the trough's outside (the walls taper)
+    outer = [(-W_LIP / 2 - T, 0), (W_LIP / 2 + T, 0), (W_BACK / 2 + T, L + T), (-W_BACK / 2 - T, L + T)]
+    return roof.intersect(cq.Workplane(plane_at(0)).workplane(offset=-T).polyline(outer).close().extrude(H + T))
+
+
+def beam_parts():
+    """Stand-ins for checks and the assembly: housings (with lens ring and LED), dowels, caps."""
+    g = beam_geometry()
+    xs, out = g["xs"], {}
+    for sd, nm in ((-1, "emitter"), (1, "receiver")):
+        ax = cq.Vector(sd, 0, 0)
+        cyl = lambda p, r, l, d=ax: cq.Workplane(cq.Plane(origin=p, xDir=_any_perp(d), normal=d)).circle(r).extrude(l)
+        hb = _chute_box(*sorted((sd * xs, sd * (xs + SENS_T))), BEAM_S - LENS_TO_END, BEAM_S - LENS_TO_END + SENS_LEN,
+                        BEAM_H - SENS_W / 2, BEAM_H + SENS_W / 2)
+        lens0 = cq.Vector(sd * xs, g["lens"].y, g["lens"].z)
+        hb = hb.union(cyl(lens0, 4.0, 1.02, -ax)).union(cyl(lens0 - ax * 1.02, 1.5, 2.15, -ax))
+        hole0 = cq.Vector(sd * xs, g["hole"].y, g["hole"].z)
+        out[f"ir_{nm}_adafruit2167"] = hb.cut(cyl(hole0 - ax * 0.1, 1.2, SENS_T + 0.2))
+        out[f"dowel_{nm}"] = cyl(hole0 - ax * DOWEL_DEPTH, DOWEL_D / 2, DOWEL_DEPTH + SENS_T + 3.0)
+        out[f"dowel_cap_{nm}"] = cyl(hole0 + ax * SENS_T, 3.0, 4.0)
+    return out
 
 
 def _any_perp(a):
@@ -284,7 +379,12 @@ def pill_cup():
 def build():
     OUT.mkdir(parents=True, exist_ok=True)
     keep = _keepout()
-    body = ribs_and_holes(trough()).cut(keep)
+    body = ribs_and_holes(trough())
+    if BEAM:
+        body = beam_pads(body)
+        if HOOD:
+            body = body.union(hood())
+    body = body.cut(keep)
     if FRONT_TRIM:
         # vertical cut at the lip: the side walls stand perpendicular to the 37° floor, so their front
         # edges leaned forward over the cup (to y -128.8, down to z -121) and capsules came to rest

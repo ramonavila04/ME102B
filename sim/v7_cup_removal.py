@@ -22,7 +22,7 @@ for k,f in [('enclosure','sim/.cache/v7_parts/Enclosure.stl'),('station','sim/.c
 def hit(off,margin=0.3):
     res={}
     for k,p in obs.items():
-        q=p-off; box=(q[:,0]>-26)&(q[:,0]<26)&(q[:,1]>-138)&(q[:,1]<-113)&(q[:,2]>-136)&(q[:,2]<-94); q=q[box]
+        q=p-off; box=(q[:,0]>-26)&(q[:,0]<26)&(q[:,1]>-146)&(q[:,1]<-113)&(q[:,2]>-136)&(q[:,2]<-94); q=q[box]
         n=0
         for A,b in hulls: n+=int(((q@A.T)-b < -margin).all(1).sum())
         if n: res[k]=n

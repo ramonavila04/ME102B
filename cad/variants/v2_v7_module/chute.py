@@ -230,9 +230,10 @@ def bracket(p):
 # 4-pill dose test (sim.v7_drop --dose 4) pills landing on earlier pills bounced over them.
 # The cup's back wall stops 1.5 mm under the chute floor; the other walls are 20 mm (top
 # 0.6 mm under enclosure ribs at |x| > 22).
-CUP = dict(y0=-136.3, y1=-114.5, half_x=25.0, z0=-135.0, top=-115.0, back_top=-121.5,
+CUP = dict(y0=float(os.environ.get("CUP_Y0", "-136.3")), y1=-114.5, half_x=25.0, z0=-135.0, top=-115.0, back_top=-121.5,
            wall=2.0, floor=1.6, r=6.0,
-           front_top=float(os.environ.get("CUP_FRONT_TOP", "-95.0")))
+           front_top=float(os.environ.get("CUP_FRONT_TOP", "-95.0")),
+           front_chamfer=float(os.environ.get("CUP_FRONT_CHAMFER", "0")))
 # front_top (2 Dec): the team's 8.1 x 5.0 iron tablet comes off the 37° chute at ~1 m/s, airborne
 # over the lip, hits the cup's front wall near its top (z -115) and bounced out of the window
 # (2 of 200 in sim.v7_drop --chute). The front wall now rises to front_top. It sits in front of
@@ -253,6 +254,19 @@ def pill_cup():
     notch = (cq.Workplane("XY").workplane(offset=c["back_top"]).center(0, c["y1"] - 4)
              .rect(w - 2 * c["r"], 10).extrude(30))
     cup = cup.cut(notch)
+    if c["front_chamfer"] > 0:
+        # 45° chamfer along the bottom front edge: the deeper cup's front edge sits where the
+        # tray floor starts to ramp up, and must ride up it while the cup is slid out
+        k = c["front_chamfer"]
+        wedge = (cq.Workplane("YZ").polyline([(c["y0"] - 1, c["z0"] - 1), (c["y0"] + k + 1, c["z0"] - 1),
+                                                (c["y0"] - 1, c["z0"] + k + 1)]).close()
+                 .extrude(w + 2).translate((-w / 2 - 1, 0, 0)))
+        leg = k + math.sqrt(2) * c["wall"] - c["wall"] - c["floor"]   # inner face parallel to the outer, one wall in
+        inner_wedge = (cq.Workplane("YZ").polyline([(c["y0"] + c["wall"], c["z0"] + c["floor"]),
+                                                      (c["y0"] + c["wall"] + leg, c["z0"] + c["floor"]),
+                                                      (c["y0"] + c["wall"], c["z0"] + c["floor"] + leg)]).close()
+                       .extrude(w - 2 * c["wall"]).translate((-w / 2 + c["wall"], 0, 0)))
+        cup = cup.cut(wedge).union(inner_wedge.intersect(outer))
     if c["front_top"] > c["top"]:
         # raised front wall: same plan as the cup's front wall, fillets at the two corners
         fw = (cq.Workplane("XY").workplane(offset=c["top"] - 0.5).center(0, c["y0"] + c["wall"] / 2)

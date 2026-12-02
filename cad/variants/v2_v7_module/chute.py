@@ -36,6 +36,7 @@ CATCH = os.environ.get("CHUTE_CATCH", "0") == "1"     # catch box at the lip: tr
 OUT = HERE / os.environ.get("CHUTE_OUT", "chute_catchbox" if CATCH else "chute_v2")   # chute_v2: cup front wall raised (2 Dec)
 
 FLOOR_DEG = 37.0
+FRONT_TRIM = os.environ.get("CHUTE_FRONT_TRIM", "0") == "1"
 LIP_Y, LIP_Z = -116.0, -119.0      # floor top at the lip (station plate below at about z −131)
 DECK_UNDERSIDE = -5.0
 TOP_Z = -6.5                       # trim every part 1.5 mm below the deck
@@ -279,6 +280,12 @@ def build():
     OUT.mkdir(parents=True, exist_ok=True)
     keep = _keepout()
     body = ribs_and_holes(trough()).cut(keep)
+    if FRONT_TRIM:
+        # vertical cut at the lip: the side walls stand perpendicular to the 37° floor, so their front
+        # edges leaned forward over the cup (to y -128.8, down to z -121) and capsules came to rest
+        # leaning on them (sim.v7_drop --dose 2: 11 of 100). Nothing of the chute now overhangs the cup.
+        body = body.cut(cq.Workplane("XY").box(400, 100, 300, centered=(True, False, True))
+                        .translate((0, LIP_Y - 100, -60)))
     parts = {"chute": (body, [-FLOOR_DEG, 0, 0], "floor down"),
              "pill_cup": (pill_cup(), [0, 0, 0], "floor down")}
     for p in POSTS:

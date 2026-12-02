@@ -33,10 +33,10 @@ import cadquery as cq
 HERE = Path(__file__).resolve().parent
 import os
 CATCH = os.environ.get("CHUTE_CATCH", "0") == "1"     # catch box at the lip: tried, off (see catch_box)
-OUT = HERE / os.environ.get("CHUTE_OUT", "chute_catchbox" if CATCH else "chute_v2")   # chute_v2: cup front wall raised (2 Dec)
+OUT = HERE / os.environ.get("CHUTE_OUT", "chute_catchbox" if CATCH else "chute_v4")   # v4 (2 Dec): cup front raised, cup deeper, chute trimmed at the lip
 
 FLOOR_DEG = 37.0
-FRONT_TRIM = os.environ.get("CHUTE_FRONT_TRIM", "0") == "1"
+FRONT_TRIM = os.environ.get("CHUTE_FRONT_TRIM", "1") == "1"
 LIP_Y, LIP_Z = -116.0, -119.0      # floor top at the lip (station plate below at about z −131)
 DECK_UNDERSIDE = -5.0
 TOP_Z = -6.5                       # trim every part 1.5 mm below the deck
@@ -231,10 +231,11 @@ def bracket(p):
 # 4-pill dose test (sim.v7_drop --dose 4) pills landing on earlier pills bounced over them.
 # The cup's back wall stops 1.5 mm under the chute floor; the other walls are 20 mm (top
 # 0.6 mm under enclosure ribs at |x| > 22).
-CUP = dict(y0=float(os.environ.get("CUP_Y0", "-136.3")), y1=-114.5, half_x=25.0, z0=-135.0, top=-115.0, back_top=-121.5,
+CUP = dict(y0=float(os.environ.get("CUP_Y0", "-143.0")),   # v1/v2: -136.3; v4: 6.7 mm deeper so a capsule lies front to back
+           y1=-114.5, half_x=25.0, z0=-135.0, top=-115.0, back_top=-121.5,
            wall=2.0, floor=1.6, r=6.0,
            front_top=float(os.environ.get("CUP_FRONT_TOP", "-95.0")),
-           front_chamfer=float(os.environ.get("CUP_FRONT_CHAMFER", "0")))
+           front_chamfer=float(os.environ.get("CUP_FRONT_CHAMFER", "6")))
 # front_top (2 Dec): the team's 8.1 x 5.0 iron tablet comes off the 37° chute at ~1 m/s, airborne
 # over the lip, hits the cup's front wall near its top (z -115) and bounced out of the window
 # (2 of 200 in sim.v7_drop --chute). The front wall now rises to front_top. It sits in front of
@@ -259,15 +260,19 @@ def pill_cup():
         # 45° chamfer along the bottom front edge: the deeper cup's front edge sits where the
         # tray floor starts to ramp up, and must ride up it while the cup is slid out
         k = c["front_chamfer"]
-        wedge = (cq.Workplane("YZ").polyline([(c["y0"] - 1, c["z0"] - 1), (c["y0"] + k + 1, c["z0"] - 1),
-                                                (c["y0"] - 1, c["z0"] + k + 1)]).close()
+        ky = 0.93 * k   # 47° from horizontal (not 45°): prints without support and passes the 45° overhang check
+        # triangle whose long side is the chamfer line through (y0 + ky, z0) and (y0, z0 + k), extended
+        a = (c["y0"] + 1.3 * ky, c["z0"] - 0.3 * k)
+        bb = (c["y0"] - 0.3 * ky, c["z0"] + 1.3 * k)
+        corner = (c["y0"] - 3.0, c["z0"] - 3.0)
+        wedge = (cq.Workplane("YZ").polyline([a, bb, corner]).close()
                  .extrude(w + 2).translate((-w / 2 - 1, 0, 0)))
         leg = k + math.sqrt(2) * c["wall"] - c["wall"] - c["floor"]   # inner face parallel to the outer, one wall in
         inner_wedge = (cq.Workplane("YZ").polyline([(c["y0"] + c["wall"], c["z0"] + c["floor"]),
                                                       (c["y0"] + c["wall"] + leg, c["z0"] + c["floor"]),
                                                       (c["y0"] + c["wall"], c["z0"] + c["floor"] + leg)]).close()
                        .extrude(w - 2 * c["wall"]).translate((-w / 2 + c["wall"], 0, 0)))
-        cup = cup.cut(wedge).union(inner_wedge.intersect(outer))
+        cup = cup.union(inner_wedge.intersect(outer)).cut(wedge)   # cut last, so nothing pokes out past the chamfer
     if c["front_top"] > c["top"]:
         # raised front wall: same plan as the cup's front wall, fillets at the two corners
         fw = (cq.Workplane("XY").workplane(offset=c["top"] - 0.5).center(0, c["y0"] + c["wall"] / 2)

@@ -17,27 +17,29 @@ the chute set v4 (`08_*`).
 
 ## What changed since the last prints
 
-1. **Beam break back, on the duct's lower surface** (`03_backplate_*_BEAM_MOUNT`, picture:
-   `beam_mount.png`). It is for the Adafruit 2167 pair: housing 20 × 10 × 8 mm, Ø8 lens,
-   Ø2.4 hole with its centre 10 mm from the lens centre.
-   - **Beam position:** it runs across the duct 2.5 mm above its lower surface (the wall
-     nearest the shaft, which the pills slide down), 27 mm behind the plate. There the duct is
-     just the pill's notch, past its wide entry section.
-   - **Sensor seating:** each housing sits fully in an 8 mm pocket, its back flush, and its lens
-     in a Ø8.6 pocket that takes up to 3.5 mm of lens. The lens looks through a Ø3.2 aperture in
-     a 1.2 mm wall, so the duct stays smooth for the pills. The two lenses face each other with a
-     clear line of sight.
-   - **Leads:** the pocket is open at the hole end, at the back and on the side away from the
-     plate, so the leads can leave any of those ways.
-   - **Held without glue or M2 screws:** a printed clip (`07_beam_clip_x2_flat.stl`, 2 per
-     module) lies 3 mm over the lens end of each housing, with one **M3 × 8** screw into an
-     **M3 heat-set insert** below the housing.
-   - **Checked:** no clash with any module part, the stand, the bearings or the gears; the bearing
-     bore is clear; every wall is at least 1.2 mm thick; same overhang as the plate you already
-     printed.
-   - **St John's Wort only:** the capsule duct is wide, so its sensor pads reach behind the two
-     top stub-screw bosses. Each gets an access hole straight down the back, so **press those two
-     inserts in before fitting the sensors**, through the open sensor pockets.
+1. **Beam break on the duct's lower surface, held by a wood dowel** (Sambucol and iron:
+   `03_backplate_*_BEAM_MOUNT`, picture: `beam_mount.png`). It is for the Adafruit 2167 pair,
+   dimensions from the GrabCAD model: housing 20 × 10 × 8 mm, Ø8 lens ring 1.02 proud, Ø3 LED
+   2.15 beyond it, and a Ø2.4 through hole 10 mm from the lens centre.
+   - **Beam position:** it runs across the duct 2.2 mm above its lower surface (the wall nearest
+     the shaft, which the pills slide down), 24 mm behind the plate.
+   - **Sensor seating:** each housing stands against a pad beside the duct, lens toward the duct
+     and hole end pointing down toward the shaft, so **the leads come out of the bottom**. The
+     lens ring sits in a Ø8.6 × 1.3 pocket, and the LED in a Ø3.6 pocket that opens into the
+     duct. The two lenses face each other with a clear line of sight.
+   - **Held by a wood dowel, no screws or glue:** the dowel goes through the housing's Ø2.4 hole
+     into a Ø2.4 socket 2.5 mm deep in the pad. A printed push-on cap
+     (`07_dowel_cap_x4_closed_end_down.stl`, Ø6 × 4, blind bore 3 deep) holds the housing
+     against the pad. The dowel and the lens pocket together stop it turning.
+   - **Dowel size:** built for a **Ø2.3 mm** dowel; cut each to **13.5 mm** (2.5 socket + 8
+     housing + 3 cap). If yours is another size, tell me the diameter and I'll rebuild (one
+     setting, `DOWEL_D`). The housing hole is Ø2.4, so the dowel can be at most about 2.35 mm.
+   - **Checked:** no clash with any module part, the gears or the bearings. **1.47 mm**
+     (Sambucol) and **1.34 mm** (iron) of clearance to the neighbouring module's housing and cap.
+     0.6 mm or more to the shaft gear. Bearing bore clear; walls at least 1.28 mm (3 mm in front
+     of the lenses); same overhang as the plate you already printed.
+   - **St John's Wort is not converted yet.** Its folder still has the earlier clip version. The
+     dowel version (beam vertical through the capsule duct) follows.
    - **Firmware:** back to counting pills with the beam. The repo firmware already stops indexing
      at the first pill the beam sees.
 2. **Motor gear fit set, tighter, PETG.** The 1-dot gear (+0.35) was slightly loose. The new
@@ -113,8 +115,8 @@ Disc face about **4.6 mm** above the back plate. Firmware: `-DMECH_PILL_SJW`
 | File | On the bed | Notes |
 | --- | --- | --- |
 | `02_disc_iron_nm70_back_face_down.stl` | as saved | 8 notches 8.95 wide × 3.39 deep |
-| `03_backplate_iron_6383K213_BEAM_MOUNT_front_face_down.stl` | as saved | beam-break pockets on the duct; opaque filament |
-| `07_beam_clip_x2_flat.stl` | flat (print 2) | holds each sensor: M3 × 8 + insert |
+| `03_backplate_iron_6383K213_BEAM_MOUNT_front_face_down.stl` | as saved | beam-break pads and dowel sockets on the duct; opaque filament |
+| `07_dowel_cap_x4_closed_end_down.stl` | as saved (4 caps: 2 + 2 spare) | push onto the dowels |
 | `04_stub_iron_insert_columns_flange_down.stl` | as saved | |
 | `05_canister_iron_FLIP_open_top_down.stl` | **turn over** | |
 | shared parts | as above | |
@@ -126,14 +128,13 @@ Disc face about **3.8 mm** above the back plate. Firmware: default build (8 notc
 | File | On the bed | Notes |
 | --- | --- | --- |
 | `02_disc_sambucol_s70_back_face_down.stl` | as saved | unchanged (8 notches 10.85 × 2.83) |
-| `03_backplate_sambucol_6383K213_BEAM_MOUNT_front_face_down.stl` | as saved | the 1 Dec plate (flat bearing shoulder) plus the beam-break pockets on the duct; opaque filament |
+| `03_backplate_sambucol_6383K213_BEAM_MOUNT_front_face_down.stl` | as saved | the 1 Dec plate (flat bearing shoulder) plus the beam-break pads and dowel sockets; opaque filament |
 | `04_stub_sambucol_insert_columns_flange_down.stl`, `05_canister_sambucol_FLIP_open_top_down.stl` | as before | unchanged |
-| `07_beam_clip_x2_flat.stl` | flat (print 2) | holds each sensor: M3 × 8 + insert |
+| `07_dowel_cap_x4_closed_end_down.stl` | as saved (4 caps: 2 + 2 spare) | push onto the dowels |
 | shared parts and the PETG gear set | as above | |
 
-Beam 2.5 mm above the duct's lower surface, 27 mm behind the plate. The pads stop short of the
-stub bosses, so no access holes are needed. Checked: no clash, 1.2 mm walls, clear line of sight,
-same overhang as the printed plate. Disc face about **3.2 mm** above the back plate. Firmware:
+Beam 2.2 mm above the duct's lower surface, 24 mm behind the plate. Checked: no clash, clear
+line of sight, same overhang as the printed plate. Disc face about **3.2 mm** above the back plate. Firmware:
 `-DMECH_PILL_SAMBUCOL_OPEN`.
 
 ### `funnel_chute_v4/` (once per dispenser, replaces the V7 funnel)
@@ -154,15 +155,15 @@ Installation, unchanged from `cad/variants/v2_v7_module/README.md`:
 All parts pass the print check (watertight, no supports, walls ≥ 1.2 mm). STEP files for
 every part are in each folder's `step/`.
 
-## Fitting the beam break (per module)
+## Fitting the beam break (Sambucol and iron, per module)
 
-1. Heat-set inserts first: the back plate's 4 stub bosses and 2 motor posts as before, plus
-   **one M3 insert below each sensor pocket** (2), pressed in from the pad's outer face.
-   St John's Wort: press the two top stub-boss inserts in through the access holes in the
-   sensor pads.
+1. Heat-set inserts as before (4 stub bosses, 2 motor posts). The sensors need none.
 2. Assemble the module as before (bearings, disc, shaft gear, stub, motor).
-3. Press each sensor into its pocket, lens first, so the lens sits in its round pocket and the
-   housing's back is flush. Emitter on one side, receiver on the other.
-4. Clip over the lens end of the housing; M3 × 8 through the clip into the insert. Snug.
-5. Route the leads out of the open end. Test: the receiver's output changes when a pill (or a
-   pencil tip) is pushed down the duct against its lower surface.
+3. Cut two dowels to 13.5 mm. Push one into each pad socket (the small hole below the lens
+   pocket).
+4. Slide a housing over each dowel, lens toward the duct, so the lens ring drops into its round
+   pocket and the housing sits flat on the pad. Leads point down. Emitter on one side, receiver
+   on the other.
+5. Press a cap onto each dowel end until it holds the housing against the pad.
+6. Test: the receiver's output changes when a pill (or a pencil tip) is pushed down the duct
+   against its lower surface.

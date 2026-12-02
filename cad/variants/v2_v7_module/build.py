@@ -57,9 +57,10 @@ BEAM_MODE = os.environ.get("V2_BEAM", "mount")   # "mount" (2 Dec): Adafruit 216
 BEAM_BREAK = BEAM_MODE == "1"
 # Adafruit 2167 IR break beam (3 mm LEDs), team drawing + Adafruit: body 20 × 10 × 8 mm, lens Ø8 (protrudes a
 # little), mounting hole Ø2.4 with its centre 10 mm from the lens centre. Lens pocket allows 3.5 mm of lens.
-BEAM_ABOVE_FLOOR = 2.5     # beam axis above the duct's lower surface (pills slide on it: tablets 4.2-5 thick)
+BEAM_ABOVE_FLOOR = 2.2     # beam axis above the duct's lower surface (pills slide on it: tablets 4.2-5 thick)
 BEAM_Z_IN = 24.0           # beam this far behind the plate's back face: past the duct's wide relief/cone section
                            # (narrow by 22 mm), so the 10 mm housing sits where the duct is only the pill's notch
+SIDE_ORIENT = os.environ.get("V2_SIDE_ORIENT", "down")   # "down" | "z_plate" (tried: touches the neighbours)
 SENS_FLIP = True           # housings point down (hole and leads toward the shaft): clear of the neighbouring
                            # modules' sensors, which the upward housings hit in the six-module ring
 BEAM_VERTICAL_KIT = {"sjw_nh"}   # wide capsule duct: emitter under the floor, receiver over the ceiling,
@@ -68,8 +69,14 @@ SENS_L, SENS_W = 20.0, 10.0        # housing: along local y (lens end toward the
 SENS_LENS_TO_HOLE = 10.0
 SENS_CLR = 0.2             # recess clearance per side
 SENS_RECESS = 8.0          # pocket depth = housing thickness (8): the back sits flush with the pad face
-LENS_POCKET_R = 4.3        # Ø8.6 pocket for the Ø8 lens
-LENS_DEPTH = 3.5
+LENS_POCKET_R = 4.3        # Ø8.6 pocket for the Ø8 lens ring (1.02 proud in the GrabCAD model)
+LENS_RING_DEPTH = 1.3
+LED_POCKET_R = 1.8         # Ø3.6 pocket for the Ø3 LED, 2.15 beyond the ring
+LENS_DEPTH = 3.3           # total pocket depth (ring 1.02 + LED 2.15 = 3.17 in the GrabCAD model)
+DOWEL_D = float(os.environ.get("DOWEL_D", "2.3"))   # team's wood dowel through the housing's Ø2.4 hole (assumed)
+DOWEL_SOCKET_D = DOWEL_D + 0.1
+DOWEL_DEPTH = 2.5          # socket depth in the pad: locates the dowel; the cap clamps the housing (the socket
+                           # sits beside the shaft gear's clearance, so it cannot be deeper)
 BEAM_WALL = 1.2            # duct wall left in front of the lens; the beam looks through a Ø3.2 aperture
 LAST_BEAM = None
 CLAMP_OFF = 3.8            # M3 insert centre below the housing's lens end (1.6 mm of plastic to the pocket);
@@ -294,96 +301,98 @@ def _duct_span(hole, axis, y=None, z=0.0):
         return 0.0
 
 
-def beam_geometry(hole, zb):
-    """Where the beam and the two sensors go (local frame). The duct's lower surface is the wall
-    nearest the disc axis (smallest local y): with the disc tilted 50°, gravity across the duct
-    points toward −y. The beam runs along x, BEAM_ABOVE_FLOOR above it."""
+def beam_geometry(hole, zb, L=None):
+    """Side mount (tablet kits). The Adafruit 2167 housings stand beside the duct, one each side, front face flat
+    on a pad, the beam crossing the duct BEAM_ABOVE_FLOOR above its lower surface (the wall nearest the disc
+    axis: with the disc tilted 50°, gravity across the duct points toward −y). Housings point DOWN, toward the
+    shaft (lens 5 mm from the top end; the Ø2.4 through hole 10 mm below it and the leads at the bottom end):
+    pointing up they hit the neighbouring modules' sensors. A wood dowel through the hole goes into a socket in
+    the pad and a printed cap on it holds the housing. GrabCAD model: body 20 × 10 × 8, Ø8 ring 1.02 proud,
+    Ø3 LED 2.15 beyond it."""
     zbm = zb - BEAM_Z_IN
     floor = _duct_span(hole, "floor", z=zbm)
     yb = floor + BEAM_ABOVE_FLOOR
-    if SENS_FLIP:       # lens 5 mm from the top end; hole (10 mm below the lens) and leads at the bottom end
-        y_lo, y_hi = yb - 3 * SENS_L / 4, yb + SENS_L / 4
-    else:               # lens 5 mm from the bottom end; hole and leads up
-        y_lo, y_hi = yb - SENS_L / 4, yb + 3 * SENS_L / 4
-    hw = max(_duct_span(hole, "half", y, zbm) for y in [y_lo + 0.5 * k for k in range(int(SENS_L / 0.5) + 1)])
-    # widest the duct gets over the lens pocket's height (it is round: wider above the beam)
-    hw_lens = max(_duct_span(hole, "half", y, zbm)
-                  for y in [yb - LENS_POCKET_R + 0.25 * k for k in range(int(8 * LENS_POCKET_R) + 1)])
-    xf = max(hw_lens + BEAM_WALL + LENS_DEPTH + SENS_RECESS,   # lens pocket depth
-             hw + 1.6 + SENS_RECESS,                           # pocket floor stays 1.6 mm off the duct
-             6.5 + 1.0)                                        # insert hole (6.5 deep), below the duct
-    # clip insert: flipped -> beside the housing's middle, on the plate side (the screw head then sits where the
-    # neighbouring module is > 12 mm away); otherwise beyond the lens end
-    if SENS_FLIP:
-        yc, zc = (y_lo + y_hi) / 2, zbm + SENS_W / 2 + SENS_CLR + CLAMP_OFF
-    else:
-        yc, zc = y_lo - SENS_CLR - CLAMP_OFF, zbm
-    xs = xf - SENS_RECESS
-    c = CLIP
-    if SENS_FLIP:
-        clip_yz = (yc - c["w"] / 2, yc + c["w"] / 2, zbm + SENS_W / 2 - c["over"], zc + c["end"])
-    else:
-        clip_yz = (yc - c["end"], y_lo + c["over"], zbm - c["w"] / 2, zbm + c["w"] / 2)
-    stand = dict(bodies=[(min(sx * xs, sx * (xs + 8)), max(sx * xs, sx * (xs + 8)), y_lo, y_hi,
+    hw = max(_duct_span(hole, "half", y, zbm)
+             for y in [yb - LENS_POCKET_R + 0.25 * k for k in range(int(8 * LENS_POCKET_R) + 1)])
+    hw_led = max(_duct_span(hole, "half", y, zbm) for y in [yb - LED_POCKET_R + 0.3 * k for k in range(13)])
+    # housing front face = pad face, as close to the duct as the lens allows (the closer, the further from the
+    # neighbouring modules): the Ø8 ring pocket keeps 1.0 mm of wall to the duct; the LED looks into the duct
+    # through its own Ø3.6 pocket, its tip 0.3 mm short of the duct wall
+    xs = max(hw + 1.0 + LENS_RING_DEPTH, hw_led + LENS_DEPTH + 0.3)
+    if SIDE_ORIENT == "z_plate":
+        # housing along the duct, body toward the plate: lens 5 mm from the far end, hole 10 mm nearer the plate
+        # at beam height (socket beside the duct), leads at the plate end. Clear of the gear and further from the
+        # neighbouring modules than any housing reaching toward the shaft or past the duct end
+        hw_s = max(_duct_span(hole, "half", y, zbm) for y in [yb - 2.6 + 0.4 * k for k in range(14)])
+        xs = max(xs, hw_s + 1.2 + DOWEL_DEPTH)
+        zd = zbm + SENS_LENS_TO_HOLE
+        stand = dict(bodies=[(min(sx * xs, sx * (xs + 8)), max(sx * xs, sx * (xs + 8)), yb - SENS_W / 2, yb + SENS_W / 2,
+                              zbm - SENS_L / 4, zbm + 3 * SENS_L / 4) for sx in (-1, 1)],
+                     lenses=[("x", sx * xs, yb, zbm, -sx) for sx in (-1, 1)],
+                     dowels=[("x", sx * xs, yb, zd, sx) for sx in (-1, 1)])
+        return dict(mode="side", orient="z_plate", z=zbm, floor=floor, y=yb, xs=xs, hw_lens=hw, yd=yb, zd=zd,
+                    y0=yb - SENS_W / 2, y1=yb + SENS_W / 2, stand=stand)
+    y0, y1 = yb - 3 * SENS_L / 4, yb + SENS_L / 4
+    if L is not None and zbm + SENS_W / 2 > L["gear_rear"] - 0.5:
+        # the housings' lower corners reach the shaft gear's height: keep them 0.6 mm outside its tips
+        rg = GEAR_M * (GEAR_Z + 2) / 2 + 0.6
+        if y0 < rg:
+            xs = max(xs, math.sqrt(rg * rg - y0 * y0))
+    yd = yb - SENS_LENS_TO_HOLE                                     # dowel / through hole
+    stand = dict(bodies=[(min(sx * xs, sx * (xs + 8)), max(sx * xs, sx * (xs + 8)), y0, y1,
                           zbm - SENS_W / 2, zbm + SENS_W / 2) for sx in (-1, 1)],
                  lenses=[("x", sx * xs, yb, zbm, -sx) for sx in (-1, 1)],
-                 clips=[(min(sx * xf, sx * (xf + c["t"])), max(sx * xf, sx * (xf + c["t"])), *clip_yz) for sx in (-1, 1)],
-                 screws=[("x", sx * (xf + c["t"]), yc, zc, sx) for sx in (-1, 1)])
-    return dict(mode="side", z=zbm, floor=floor, y=yb, xf=xf, hw_lens=hw_lens, y0=y_lo, y1=y_hi,
-                clamp=(yc, zc), stand=stand)
+                 dowels=[("x", sx * xs, yd, zbm, sx) for sx in (-1, 1)])
+    return dict(mode="side", orient="down", z=zbm, floor=floor, y=yb, xs=xs, hw_lens=hw, yd=yd, zd=zbm, y0=y0, y1=y1,
+                stand=stand)
+
+
+def _lens_pocket(axis, face, a, c, d):
+    """Stepped pocket for the 2167 lens: Ø8.6 × 1.3 for the Ø8 ring, Ø3.6 × 2.4 for the Ø3 LED. `face` is the
+    housing front face position along `axis`; d = direction from the face into the part (toward the duct)."""
+    lo, hi = sorted((face, face + d * LENS_RING_DEPTH))
+    lo2, hi2 = sorted((face, face + d * LENS_DEPTH))
+    if axis == "x":
+        return (b._teardrop_x(lo - 0.05, hi, a, c, LENS_POCKET_R)
+                .union(b._teardrop_x(lo2 - 0.05, hi2 + 0.05, a, c, LED_POCKET_R)))
+    return (_teardrop_y(lo - 0.05, hi, a, c, LENS_POCKET_R)
+            .union(_teardrop_y(lo2 - 0.05, hi2 + 0.05, a, c, LED_POCKET_R)))
 
 
 def beam_mount(plate, hole, zb, L=None):
-    """Pads for an Adafruit 2167 pair facing each other across the duct, on its lower surface."""
-    g = beam_geometry(hole, zb)
+    """Pads for the tablet kits' Adafruit 2167 pair, facing each other across the duct (see beam_geometry)."""
+    g = beam_geometry(hole, zb, L)
     global LAST_BEAM
-    LAST_BEAM = g          # for checks and the assembly's sensor stand-ins
-    xf, yb, zbm = g["xf"], g["y"], g["z"]
-    # the pad ends at the pocket's far edge: the pocket is open on that side, so it has no ceiling when
-    # the plate prints front face down (the lens in its round pocket and the pocket floor locate the housing)
-    z_lo = zbm - SENS_W / 2 - SENS_CLR
-    yc = g["clamp"][0]
-    if SENS_FLIP:
-        # full-width block from below the lens pocket to above the clip insert; below it only the two
-        # pocket walls continue down to the housings' lower ends (the shaft, tube and gear are in between)
-        xs = xf - SENS_RECESS
-        pad = _box(-xf, xf, yb - LENS_POCKET_R - 1.6, g["y1"] + SENS_CLR + 1.6, z_lo, zb + 0.5)
-        for sx in (-1, 1):
-            pad = pad.union(_box(min(sx * (xs - 1.6), sx * xf), max(sx * (xs - 1.6), sx * xf),
-                                 g["y0"] - SENS_CLR - 1.2, yb, z_lo, zb + 0.5))
+    LAST_BEAM = g
+    xs, yb, zbm, yd, zd = g["xs"], g["y"], g["z"], g["yd"], g["zd"]
+    if g["orient"] == "z_plate":
+        z_lo = zbm - SENS_L / 4
+        pad = _box(-xs, xs, yb - SENS_W / 2, yb + SENS_W / 2, z_lo, zb + 0.5)
     else:
-        pad = _box(-xf, xf, yc - 2.0 - 1.6, g["y1"] + SENS_CLR, z_lo, zb + 0.5)
-    # inside the plate's outline (R40, |x| ≤ PLATE_TRIM): the pad grows from the back face when printed
-    pad = pad.intersect(cq.Workplane("XY").workplane(offset=z_lo - 1).circle(b.FLANGE_R - 0.5).extrude(zb - z_lo + 2))
-    if L is not None:
-        # behind the bearing tube the pad must leave room for the rear bearing's flange and the shaft gear
-        # (outer radius 12): a Ø26 clearance round the shaft, only behind the tube end
-        r_g = GEAR_M * (GEAR_Z + 2) / 2 + 0.6
-        pad = pad.cut(cq.Workplane("XY").workplane(offset=z_lo - 1).circle(r_g).extrude(L["tube_rear"] - (z_lo - 1)))
+        z_lo = zbm - SENS_W / 2
+        # one block across the duct, from below the dowel sockets to above the lens pockets, from the housings'
+        # far edge to the plate
+        pad = _box(-xs, xs, yd - DOWEL_SOCKET_D / 2 - 1.6, yb + LENS_POCKET_R + 1.6, z_lo, zb + 0.5)
+    if L is not None and g["orient"] != "z_plate":
+        # behind the bearing tube: room for the shaft gear (r 12) and its hub (r 9), 0.6 mm clear; one straight
+        # cut (a step to the hub's smaller radius would leave an overhanging ledge)
+        gr = GEAR_M * (GEAR_Z + 2) / 2 + 0.6
+        pad = pad.cut(cq.Workplane("XY").workplane(offset=z_lo - 1).circle(gr).extrude(L["tube_rear"] - (z_lo - 1)))
     plate = plate.union(pad).cut(hole)
-    # hopper bosses the pad covers (wide capsule duct): an access hole behind each, along z (vertical when
-    # printed), so the heat-set insert can still be pressed in from the back, through the open sensor pocket
-    for k in range(4):
-        a = math.radians(45 + 90 * k)
-        bx, by = b.BOLT_R * math.cos(a), b.BOLT_R * math.sin(a)
-        r = HOPPER_BOSS_R + 0.5
-        if abs(bx) - r < xf and by + r > min(g["y0"], yc) - 3.6 and by - r < max(g["y1"], yc) + 3.6:
-            plate = plate.cut(cq.Workplane("XY").workplane(offset=z_lo - 1).center(bx, by).circle(r)
-                              .extrude(zb - HOPPER_BOSS_H - (z_lo - 1) - 0.01))
     for sx in (-1, 1):
-        x_seat = xf - SENS_RECESS
-        y_open = (g["y0"] - SENS_CLR - 30, g["y1"] + SENS_CLR) if SENS_FLIP else (g["y0"] - SENS_CLR, g["y1"] + 30)
-        rec = _box(min(sx * x_seat, sx * (xf + 30)), max(sx * x_seat, sx * (xf + 30)),
-                   y_open[0], y_open[1], zbm - SENS_W / 2 - SENS_CLR - 30, zbm + SENS_W / 2 + SENS_CLR)
-        plate = plate.cut(rec)       # open at the lead end, at the back and on the side away from the plate
-        xl = g["hw_lens"] + BEAM_WALL
-        plate = plate.cut(b._teardrop_x(min(sx * xl, sx * (x_seat + 0.1)), max(sx * xl, sx * (x_seat + 0.1)),
-                                        yb, zbm, LENS_POCKET_R))
-        plate = plate.cut(b._teardrop_x(min(0.0, sx * (xl + 0.1)), max(0.0, sx * (xl + 0.1)), yb, zbm, 1.6))
-        yc, zc = g["clamp"]
-        plate = plate.cut(b._teardrop_x(min(sx * (xf - 6.5), sx * (xf + 0.1)), max(sx * (xf - 6.5), sx * (xf + 0.1)),
-                                        yc, zc, 2.0))
+        plate = plate.cut(_lens_pocket("x", sx * xs, yb, zbm, -sx))
+        xl = sx * (xs - LENS_DEPTH + 0.1)                         # the LED pocket runs on into the duct
+        plate = plate.cut(b._teardrop_x(min(0.0, xl), max(0.0, xl), yb, zbm, LED_POCKET_R))
+        plate = plate.cut(b._teardrop_x(min(sx * (xs - DOWEL_DEPTH), sx * (xs + 0.1)), max(sx * (xs - DOWEL_DEPTH), sx * (xs + 0.1)),
+                                        yd, zd, DOWEL_SOCKET_D / 2))
     return plate
+
+
+def make_dowel_cap() -> cq.Workplane:
+    """Push-on cap for the wood dowel that holds a 2167 housing: Ø6 × 4, blind bore 3 deep at the dowel's nominal
+    size (a printed Ø2-3 hole comes out 0.1-0.2 small, so this is a press fit). Printed closed end down."""
+    cap = cq.Workplane("XY").circle(3.0).extrude(4.0).faces(">Z").edges().chamfer(0.6)
+    return cap.cut(cq.Workplane("XY").circle(DOWEL_D / 2).extrude(3.0))
 
 
 def beam_mount_vertical(plate, hole, zb, L, pp):

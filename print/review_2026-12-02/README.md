@@ -9,6 +9,7 @@
 | Assembly | Module only | Whole dispenser (6 modules on the V7, with the chute set) |
 | --- | --- | --- |
 | **St John's Wort** (no-hub disc, vertical canister) | [`module_sjw_nh.step`](../../cad/variants/v2_v7_x2d/assembly/module_sjw_nh.step) (+ `.stl`) | [`dispenser_sjw_nh.step`](../../cad/variants/v2_v7_x2d/assembly/dispenser_sjw_nh.step) |
+| **Sambucol** (s70 disc, vertical canister) | [`module_sambucol_s70.step`](../../cad/variants/v2_v7_x2d/assembly/module_sambucol_s70.step) (+ `.stl`) | [`dispenser_sambucol_s70.step`](../../cad/variants/v2_v7_x2d/assembly/dispenser_sambucol_s70.step) |
 | **Nature Made Iron** (70 % notch disc, vertical canister) | [`module_iron_nm70.step`](../../cad/variants/v2_v7_x2d/assembly/module_iron_nm70.step) (+ `.stl`) | [`dispenser_iron_nm70.step`](../../cad/variants/v2_v7_x2d/assembly/dispenser_iron_nm70.step) |
 
 Folder: `cad/variants/v2_v7_x2d/assembly/`. In the dispenser files the V7 funnel is replaced by
@@ -119,6 +120,21 @@ Disc face about **4.6 mm** above the back plate. Firmware: `-DMECH_PILL_SJW`
 | shared parts | as above | |
 
 Disc face about **3.8 mm** above the back plate. Firmware: default build (8 notches, 25 rpm).
+
+### `sambucol/` (one module, same as the Wednesday module plus the beam break)
+
+| File | On the bed | Notes |
+| --- | --- | --- |
+| `02_disc_sambucol_s70_back_face_down.stl` | as saved | unchanged (8 notches 10.85 × 2.83) |
+| `03_backplate_sambucol_6383K213_BEAM_MOUNT_front_face_down.stl` | as saved | the 1 Dec plate (flat bearing shoulder) plus the beam-break pockets on the duct; opaque filament |
+| `04_stub_sambucol_insert_columns_flange_down.stl`, `05_canister_sambucol_FLIP_open_top_down.stl` | as before | unchanged |
+| `07_beam_clip_x2_flat.stl` | flat (print 2) | holds each sensor: M3 × 8 + insert |
+| shared parts and the PETG gear set | as above | |
+
+Beam 2.5 mm above the duct's lower surface, 27 mm behind the plate. The pads stop short of the
+stub bosses, so no access holes are needed. Checked: no clash, 1.2 mm walls, clear line of sight,
+same overhang as the printed plate. Disc face about **3.2 mm** above the back plate. Firmware:
+`-DMECH_PILL_SAMBUCOL_OPEN`.
 
 ### `funnel_chute_v4/` (once per dispenser, replaces the V7 funnel)
 

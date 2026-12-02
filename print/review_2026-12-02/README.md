@@ -10,7 +10,7 @@
 | **Nature Made Iron** (70 % notch disc, vertical canister) | [`module_iron_nm70.step`](../../cad/variants/v2_v7_x2d/assembly/module_iron_nm70.step) (+ `.stl`) | [`dispenser_iron_nm70.step`](../../cad/variants/v2_v7_x2d/assembly/dispenser_iron_nm70.step) |
 
 Folder: `cad/variants/v2_v7_x2d/assembly/`. In the dispenser files the V7 funnel is replaced by
-the chute set (`08_*`).
+the chute set v4 (`08_*`).
 
 ## What changed since the last prints
 
@@ -23,13 +23,14 @@ the chute set (`08_*`).
    set is +0.15 / 0.20 / 0.25 / 0.30, marked with **1–4 bars** (the old set used dots). Keep
    the tightest one that pushes on by hand. Details:
    `print/motor_gear_fit_petg_2026-12-02/README.md`.
-3. **Jam-free funnel: the chute set, v2** (`funnel_chute_v2/`). It replaces the original V7
+3. **Jam-free funnel: the chute set, v4** (`funnel_chute_v4/`). It replaces the original V7
    funnel and mounts on the V7's own three funnel posts.
 
 ## Why a chute and not a reshaped funnel
 
 The V7 funnel's floor falls about 23° (tan 0.42). A pill with more friction than 0.42 against
-PLA stops on it: 20 of 200 in simulation. A floor that never holds a pill must be steeper than
+PLA stops on it. With your real pills the original funnel kept **40 of 100 capsules** and 3 of
+100 iron tablets (table below). A floor that never holds a pill must be steeper than
 atan(0.6) = 31°. The chute's floor is 37° (tan 0.75).
 
 A floor that steep, starting under the six duct ends, sits about 40 mm above the funnel's side
@@ -37,20 +38,38 @@ posts. A one-piece funnel would need legs reaching down to those posts, and with
 the print bed the legs would point into the bed, so it can't be printed without supports. So the
 chute is a trough plus three small brackets that bolt to the original posts.
 
-**v2 change:** the pill cup's front wall is raised 20 mm, to z −95. Your 8.1 mm iron tablet
-leaves the chute at about 1 m/s. With the old cup, 2 in 200 bounced off the cup's front wall
-and out the window. The raised wall sits in front of the panel controls, and the cup still
-comes out of the window: the path check passes with 1 mm of margin all the way.
+**What changed for v4, found by simulating your two pills:**
+- **Pill cup front wall raised 20 mm, to z −95.** The 8.1 mm iron tablet leaves the chute at
+  about 1 m/s, and 2 in 200 bounced off the old cup's front wall and out the window.
+- **Pill cup 6.7 mm deeper (front to back).** The old cup was 17.8 mm inside and a 21.75 mm
+  capsule couldn't lie flat. It is now 23.2 mm, and the bottom front edge has a 47° chamfer so
+  it rides over the tray's front ramp when you take the cup out.
+- **Chute trimmed vertically at the lip.** Its side walls used to lean over the cup by up to
+  13 mm, and capsules came to rest on them, which would take weight off the scale.
 
-## Simulated drop: duct → chute → cup on the scale (`python -m sim.v7_drop --chute`)
+**Taking the cup out (checked against the enclosure, tray, front panel and chute, ≥ 1 mm
+clear):**
+1. Slide it about 4 mm toward you. The chamfer rides up about 0.5 mm.
+2. Lift it straight up about 12 mm.
+3. Lift and pull together to 17 mm up.
+4. Pull it out through the window.
 
-| Pill | Original V7 funnel | Chute v1 (old cup) | **Chute v2** | Chute v2, 4-pill dose |
-| --- | --- | --- | --- | --- |
-| Nature Made Iron 8.1 × 5.0 | FUNNEL_IRON | 197 / 200 (2 bounced out, 1 stuck) | **200 / 200** | DOSE_IRON |
-| St John's Wort capsule | FUNNEL_SJW | (not run) | **200 / 200** | DOSE_SJW |
+## Simulated drop: duct → funnel or chute → cup on the scale (`python -m sim.v7_drop`)
 
-Friction 0.2–0.6, random module 1–6, pill tilt and speed at release. Fixed in the simulator
-on the way: capsules used to start crossways in their pocket and were thrown out at the start.
+| Pill, pills per dose | Original V7 funnel | Chute v1 (old cup) | **Chute v4** |
+| --- | --- | --- | --- |
+| Iron, 1 | 95 / 100 (3 stuck, 2 escaped) | 197 / 200 (2 bounced out) | **200 / 200** |
+| Iron, 4 | | | **100 / 100** |
+| St John's Wort, 1 | **60 / 100** (40 stuck on the funnel) | 200 / 200 | **200 / 200** |
+| St John's Wort, 2 | | 89 / 100 | **99 / 100** |
+| St John's Wort, 3 | | 75 / 100 | **97 / 100** |
+| St John's Wort, 4 | | 60 / 100 | **91 / 100** |
+
+Each trial draws friction 0.2–0.6, a random module 1–6, and the pill's tilt and speed when it
+leaves the pocket. Every failure on the chute is a capsule left resting on the chute's lip, so
+it is in the cup but not fully on the scale. **For St John's Wort, empty the cup after 3
+capsules.** A normal dose is 1–2 capsules. Results: `results/v7_drop_chute_v4/`,
+`results/v7_drop/`.
 
 ## Print files
 
@@ -79,12 +98,12 @@ Disc face about **4.6 mm** above the back plate. Firmware: `-DMECH_PILL_SJW`
 
 Disc face about **3.8 mm** above the back plate. Firmware: default build (8 notches, 25 rpm).
 
-### `funnel_chute_v2/` (once per dispenser, replaces the V7 funnel)
+### `funnel_chute_v4/` (once per dispenser, replaces the V7 funnel)
 
 | File | On the bed | Notes |
 | --- | --- | --- |
-| `08_chute_37deg.stl` | as saved (floor tilted 37°) | no supports |
-| `08_pill_cup_tall_front_floor_down.stl` | floor down | sits in the weighing tray |
+| `08_chute_37deg.stl` | as saved (floor tilted 37°) | no supports; trimmed at the lip |
+| `08_pill_cup_tall_front_floor_down.stl` | floor down | sits in the weighing tray; taller front, deeper, chamfered front bottom edge |
 | `08_bracket_right.stl`, `08_bracket_left.stl` | as saved (on their side) | M3 insert each |
 | `08_bracket_front.stl` | as saved (outer face down) | M3 insert |
 

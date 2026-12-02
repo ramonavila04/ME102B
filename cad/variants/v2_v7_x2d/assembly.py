@@ -85,6 +85,29 @@ def screws(pp, L):
     return out
 
 
+def beam_sensors(g):
+    """Stand-ins for the Adafruit 2167 pair (body 20 × 10 × 8 mm, Ø8 lens 2 mm proud) and their two
+    M3 × 8 clamp screws, from the back plate's beam geometry (local frame -> module frame)."""
+    out = []
+    xs = g["xf"] - m.SENS_RECESS
+    for sx, nm in ((-1, "emitter"), (1, "receiver")):
+        body = m._box(min(sx * xs, sx * (xs + 8)), max(sx * xs, sx * (xs + 8)), g["y0"], g["y1"],
+                      g["z"] - m.SENS_W / 2, g["z"] + m.SENS_W / 2)
+        lens = (cq.Workplane("YZ").workplane(offset=sx * xs).center(g["y"], g["z"]).circle(4.0).extrude(-sx * 2.0))   # lens 2 mm proud (assumed)
+        out.append((f"ir_{nm}_adafruit2167", m.to_module(body.union(lens)), "screw"))
+        yc, zc = g["clamp"]
+        c = m.CLIP
+        y_over = g["y0"] + c["over"]                          # clip runs (along y) from beyond the screw to over the housing
+        clip = m._box(min(sx * g["xf"], sx * (g["xf"] + c["t"])), max(sx * g["xf"], sx * (g["xf"] + c["t"])),
+                      yc - c["end"], y_over, zc - c["w"] / 2, zc + c["w"] / 2)
+        out.append((f"07_beam_clip_{nm}", m.to_module(clip), "printed2"))
+        x_head = g["xf"] + c["t"]
+        scr = (cq.Workplane("YZ").workplane(offset=sx * x_head).center(yc, zc).circle(1.5).extrude(-sx * 8.0)
+               .union(cq.Workplane("YZ").workplane(offset=sx * x_head).center(yc, zc).circle(2.75).extrude(sx * 3.0)))
+        out.append((f"screw_beam_clip_M3x8_{nm}", m.to_module(scr), "screw"))
+    return out
+
+
 def module_parts(kit):
     pp = b.pocket_params(kit)
     L = m.frames(pp)
@@ -93,7 +116,7 @@ def module_parts(kit):
     shaft = A.cyl(b.DRIVE_D / 2, L["shaft_front"] - 50.8, L["shaft_front"])   # the team's 2" shafts
     parts = [
         (f"02_disc_{kit}", B["disc"][1], "disc"),
-        (f"03_backplate_{kit}_{b.BEARING}" + ("" if m.BEAM_BREAK else "_nobeam"), X.backplate_with_pilots(kit, module_frame=True), "printed"),
+        (f"03_backplate_{kit}_{b.BEARING}" + {"1": "", "0": "_nobeam", "mount": "_beammount"}[m.BEAM_MODE], X.backplate_with_pilots(kit, module_frame=True), "printed"),
         ("04_stub_insert_columns", C.m.to_module(C.stub(pp)), "printed2"),
         ("05_canister_screw_ears", canister_solid(pp), "printed2"),
         ("06_stand", X.make_stand(ref), "printed"),
@@ -108,6 +131,8 @@ def module_parts(kit):
     ]
     if "spacer" in B:
         parts.append(("07_front_washer", B["spacer"][1], "printed"))
+    if m.BEAM_MODE == "mount" and m.LAST_BEAM is not None:
+        parts += beam_sensors(m.LAST_BEAM)
     parts += [(n, s, "screw") for n, s in screws(pp, L)]
     return parts
 

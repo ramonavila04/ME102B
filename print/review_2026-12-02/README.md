@@ -2,6 +2,8 @@
 
 ![Both modules](modules_preview.png)
 
+![Beam-break mount](beam_mount.png)
+
 ## Assemblies (Onshape: import the STEP; every part is a named body)
 
 | Assembly | Module only | Whole dispenser (6 modules on the V7, with the chute set) |
@@ -14,11 +16,29 @@ the chute set v4 (`08_*`).
 
 ## What changed since the last prints
 
-1. **No beam break.** The back plate's duct has no IR holes (`03_backplate_*_NO_BEAM`). The duct
-   itself stays the same length: it still carries the pill past the drive into the chute.
-   **Firmware:** the dose has to be detected by the scale alone now. The repo firmware stops
-   indexing when the beam sees a pill, so the sketch must instead stop on a weight increase of
-   at least 80 % of one pill. The motion code is unchanged.
+1. **Beam break back, on the duct's lower surface** (`03_backplate_*_BEAM_MOUNT`, picture:
+   `beam_mount.png`). It is for the Adafruit 2167 pair: housing 20 × 10 × 8 mm, Ø8 lens,
+   Ø2.4 hole with its centre 10 mm from the lens centre.
+   - **Beam position:** it runs across the duct 2.5 mm above its lower surface (the wall
+     nearest the shaft, which the pills slide down), 27 mm behind the plate. There the duct is
+     just the pill's notch, past its wide entry section.
+   - **Sensor seating:** each housing sits fully in an 8 mm pocket, its back flush, and its lens
+     in a Ø8.6 pocket that takes up to 3.5 mm of lens. The lens looks through a Ø3.2 aperture in
+     a 1.2 mm wall, so the duct stays smooth for the pills. The two lenses face each other with a
+     clear line of sight.
+   - **Leads:** the pocket is open at the hole end, at the back and on the side away from the
+     plate, so the leads can leave any of those ways.
+   - **Held without glue or M2 screws:** a printed clip (`07_beam_clip_x2_flat.stl`, 2 per
+     module) lies 3 mm over the lens end of each housing, with one **M3 × 8** screw into an
+     **M3 heat-set insert** below the housing.
+   - **Checked:** no clash with any module part, the stand, the bearings or the gears; the bearing
+     bore is clear; every wall is at least 1.2 mm thick; same overhang as the plate you already
+     printed.
+   - **St John's Wort only:** the capsule duct is wide, so its sensor pads reach behind the two
+     top stub-screw bosses. Each gets an access hole straight down the back, so **press those two
+     inserts in before fitting the sensors**, through the open sensor pockets.
+   - **Firmware:** back to counting pills with the beam. The repo firmware already stops indexing
+     at the first pill the beam sees.
 2. **Motor gear fit set, tighter, PETG.** The 1-dot gear (+0.35) was slightly loose. The new
    set is +0.15 / 0.20 / 0.25 / 0.30, marked with **1–4 bars** (the old set used dots). Keep
    the tightest one that pushes on by hand. Details:
@@ -78,7 +98,8 @@ capsules.** A normal dose is 1–2 capsules. Results: `results/v7_drop_chute_v4/
 | File | On the bed | Notes |
 | --- | --- | --- |
 | `02_disc_sjw_NO_HUB_back_face_down.stl` | as saved | 4 notches 8.55 × 4.21 at 90°, no hub |
-| `03_backplate_sjw_6383K213_NO_BEAM_front_face_down.stl` | as saved | flat bearing shoulder for 6383K213 |
+| `03_backplate_sjw_6383K213_BEAM_MOUNT_front_face_down.stl` | as saved | flat bearing shoulder for 6383K213; beam-break pockets on the duct; opaque filament |
+| `07_beam_clip_x2_flat.stl` | flat (print 2) | holds each sensor: M3 × 8 + insert |
 | `04_stub_sjw_insert_columns_flange_down.stl` | as saved | 2 heat-set inserts in the columns |
 | `05_canister_sjw_FLIP_open_top_down.stl` | **turn over** | 2 × M3 × 10 into the stub's inserts |
 | shared: `06_stand`, `07_motor_mount`, `07_strap`, `07_shaft_gear`, `07_motor_gear_PETG_*` (4) | as named | gears: PETG, 100 % infill, 0.12–0.16 mm layers |
@@ -91,7 +112,8 @@ Disc face about **4.6 mm** above the back plate. Firmware: `-DMECH_PILL_SJW`
 | File | On the bed | Notes |
 | --- | --- | --- |
 | `02_disc_iron_nm70_back_face_down.stl` | as saved | 8 notches 8.95 wide × 3.39 deep |
-| `03_backplate_iron_6383K213_NO_BEAM_front_face_down.stl` | as saved | |
+| `03_backplate_iron_6383K213_BEAM_MOUNT_front_face_down.stl` | as saved | beam-break pockets on the duct; opaque filament |
+| `07_beam_clip_x2_flat.stl` | flat (print 2) | holds each sensor: M3 × 8 + insert |
 | `04_stub_iron_insert_columns_flange_down.stl` | as saved | |
 | `05_canister_iron_FLIP_open_top_down.stl` | **turn over** | |
 | shared parts | as above | |
@@ -115,3 +137,16 @@ Installation, unchanged from `cad/variants/v2_v7_module/README.md`:
 
 All parts pass the print check (watertight, no supports, walls ≥ 1.2 mm). STEP files for
 every part are in each folder's `step/`.
+
+## Fitting the beam break (per module)
+
+1. Heat-set inserts first: the back plate's 4 stub bosses and 2 motor posts as before, plus
+   **one M3 insert below each sensor pocket** (2), pressed in from the pad's outer face.
+   St John's Wort: press the two top stub-boss inserts in through the access holes in the
+   sensor pads.
+2. Assemble the module as before (bearings, disc, shaft gear, stub, motor).
+3. Press each sensor into its pocket, lens first, so the lens sits in its round pocket and the
+   housing's back is flush. Emitter on one side, receiver on the other.
+4. Clip over the lens end of the housing; M3 × 8 through the clip into the insert. Snug.
+5. Route the leads out of the open end. Test: the receiver's output changes when a pill (or a
+   pencil tip) is pushed down the duct against its lower surface.

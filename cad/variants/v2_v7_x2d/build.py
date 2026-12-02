@@ -197,7 +197,7 @@ def main():
         ("lower_body_front", front, [0, 0, 0], "floor down"),
     ]
     for kit in sys.argv[1:] or ["sambucol"]:
-        tag = "" if m.BEAM_BREAK else "_nobeam"
+        tag = {"1": "", "0": "_nobeam", "mount": "_beammount"}[m.BEAM_MODE]
         parts.append((f"backplate_{kit}{tag}", backplate_with_pilots(kit), [0, 0, 0], "front face down (as v2_v7_module)"))
     man = dict(variant="v2_v7_x2d", pill="common", parts=[], clearances=[])
     for name, shape, rot, how in parts:

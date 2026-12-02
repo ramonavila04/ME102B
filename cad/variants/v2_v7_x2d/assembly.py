@@ -79,9 +79,9 @@ def screws(pp, L):
     xo = m.CHEEK_X + m.CHEEK_T
     for i, (x, y, z) in enumerate(m.tab_holes_local(pp)):
         sg = 1 if x > 0 else -1
-        s = (cq.Workplane("YZ").workplane(offset=min(sg * xo, sg * (xo - 12))).center(y, z).circle(1.5).extrude(12)
+        s = (cq.Workplane("YZ").workplane(offset=min(sg * xo, sg * (xo - 10))).center(y, z).circle(1.5).extrude(10)
              .union(cq.Workplane("YZ").workplane(offset=xo if sg > 0 else -xo - 3).center(y, z).circle(2.75).extrude(3)))
-        out.append((f"screw_stand_M3x12_{i}", m.to_module(s)))
+        out.append((f"screw_stand_M3x10_{i}", m.to_module(s)))
     return out
 
 

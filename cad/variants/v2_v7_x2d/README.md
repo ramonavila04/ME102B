@@ -10,7 +10,7 @@ adds the parts that make it quicker to assemble and printable on an X2D
 
 | Before | Now | Effect |
 | --- | --- | --- |
-| Base + 2 cheeks, cheeks glued into slots; 4 M3 × 12 + 4 loose nuts into the back plate tabs | **One-piece stand** (base and cheeks printed together); **4 M3 × 12 thread-forming screws** into Ø2.5 pilots in the tabs | −2 parts, −4 nuts, no glue |
+| Base + 2 cheeks, cheeks glued into slots; 4 M3 × 12 + 4 loose nuts into the back plate tabs | **One-piece stand** (base and cheeks printed together); **4 M3 × 10 screws** into M3 × 6 heat-set inserts in the tabs (6 mm thick; the 2 Dec plates; earlier plates had nut pockets) | −2 parts, −4 nuts, no glue |
 | Module screwed to the deck from **underneath** (lift the deck, with all six modules, to change one) | Two ears per stand take **M3 × 10 from above** into M3 × 4 inserts in the new deck. The stand keeps the V7 inserts underneath, so it also mounts on your current deck | A module comes off from above |
 | V7 enclosure: one 226 × 277 × 160 mm body, does not fit the X2D | **Lower body split** at y = −90 (behind the weighing station): round body + front lobe, joined by two dovetails, no fasteners; the lobe drops in from above | Every part fits the bed |
 
@@ -81,7 +81,7 @@ panel and weighing station from the team's Onshape model.
 | 1/4" D-profile shaft, McMaster 8632T139 (BOM, 11/17), cut to about 41 mm | 1 |
 | R4-ZZ bearing | 2 |
 | Pololu gearmotor (your existing #5229) | 1 |
-| M3 × 12 thread-forming screws for plastic (stand to back-plate tabs) | 4 |
+| M3 × 10 screws (stand to back-plate tabs) + 4 M3 × 6 heat-set inserts in the tabs | 4 |
 | M3 × 10 socket screws, ears to deck (from above) | 2 |
 | M3 × 4 heat-set inserts in the deck (OD 5) | 2 (12 per dispenser) |
 | M3 × 6 heat-set inserts: back plate (4 stub bosses, 2 motor posts); stand (2, only for the old deck) | 6 (+2) |
@@ -126,8 +126,8 @@ partner's Arduino sketch (`prototype/2026-11-26/firmware/Motor_Feather_V2`), set
 3. Stub onto the back plate (4 × M3 × 12, relief groove over the exit hole).
 4. Motor gear on the motor shaft (flush, one drop of CA); motor in the mount; strap
    (2 × M3 × 8); mount onto the posts (2 × M3 × 12). Turn the disc by hand: full-width mesh.
-5. Back plate into the stand between the cheeks; 4 × M3 × 12 thread-forming screws through the
-   cheeks into the tabs (drive each straight; stop when snug).
+5. Back plate into the stand between the cheeks; 4 × M3 × 10 through the cheeks into the tabs'
+   heat-set inserts (pressed in from the tabs' outer faces beforehand, flush). Snug.
 6. Stand onto the deck: 2 × M3 × 10 from above through the ears (new deck), or the V7's
    2 × M3 × 12 from below (old deck).
 7. Canister: cap slab into the stub's upper bore with its key in the relief groove (fits one

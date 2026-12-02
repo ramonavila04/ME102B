@@ -38,6 +38,8 @@ the chute set v4 (`08_*`).
      (Sambucol) and **1.34 mm** (iron) of clearance to the neighbouring module's housing and cap.
      0.6 mm or more to the shaft gear. Bearing bore clear; walls at least 1.28 mm (3 mm in front
      of the lenses); same overhang as the plate you already printed.
+   - **Stand tabs: heat-set inserts instead of nut pockets** (2 Dec, Sambucol and iron plates).
+     The tabs are 1 mm thicker (6 mm) to take the whole insert. Fixing: 4 × M3 × 10.
    - **St John's Wort is not converted yet.** Its folder still has the earlier clip version. The
      dowel version (beam vertical through the capsule duct) follows.
    - **Firmware:** back to counting pills with the beam. The repo firmware already stops indexing
@@ -157,8 +159,12 @@ every part are in each folder's `step/`.
 
 ## Fitting the beam break (Sambucol and iron, per module)
 
-1. Heat-set inserts as before (4 stub bosses, 2 motor posts). The sensors need none.
-2. Assemble the module as before (bearings, disc, shaft gear, stub, motor).
+1. Heat-set inserts: 4 stub bosses and 2 motor posts as before, **plus 4 in the stand tabs**
+   (new: they replace the nut pockets). Press each into a tab's **outer** face (the face
+   against the stand's cheek), flush; the lead-in takes the displaced plastic. Hole Ø4 through
+   a 6 mm tab, for the M3 × 6 (OD 5) inserts you already use. The sensors need none.
+2. Assemble the module as before (bearings, disc, shaft gear, stub, motor). Stand to the tabs:
+   **4 × M3 × 10** through the cheeks into the inserts (not M3 × 12: it would pass through).
 3. Cut two dowels to 13.5 mm. Push one into each pad socket (the small hole below the lens
    pocket).
 4. Slide a housing over each dowel, lens toward the duct, so the lens ring drops into its round

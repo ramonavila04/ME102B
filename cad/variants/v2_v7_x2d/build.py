@@ -58,6 +58,8 @@ BED = (256.0, 256.0, 260.0)    # X2D, single nozzle
 EAR_X, EAR_Y = 39.0, 10.0      # ear screw centres, module frame
 EAR_R = 5.0                    # ear boss radius
 SCREW_CLEAR = 1.7              # M3 clearance radius
+TAB_INSERT_D = 4.0             # Ø4 hole for the M3 × 6 (OD 5) heat-set insert in each back-plate tab
+TAB_GROW = 1.0                 # tab grown inward so it is 6 mm thick, the insert's length
 PILOT_R = 1.25                 # Ø2.5 pilot for M3 thread-forming screws in the back-plate tabs
 DECK_INSERT_HOLE = 4.0         # M3 × 4 (OD 5) heat-set insert, pressed in from the deck top: the
                                # 5 mm deck holds it without a boss, so the deck prints top-up as
@@ -115,18 +117,28 @@ def make_stand(ref):
 
 
 def backplate_with_pilots(kit, module_frame=False):
-    """The kit's back plate (labelled, as v2_v7_module exports it) with each tab hole filled
-    and re-drilled as a Ø2.5 teardrop pilot. Local frame, or the module frame for checks."""
+    """The kit's back plate (labelled, as v2_v7_module exports it) with each tab hole filled and
+    re-drilled for an M3 heat-set insert. Local frame, or the module frame for checks."""
     pp = b.pocket_params(kit)
     plate = m.label_backplate(m.make_backplate(pp), pp, kit)
     for (x, y, z) in m.tab_holes_local(pp):
         plug = cq.Workplane("YZ").workplane(offset=x - 3).center(y, z).circle(2.95).extrude(6)
         tab = m._box(x - 2.5, x + 2.5, y - 5, y + 5, z - 5, z + 5)
         plate = plate.union(plug.intersect(tab))
-        plate = plate.cut(b._teardrop_x(x - 6, x + 6, y, z, 1.7))
-        # M3 nut pocket on the tab's inner face (the screw comes in through the cheek)
-        xi = math.copysign(m.TAB_X[0], x)
-        plate = plate.cut(m.nut_pocket("x", (y, z), xi, math.copysign(m.NUT_T, x)))
+        # M3 × 6 (OD 5) heat-set insert instead of a captured nut (the team found the nuts hard to
+        # get in): the tab grows TAB_GROW inward so the 6 mm insert fits its length, Ø4 teardrop
+        # through, pressed in from the outer (cheek) face with a 45° lead-in there. M3 × 10 through
+        # the 4 mm cheek then reaches 5.8 mm into the insert.
+        sx = math.copysign(1.0, x)
+        xi, xo = sx * m.TAB_X[0], sx * m.TAB_X[1]
+        zb = m.frames(pp)["zb"]
+        x0, x1 = sorted((xi, xi - sx * TAB_GROW))
+        plate = plate.union(m._box(x0, x1, y - 5, y + 5, m.tab_hole_z() - m.TAB_DEPTH / 2, zb))
+        x0, x1 = sorted((xi - sx * (TAB_GROW + 1), xo + sx))
+        plate = plate.cut(b._teardrop_x(x0, x1, y, z, TAB_INSERT_D / 2))
+        lead = cq.Solid.makeCone(TAB_INSERT_D / 2 + 0.8, TAB_INSERT_D / 2, 0.8,
+                                 cq.Vector(xo + sx * 0.2, y, z), cq.Vector(-sx, 0, 0))
+        plate = plate.cut(cq.Workplane(obj=lead))
     # 1 mm fillets on the outer vertical corners (where the |x| = 34 trim meets the round
     # plate); exit hole, bearing seat and relief edges stay as simulated
     corner = lambda e: e.Length() > 1.0 and all(abs(abs(v.X) - m.PLATE_TRIM) < 0.05 and math.hypot(v.X, v.Y) > b.FLANGE_R - 0.2 for v in e.Vertices())

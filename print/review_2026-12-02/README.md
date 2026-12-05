@@ -40,8 +40,9 @@ the chute set v4 (`08_*`).
      of the lenses); same overhang as the plate you already printed.
    - **Stand tabs: heat-set inserts instead of nut pockets** (2 Dec, Sambucol and iron plates).
      The tabs are 1 mm thicker (6 mm) to take the whole insert. Fixing: 4 × M3 × 10.
-   - **St John's Wort is not converted yet.** Its folder still has the earlier clip version. The
-     dowel version (beam vertical through the capsule duct) follows.
+   - **St John's Wort is not converted yet.** Its folder still has the earlier clip version.
+     Superseded on 5 Dec: print `print/sjw_module_2026-12-05/` (no beam mount on the plate,
+     because the single beam break is now at the funnel spout).
    - **Firmware:** back to counting pills with the beam. The repo firmware already stops indexing
      at the first pill the beam sees.
 2. **Motor gear fit set, tighter, PETG.** The 1-dot gear (+0.35) was slightly loose. The new

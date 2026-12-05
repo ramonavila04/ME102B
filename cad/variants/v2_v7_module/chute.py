@@ -47,6 +47,8 @@ H = 70.0                           # wall height (perpendicular to the floor) be
 # keep out (y below, z above): the front panel bay and its controls, and enclosure ribs
 # under the deck near the front (found by the clash check against the V7 STEP)
 KEEPOUT = [(-112.0, -102.0), (-100.0, -98.0), (-80.0, -40.0)]
+# 5 Dec: a front-panel part (|x| < 3, y <= -96.9, z >= -79.6) sits over the 12.5 mm hood's ramp
+KEEPOUT_BOX = (-5.0, 5.0, -200.0, -95.8, -80.6, 0.0)
 
 # enclosure funnel posts (from the V7 STEP: insert tops), screws M3 from above
 # kind "arm": a plate in the plane y = post y that reaches in to the end face of a rib.
@@ -84,6 +86,9 @@ def width(s):
 def _keepout():
     big = 1000
     above_deck = cq.Workplane("XY").workplane(offset=TOP_Z).rect(big, big).extrude(200)
+    x0, x1, y0, y1, z0, z1 = KEEPOUT_BOX
+    above_deck = above_deck.union(cq.Workplane("XY").workplane(offset=z0).center((x0 + x1) / 2, (y0 + y1) / 2)
+                                  .rect(x1 - x0, y1 - y0).extrude(z1 - z0))
     for y_max, z_min in KEEPOUT:
         above_deck = above_deck.union(cq.Workplane("XY").workplane(offset=z_min).center(0, y_max - 100)
                                       .rect(big, 200).extrude(300))
@@ -174,9 +179,10 @@ BEAM_H = float(os.environ.get("BEAM_H", "3.0"))    # below the thinnest pill (Sa
 # Hood: pills reach the beam skipping (iron: 2/3 off the floor at s 24, 1 in 6 more than 3 mm up),
 # so a beam just over the floor misses them. A roof HOOD_G over the floor around the beam limits
 # how high a pill can pass: any pill thicker than HOOD_G - BEAM_H then covers the beam.
-HOOD_G = float(os.environ.get("HOOD_G", "9.5"))     # SJW capsule Ø7.75 passes with 1.75 mm
+HOOD_G = float(os.environ.get("HOOD_G", "12.5"))    # 9.5 (2 Dec) wedged a Sambucol tilted on edge (diagonal 10.85); 12.5 clears every pill diagonal
 HOOD = os.environ.get("CHUTE_HOOD", "1") == "1"
-HOOD_BEFORE, HOOD_AFTER, HOOD_RAMP = 8.0, 10.0, 8.0  # flat roof from s_b - 8 to s_b + 10; 45° lead-in above
+HOOD_BEFORE, HOOD_AFTER = 8.0, 10.0                # flat roof from s_b - 8 to s_b + 10
+HOOD_RAMP = float(os.environ.get("HOOD_RAMP", "5.0"))  # 45° lead-in above; 8 hit the front panel, 5 clears it
 SENS_LEN, SENS_W, SENS_T, LENS_TO_END, LENS_TO_HOLE = 20.0, 10.0, 8.0, 5.0, 10.0
 LENS_POCKET_D, LENS_RING_DEPTH, LED_POCKET_D, LENS_DEPTH = 8.6, 1.3, 3.6, 3.3
 DOWEL_D = float(os.environ.get("DOWEL_D", "2.3"))
@@ -402,6 +408,10 @@ def build():
         cq.exporters.export(shape, str(OUT / f"{n}.stl"), tolerance=0.02, angularTolerance=0.08)
         man["parts"].append(dict(name=n, stl=f"{n}.stl", step=f"{n}.step", print_rotation=rot, bed=how,
                                  max_overhang_mm2=4.0))
+    if BEAM:   # stand-ins (not printed): sensors, dowels, caps, for the clash check and the assembly
+        for n, shape in beam_parts().items():
+            cq.exporters.export(shape, str(OUT / f"{n}.stl"), tolerance=0.02, angularTolerance=0.08)
+            cq.exporters.export(shape, str(OUT / f"{n}.step"))
     (OUT / "manifest.json").write_text(json.dumps(man, indent=2))
     return parts
 

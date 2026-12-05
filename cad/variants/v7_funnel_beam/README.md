@@ -60,3 +60,6 @@ The firmware's rules: a passage is the beam blocked for 1–350 ms, then clear f
 
 Not built yet: a cover over the spout from the bowl's edge to the beam, so pills land in the spout
 before they reach it.
+
+**Superseded (5 Dec):** the redesign is the chute with a beam at its lip,
+`cad/variants/v2_v7_module/chute_v5_beam/`. It holds no pills, and the beam is low over a 37° floor.

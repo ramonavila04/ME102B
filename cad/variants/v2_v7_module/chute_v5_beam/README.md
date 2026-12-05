@@ -1,0 +1,73 @@
+# Chute v5: the V7 funnel replacement with one beam break (5 Dec)
+
+The 2 Dec jam-free chute (v4: 37° floor, three brackets on the V7 funnel posts, tall pill cup)
+plus one Adafruit 2167 pair across it, 24 mm up the slope from the lip. One sensor counts the
+pills from all six modules, as the prototype firmware's common chute counter expects.
+
+![Mount](beam_mount.png)
+
+```bash
+CHUTE_BEAM=1 python cad/variants/v2_v7_module/chute.py
+```
+
+## Why not the original V7 funnel
+
+Measured on the funnel spout (`cad/variants/v7_funnel_beam`), the original funnel has two problems:
+- **It holds pills.** Its bowl falls about 23°, so pills with friction above about 0.4 stop on it.
+  24 of 60 St John's Wort and 10 of 60 Sambucol never reached the spout. With one counter, a
+  held pill means no passage is seen, the disc moves again, and two pills drop.
+- **The spout beam misses pills** still falling in from the bowl.
+
+The chute's 37° floor holds nothing (200 / 200 for iron and St John's Wort on 2 Dec).
+
+## The beam mount
+
+- **Beam:** across the chute, 3.0 mm above the floor (`BEAM_H`), below the thinnest pill sliding
+  flat (Sambucol, 4.2 mm).
+- **Sensors:** each housing lies on a pad outside a side wall. The lens ring sits in a Ø8.6 × 1.3
+  pocket, and the LED looks through a Ø3.6 hole.
+  - It is held by a wood dowel (Ø2.3 × 13.5) in a 2.5 mm socket and a push-on cap. Use the same
+    caps as the back-plate mount: `07_dowel_cap_x4_closed_end_down.stl`.
+  - The leads point up the slope.
+- **Roof (hood):**
+  - Iron tablets reach the beam skipping (2 of 3 off the floor), so a roof over the chute keeps
+    them low.
+  - The roof is 12.5 mm over the floor with a 45° lead-in. The front panel leaves no room for it
+    directly over the beam, so the roof covers the run just up the slope from it.
+  - **12.5 mm is deliberate.** A 9.5 mm roof (2 Dec idea) wedged Sambucol tablets tilted on edge
+    (diagonal 10.85 mm): 21 of 60 stuck in simulation. 12.5 clears every pill's diagonal, and
+    none stuck.
+- **Clearances:**
+  - No overlap with any V7 part.
+  - Sensors are 1.25 mm or more from the enclosure.
+  - The chute is 1.07 mm from the front panel. A 10 mm wide trim on the outside of the roof's
+    ramp clears a front-panel part.
+  - The weighing station is 9.6 mm away.
+- **Printing:** floor down. The overhang is 229 mm², all of it the roof bridging between the walls
+  (≤ 32 mm). There are no supports.
+
+## Simulated drops (60 per pill, sim.v7_drop with this chute, beam scored with the firmware's rules)
+
+| Pill | Counted, firmware as is | Counted with a 150 ms hold-off and 1 s max block | Not counted, why |
+| --- | --- | --- | --- |
+| Nature Made Iron | 55 / 60 | 55 / 60 | 5 skipped over the beam |
+| Sambucol | 59 / 60 | 59 / 60 | 1 bounced over the beam and out of the cup |
+| St John's Wort | 56 / 60 | 59 / 60 | firmware as is: 2 counted twice (a tumbling capsule blocks twice), 1 glitch; 1 capsule caught on top of the roof |
+
+- **Timing:** a pill reaches the beam 0.32–0.61 s after the pocket releases it. The firmware waits
+  2 s (`NUDGE_WAIT_MS`).
+- **Block lengths:** 3–35 ms for tablets, up to 118 ms for capsules.
+- **Firmware changes I recommend** (`prototype/2026-12-01/firmware/Display_HUZZAH32/Beam.h`):
+  1. Ignore new blocks for 150 ms after a passage: one move drops one pill.
+  2. Raise `MAX_BLOCK_US` to 1 s.
+- **Remaining misses.** About 1 tablet in 12 can still skip over a beam this low; no low,
+  horizontal beam can see a pill passing above it. The scale weighs the cup after every dose,
+  so check the count against the weight. A miss then shows up as a pill too many by weight
+  instead of an extra drop the firmware cannot see.
+
+## Brackets
+
+- `bracket_left` and `bracket_right` fit the V7 lower body's funnel posts (x ±72).
+- With the electronics floor (`cad/variants/v7_floor_elec`), whose posts moved to x ±96, print
+  that folder's `bracket_*_post96` instead.
+- `bracket_front` fits both.

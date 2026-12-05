@@ -38,7 +38,12 @@ import concept as C  # noqa: E402
 m, b = X.m, X.b
 OUT = HERE / "assembly"
 CHUTE = True    # the dispenser assembly uses the jam-free chute set instead of the V7 funnel
-CHUTE_DIR = ROOT / "cad" / "variants" / "v2_v7_module" / "chute_v4"   # jam-free chute set v4
+import os
+# 5 Dec: V7_SET=beam_floor -> chute v5 with the beam break and the electronics floor
+# (cad/variants/v7_floor_elec), written as dispenser_<kit>_beam_floor.step
+SET = os.environ.get("V7_SET", "beam_floor")
+CHUTE_DIR = ROOT / "cad" / "variants" / "v2_v7_module" / ("chute_v5_beam" if SET == "beam_floor" else "chute_v4")
+FLOOR_DIR = ROOT / "cad" / "variants" / "v7_floor_elec" / "parts"
 
 COL = {"printed": cq.Color(0.95, 0.55, 0.65), "printed2": cq.Color(0.55, 0.75, 0.95),
        "disc": cq.Color(0.70, 0.80, 0.95), "metal": cq.Color(0.75, 0.75, 0.78),
@@ -154,18 +159,43 @@ def main():
     comp = cq.Compound.makeCompound([s.val() for _, s, _ in parts])
     cq.exporters.export(cq.Workplane(obj=comp), str(OUT / f"module_{kit}.stl"), tolerance=0.05, angularTolerance=0.1)
     print("module:", len(parts), "parts")
-    disp = cq.Assembly(name=f"dispenser_{kit}")
+    tag = "_beam_floor" if SET == "beam_floor" else ""
+    disp = cq.Assembly(name=f"dispenser_{kit}{tag}")
+    grey = cq.Color(0.9, 0.9, 0.9)
     for n, s in A.v7_parts():
         if CHUTE and n.startswith("Funnel") and not n.startswith("Funnel_mounts"):
             continue          # replaced by the jam-free chute set below
-        disp.add(s, name="v7_" + n.replace(" ", "_"), color=cq.Color(0.9, 0.9, 0.9))
+        if SET == "beam_floor" and n.startswith("Funnel_mounts"):
+            continue          # the V7 funnel's mounts: not used with the chute
+        if SET == "beam_floor" and n == "Enclosure":
+            deck, shell, _, small = X.Ly.v7_enclosure_pieces()
+            disp.add(cq.Workplane(obj=deck), name="v7_deck", color=grey)
+            disp.add(cq.Workplane(obj=shell), name="v7_shell", color=grey)
+            for i, sm in enumerate(small):
+                disp.add(cq.Workplane(obj=sm), name=f"v7_insert_{i}", color=COL["metal"])
+            disp.add(cq.importers.importStep(str(FLOOR_DIR / "lower_body_rear_elec.step")), name="09_lower_body_rear_elec", color=grey)
+            disp.add(cq.importers.importStep(str(HERE / "parts" / "lower_body_front.step")), name="09_lower_body_front", color=grey)
+            for nm in ("breadboard_A", "breadboard_B", "feather_A", "feather_B"):
+                disp.add(cq.importers.importStep(str(FLOOR_DIR / f"standin_{nm}.step")), name=f"standin_{nm}",
+                         color=cq.Color(0.95, 0.95, 0.9) if "board" in nm else cq.Color(0.2, 0.3, 0.35))
+            continue
+        disp.add(s, name="v7_" + n.replace(" ", "_"), color=grey)
     if CHUTE:   # enclosure frame, as cad/variants/v2_v7_module/chute.py writes them
-        for n in ("chute", "bracket_right", "bracket_left", "bracket_front", "pill_cup"):
+        names = ["chute", "bracket_front", "pill_cup"]
+        names += [] if SET == "beam_floor" else ["bracket_right", "bracket_left"]
+        for n in names:
             disp.add(cq.importers.importStep(str(CHUTE_DIR / f"{n}.step")), name=f"08_{n}", color=COL["printed2"])
+        if SET == "beam_floor":
+            for n in ("bracket_right_post96", "bracket_left_post96"):
+                disp.add(cq.importers.importStep(str(FLOOR_DIR / f"{n}.step")), name=f"08_{n}", color=COL["printed2"])
+            for sd in ("emitter", "receiver"):
+                disp.add(cq.importers.importStep(str(CHUTE_DIR / f"ir_{sd}_adafruit2167.step")), name=f"ir_{sd}", color=COL["screw"])
+                disp.add(cq.importers.importStep(str(CHUTE_DIR / f"dowel_{sd}.step")), name=f"dowel_{sd}", color=COL["motor"])
+                disp.add(cq.importers.importStep(str(CHUTE_DIR / f"dowel_cap_{sd}.step")), name=f"07_dowel_cap_{sd}", color=COL["printed"])
     for k in range(6):
         loc = cq.Location(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), m.MOD_ANGLES[k] - 90) * cq.Location(cq.Vector(0, m.MOD_R, 0))
         disp.add(mod, name=f"module_{k + 1}", loc=loc)
-    disp.save(str(OUT / f"dispenser_{kit}.step"))
+    disp.save(str(OUT / f"dispenser_{kit}{tag}.step"))
     print("dispenser: V7 parts + 6 modules")
 
 

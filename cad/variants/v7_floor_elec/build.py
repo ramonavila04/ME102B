@@ -170,6 +170,7 @@ def main():
         cq.exporters.export(s, str(OUT / f"{n}.step"))
     for n, s in standins().items():
         cq.exporters.export(s, str(OUT / f"standin_{n}.stl"), tolerance=0.1)
+        cq.exporters.export(s, str(OUT / f"standin_{n}.step"))
 
 
 if __name__ == "__main__":

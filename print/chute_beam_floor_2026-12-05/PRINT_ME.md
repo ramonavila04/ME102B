@@ -7,7 +7,7 @@ room for two breadboards and the wiring. Details:
 
 | File | Material | On the bed | Qty |
 | --- | --- | --- | --- |
-| `08_chute_v5_beam_floor_down.stl` | PLA, **opaque** | as saved (floor down); the roof bridges ≤ 32 mm | 1 |
+| `08_chute_v5_beam_floor_down.stl` (**7 Dec: reprint**, the left rib now sits under its screw) | PLA, **opaque** | as saved (floor down); the roof bridges ≤ 32 mm | 1 |
 | `08_pill_cup_floor_down.stl` | PLA | as saved | 1 |
 | `08_bracket_front.stl` | PLA | flat | 1 |
 | `08_yoke_post96_PLUSY_face_down.stl` (6 Dec: replaces the left and right brackets) | PLA | lying on its +y face (back face); no overhang | 1 |

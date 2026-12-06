@@ -281,7 +281,10 @@ def ribs_and_holes(body):
     for p in POSTS:
         q, s, h = joint_point(p)
         sd = p["side"]
-        pl = cq.Plane(origin=O + E_B * (s - RIB_W / 2) + cq.Vector(sd * (wall_x(s) - T - 0.5), 0, 0) + N * (-T),
+        # the plane's y axis is N × x, which points down the slope on the left (sd = -1): start the rib
+        # on whichever side makes it run across the screw (7 Dec fix: the left rib sat 7-21 mm below its screw)
+        up = 1.0 if N.cross(cq.Vector(sd, 0, 0)).dot(E_B) > 0 else -1.0
+        pl = cq.Plane(origin=O + E_B * (s - up * RIB_W / 2) + cq.Vector(sd * (wall_x(s) - T - 0.5), 0, 0) + N * (-T),
                       xDir=cq.Vector(sd, 0, 0), normal=N)
         ro = p["rib_out"]
         rib = cq.Workplane(pl).polyline([(0, 0), (T + 0.5 + ro, 0), (T + 0.5 + ro, RIB_W), (0, RIB_W)]

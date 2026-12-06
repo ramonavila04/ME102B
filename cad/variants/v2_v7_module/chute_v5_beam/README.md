@@ -65,6 +65,31 @@ The chute's 37° floor holds nothing (200 / 200 for iron and St John's Wort on 2
   so check the count against the weight. A miss then shows up as a pill too many by weight
   instead of an extra drop the firmware cannot see.
 
+## Fix, 7 Dec: the left side rib
+
+- **The bug:** the left side rib was built 14 mm too far down the slope. Its countersunk screw
+  hole came out through the bare wall 7 mm above the rib, so a bracket or yoke on that side
+  pulled on the thin wall across an 8 mm air gap instead of clamping the rib. The right rib and
+  the front rib were correct.
+- **The cause:** the rib's sketch plane flips direction on the left side.
+- **Now:** both side ribs are centred on their screws (checked: rib material on both sides of each hole). No
+  overlap with the yoke, the brackets, the deck, the shell, the V7 lower body or the electronics
+  floor.
+- **Reprint the chute:** `08_chute_v5_beam_floor_down.stl`. Nothing else changes. Do not add a
+  spacer to an old print; reprint it.
+
+## Mounting the sensors
+
+![Pad](beam_pad.png)
+
+1. Push the sensor's lens ring into the Ø8.6 pocket in the pad, with its leads pointing up the
+   slope. The emitter goes on the left pad, the receiver on the right.
+2. Push a Ø2.3 wood dowel, 13.5 mm long, through the sensor's mounting hole into the 2.5 mm
+   socket in the pad.
+3. Press a cap (`07_dowel_cap_x4_closed_end_down.stl`) onto the dowel.
+4. The ring in its pocket stops the sensor turning. The two lenses face each other 3 mm above
+   the floor.
+
 ## Brackets: use the yoke (6 Dec)
 
 ![Yoke](yoke.png)

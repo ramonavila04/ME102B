@@ -1,29 +1,49 @@
-# Laser-cut deck for the three back modules (7 Dec)
+# Acrylic deck for the three back modules (7 Dec)
 
-![Holes](deck_back3_laser.png)
+![Holes](deck_back3_acrylic.png)
 
 ```bash
-python cad/variants/v2_v7_x2d/deck_back3_laser.py
+python cad/variants/v2_v7_x2d/deck_back3_acrylic.py
 ```
 
-A flat version of `parts/deck_x2d_back3` (the printed deck). The DXFs are in mm at 1:1, top view,
-with the origin at the deck centre and +y toward the back. Cut either:
-- `deck_back3_laser_tap.dxf`: the ear holes are Ø2.5, to tap M3. Use this one if you can tap
-  (acrylic, or Delrin).
-- `deck_back3_laser_clear.dxf`: every hole is Ø3.4. Ear screws then need a nut under the deck.
+A laser-cut, 5 mm acrylic version of `parts/deck_x2d_back3`. It has the same outline and screw
+positions, but the opening is redrawn for acrylic.
 
-Stock: 5 mm, the printed deck's thickness. With 1/4" (6.35) stock the modules sit 1.35 mm
-higher, which is fine. Use M3 × 12 for the ear screws if you use nuts.
+| File | What |
+| --- | --- |
+| `deck_back3_acrylic.dxf` | Cut file in mm at 1:1, top view, origin at the deck centre, +y toward the back. The opening is one closed polyline; every hole is a circle. |
+| `deck_back3_acrylic.step` | The same plate, 5 mm thick, for Onshape. |
+| `insert_test_coupon.dxf` | A 40 × 12 strip with the insert hole drawn at Ø3.7, 3.8, 3.9, 4.0 and 4.1. The notch count under each hole is 1–5, smallest first. |
 
-## What every cut does
+## The opening
 
-| Cut | How many, where | Size | What it does |
+- It is a Ø120 circle (the V7 opening's core), with a r 10 lobe and a straight 20 mm neck at
+  each of the three module positions. Each module's duct drops its pill through its lobe.
+- Where there is no module, the edge is just the circle, with no notches.
+- Every corner is rounded. The smallest radius anywhere on the opening is 5 mm, so there are no
+  sharp notches for a crack to start from.
+- The lobes are unchanged. The rounded necks take out 75 mm² more than the V7 opening did.
+- Every hole is 10.3 mm or more from the opening and 11.3 mm or more from the rim.
+
+## Holes
+
+| Hole | Where | Drawn | What it does |
 | --- | --- | --- | --- |
-| Outer circle | Ø226 | | The deck outline. It sits on the shell's top ring. |
-| Central opening | about 145 × 145, with three r 10 lobes at r 72 (back, back-left, back-right) | | Each module's duct drops its pill through its lobe into the chute below. The three front lobes are filled because there are no front modules. Do not make this opening smaller: the lobes line up with the duct exits. |
-| **A** shell screws | 6, at r 100, every 60°: (±100, 0), (±50, ±86.6) | Ø3.4 | M3 screws from above, down into the heat-set inserts in the shell's top ring (Ø4.6 holes at the same 6 points). They hold the deck on the enclosure. The printed deck counterbores these Ø7.8 so the heads sit flush; on a cut plate the heads stand proud, which is fine because nothing sits over them. |
-| **B** module ear screws | 2 per module, 6 in all: module 1 (±39, 82), module 2 (−90.5, 7.2) and (−51.5, 74.8), module 6 (51.5, 74.8) and (90.5, 7.2) | Ø2.5 tap M3 (or Ø3.4) | Each module's stand has two ears. One M3 × 10 goes down through each ear into this hole. These are the only screws that hold a module, and you drive them from above. On the printed deck they are Ø4 heat-set insert pockets. |
-| **C** V7 stand holes | 2 per module, 6 in all: module 1 (−24, 72) and (22, 72), module 2 (−74.4, 15.2) and (−51.4, 55.1), module 6 (50.4, 56.8) and (73.4, 16.9) | Ø3.4 | **Optional.** These are the original V7 deck's insert holes. The stand also has inserts at these points, so an M3 × 10 from **below** adds a second hold. B alone is enough; you can leave C out of the cut. |
+| **A** | 6, at r 100, every 60° | Ø3.4 | M3 screws from above into the shell top ring's inserts. They hold the deck on the enclosure. |
+| **B** | 2 per module: (±39, 82), (−90.5, 7.2), (−51.5, 74.8), (51.5, 74.8), (90.5, 7.2) | Ø3.9 | A heat-set insert, pressed in from the top. Each module stand ear takes one M3 × 10 into it from above. |
+| **C** | 2 per module: (−24, 72), (22, 72), (−74.4, 15.2), (−51.4, 55.1), (50.4, 56.8), (73.4, 16.9) | Ø3.4 | Optional. An M3 from below into the stand's own inserts. B alone holds the module. |
 
-The front three positions get no holes. The printed deck still has their unused V7 holes (Ø4 at
-(−22, −72), (24, −72), (−73.4, −16.9), (−50.4, −56.8), (51.4, −55.1), (74.4, −15.2)).
+## Heat-set inserts in acrylic
+
+- **Size:** Ø4.0 is the insert's hole. The laser kerf (about 0.1–0.15 mm on acrylic) opens a
+  drawn hole by that much, so B is drawn at Ø3.9.
+  - Cut the coupon from the same sheet first.
+  - Use the size where the insert goes in with light pressure and does not crack or spin.
+  - Change `INSERT_D` and rebuild.
+- **Length:** use **M3 × 4** inserts here (as the printed deck), not M3 × 6.
+  - The shell's top ring is directly under all six B holes.
+  - A 6 mm insert in 5 mm acrylic sticks out 1 mm below and the deck would rock on the ring.
+  - If you only have M3 × 6 inserts, cut the deck from 6 mm acrylic. The insert is then flush
+    on both faces, and the A screws need to be 1 mm longer.
+- **Pressing:** set the iron low (about 180–200 °C) and push slowly. Acrylic softens over a
+  narrow range and cracks if forced cold.

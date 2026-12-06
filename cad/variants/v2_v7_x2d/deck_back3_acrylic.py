@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Laser-cut acrylic deck for the three back modules (7 Dec).
+"""Laser-cut acrylic deck for three modules (7 Dec).
 
-    python cad/variants/v2_v7_x2d/deck_back3_acrylic.py
+    python cad/variants/v2_v7_x2d/deck_back3_acrylic.py                  # back three (90°, 150°, 30°)
+    DECK_KEEP=0,2,4 python cad/variants/v2_v7_x2d/deck_back3_acrylic.py  # 120° apart (90°, 210°, 330°)
 
 Same footprint and screw positions as the printed deck_x2d_back3, redrawn for a flat acrylic plate:
 - **Central opening**: a plain Ø120 circle (the V7 opening's r 60 core) with a r 10 lobe and a straight
@@ -16,7 +17,7 @@ Same footprint and screw positions as the printed deck_x2d_back3, redrawn for a 
 Writes laser/ (mm, 1:1): deck_back3_acrylic.dxf, deck_back3_acrylic.step (5 mm plate),
 insert_test_coupon.dxf (INSERT_TEST hole sizes), deck_back3_acrylic.png.
 """
-import importlib.util, math, sys
+import importlib.util, math, os, sys
 from pathlib import Path
 
 import cadquery as cq
@@ -29,7 +30,10 @@ s = importlib.util.spec_from_file_location("x2d", HERE / "build.py"); X = import
 sys.modules["x2d"] = X; s.loader.exec_module(X)
 OUT = HERE / "laser"
 
-KEEP = (0, 1, 5)            # module indices (MOD_ANGLES 90, 150, 30): the back three
+# module indices into MOD_ANGLES [90, 150, 210, 270, 330, 30]. Default: the back three (90, 150, 30).
+# DECK_KEEP=0,2,4 gives three modules 120° apart (90, 210, 330).
+KEEP = tuple(int(i) for i in os.environ.get("DECK_KEEP", "0,1,5").split(","))
+NAME = {(0, 1, 5): "deck_back3_acrylic", (0, 2, 4): "deck_120_acrylic"}.get(KEEP, "deck_" + "".join(map(str, KEEP)) + "_acrylic")
 OUTER_R = 113.0
 CORE_R = 60.0               # V7 opening core
 LOBE_R, NECK_W = 10.0, 20.0
@@ -134,7 +138,7 @@ def picture(op, path):
     for lab, x, y, d in holes():
         ax.add_patch(plt.Circle((x, y), 2.6, color=col[lab]))
         ax.annotate(f"{lab} ({x:.1f}, {y:.1f})", (x, y), textcoords="offset points", xytext=(0, 8), ha="center", fontsize=7)
-    for k, n in {0: "module 1", 1: "module 2", 5: "module 6"}.items():
+    for k, n in {k: f"module {k + 1} ({X.m.MOD_ANGLES[k]}°)" for k in KEEP}.items():
         x, y = to_deck(k, 0, 0); ax.text(x * 0.62, y * 0.62, n, ha="center", fontsize=8, style="italic")
     ax.text(0, 0, "opening: pills fall\nthrough the lobes\nto the chute", ha="center", va="center", fontsize=9)
     ax.text(0, -100, "FRONT (screen panel)", ha="center", fontsize=9, weight="bold")
@@ -144,7 +148,7 @@ def picture(op, path):
                         ("C", "C  Ø3.4  optional: M3 from below into the module stand")]],
               loc="upper center", bbox_to_anchor=(0.5, -0.03), fontsize=8, frameon=False)
     ax.set_aspect("equal"); ax.set_xlim(-118, 118); ax.set_ylim(-118, 118); ax.grid(alpha=0.2)
-    ax.set_title("Acrylic deck, 3 back modules: top view (mm, +y = back)")
+    ax.set_title(f"{NAME}: top view (mm, +y = back)")
     fig.savefig(path, dpi=150, bbox_inches="tight")
 
 
@@ -166,10 +170,10 @@ def main():
     OUT.mkdir(exist_ok=True)
     op, hs = opening(), holes()
     checks(op, hs)
-    write_dxf(OUT / "deck_back3_acrylic.dxf", OUTER_R, op, hs)
-    cq.exporters.export(plate(op, hs), str(OUT / "deck_back3_acrylic.step"))
+    write_dxf(OUT / f"{NAME}.dxf", OUTER_R, op, hs)
+    cq.exporters.export(plate(op, hs), str(OUT / f"{NAME}.step"))
     coupon()
-    picture(op, OUT / "deck_back3_acrylic.png")
+    picture(op, OUT / f"{NAME}.png")
 
 
 if __name__ == "__main__":

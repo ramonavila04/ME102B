@@ -1,4 +1,4 @@
-# Acrylic deck for the three back modules (7 Dec)
+# Acrylic decks for three modules (7 Dec)
 
 ![Holes](deck_back3_acrylic.png)
 
@@ -13,6 +13,7 @@ positions, but the opening is redrawn for acrylic.
 | --- | --- |
 | `deck_back3_acrylic.dxf` | Cut file in mm at 1:1, top view, origin at the deck centre, +y toward the back. The opening is one closed polyline; every hole is a circle. |
 | `deck_back3_acrylic.step` | The same plate, 5 mm thick, for Onshape. |
+| `deck_120_acrylic.dxf` / `.step` / `.png` | The same plate with the three modules **120° apart**: module 1 at the back (90°), modules 3 and 5 at the front corners (210°, 330°). Build it with `DECK_KEEP=0,2,4`. |
 | `insert_test_coupon.dxf` | A 40 × 12 strip with the insert hole drawn at Ø3.7, 3.8, 3.9, 4.0 and 4.1. The notch count under each hole is 1–5, smallest first. |
 
 ## The opening
@@ -47,3 +48,17 @@ positions, but the opening is redrawn for acrylic.
     on both faces, and the A screws need to be 1 mm longer.
 - **Pressing:** set the iron low (about 180–200 °C) and push slowly. Acrylic softens over a
   narrow range and cracks if forced cold.
+
+## 120° version (`deck_120_acrylic`)
+
+- **Positions:** 90°, 210° and 330°. These are three of the V7's six module positions, so the
+  ducts, chute and shell are unchanged. The full six-module assembly has modules in these spots
+  and no clashes.
+- **Holes:** the same rules as above. B is Ø3.9 for an insert; the shell ring is under these B
+  holes too, so use M3 × 4 inserts.
+- **Holes by module:**
+  - module 1: B (±39, 82), C (−24, 72) and (22, 72);
+  - module 3: B (−90.5, −7.2) and (−51.5, −74.8), C (−73.4, −16.9) and (−50.4, −56.8);
+  - module 5: B (51.5, −74.8) and (90.5, −7.2), C (51.4, −55.1) and (74.4, −15.2).
+- **Front access:** the two front modules sit closer to the screen panel. Their ear screws are
+  still driven straight down from above.

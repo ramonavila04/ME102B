@@ -30,6 +30,11 @@ def _load(name, path):
     return mod
 
 
+import os
+# with V7_SET=beam_floor (the default) the chute carries the one beam break, so the modules get the
+# no-beam back plate. Set before the module build loads, which reads V2_BEAM once.
+if os.environ.get("V7_SET", "beam_floor") == "beam_floor":
+    os.environ.setdefault("V2_BEAM", "0")
 X = _load("x2d", HERE / "build.py")
 A = _load("v7asm", ROOT / "cad" / "variants" / "v2_v7_module" / "assemble.py")
 sys.path.insert(0, str(ROOT / "cad" / "variants" / "v2_v7_vertical"))

@@ -16,6 +16,14 @@ positions, but the opening is redrawn for acrylic.
 | `deck_120_acrylic.dxf` / `.step` / `.png` | The same plate with the three modules **120° apart**: module 1 at the back (90°), modules 3 and 5 at the front corners (210°, 330°). Build it with `DECK_KEEP=0,2,4`. |
 | `insert_test_coupon.dxf` | A 40 × 12 strip with the insert hole drawn at Ø3.7, 3.8, 3.9, 4.0 and 4.1. The notch count under each hole is 1–5, smallest first. |
 
+## Opening in Illustrator
+
+- **Use the `.svg` files.** They open at true size, as 0.01 mm red hairlines with no fill. Make
+  them again with `python laser/dxf_to_svg.py`.
+- **Illustrator reads these DXFs as inches,** which makes them 25.4 times too big. If you open a
+  DXF anyway, select everything and scale it by 3.937 %.
+- **Check:** the deck's outer circle measures 226 mm, and the coupon measures 40 × 12 mm.
+
 ## The opening
 
 - It is a Ø120 circle (the V7 opening's core), with a r 10 lobe and a straight 20 mm neck at

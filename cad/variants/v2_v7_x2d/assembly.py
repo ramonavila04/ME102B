@@ -186,8 +186,8 @@ def main():
         for n in names:
             disp.add(cq.importers.importStep(str(CHUTE_DIR / f"{n}.step")), name=f"08_{n}", color=COL["printed2"])
         if SET == "beam_floor":
-            for n in ("bracket_right_post96", "bracket_left_post96"):
-                disp.add(cq.importers.importStep(str(FLOOR_DIR / f"{n}.step")), name=f"08_{n}", color=COL["printed2"])
+            # 6 Dec: one yoke across both side posts replaces the left and right brackets
+            disp.add(cq.importers.importStep(str(CHUTE_DIR / "yoke_post96.step")), name="08_yoke_post96", color=COL["printed2"])
             for sd in ("emitter", "receiver"):
                 disp.add(cq.importers.importStep(str(CHUTE_DIR / f"ir_{sd}_adafruit2167.step")), name=f"ir_{sd}", color=COL["screw"])
                 disp.add(cq.importers.importStep(str(CHUTE_DIR / f"dowel_{sd}.step")), name=f"dowel_{sd}", color=COL["motor"])

@@ -65,9 +65,25 @@ The chute's 37° floor holds nothing (200 / 200 for iron and St John's Wort on 2
   so check the count against the weight. A miss then shows up as a pill too many by weight
   instead of an extra drop the firmware cannot see.
 
-## Brackets
+## Brackets: use the yoke (6 Dec)
 
-- `bracket_left` and `bracket_right` fit the V7 lower body's funnel posts (x ±72).
-- With the electronics floor (`cad/variants/v7_floor_elec`), whose posts moved to x ±96, print
-  that folder's `bracket_*_post96` instead.
-- `bracket_front` fits both.
+![Yoke](yoke.png)
+
+- **Why:** the separate left and right brackets each held the chute with one screw per joint,
+  and both side screws sit on one line. Every joint could pivot, so the chute rocked and swung
+  sideways (the printed one leaned right).
+- **The yoke** (`chute_yoke.py`) replaces both side brackets with **one flat part** across both
+  side posts:
+  - a cross bar screwed to both post tops (M3 from above into each post insert, as before);
+  - a saddle the chute floor rests on;
+  - two cheeks clamping the chute's side ribs, each with the existing countersunk M3 from inside
+    the trough into an M3 × 6 heat-set insert in the cheek. There is 0.2 mm clearance per side,
+    so the chute drops in from above.
+  - The chute and the front bracket are unchanged.
+- **Versions:** `yoke_post72` fits the V7 lower body's posts (x ±72). `yoke_post96` fits the
+  electronics floor (`cad/variants/v7_floor_elec`, posts at x ±96).
+- **Checks:** no overlap with the chute, deck (3.0 mm), shell, lower body, the six V2 modules
+  (7.5 mm) or the original V7 modules (6.4 mm).
+- **Printing:** print it lying on its +y face (the face toward the back of the dispenser). There
+  is no overhang, and the saddle's 37° slope faces up.
+- `bracket_left` and `bracket_right` are kept only for reference.

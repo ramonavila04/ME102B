@@ -1,5 +1,9 @@
 # St John's Wort module: print set (5 Dec)
 
+> **7 Dec:** print the motor mount from `print/motor_mount_m16_2026-12-07/` instead of
+> `07_motor_mount_FLIP_front_wall_down.stl`. The motor screws to it with 2 × M1.6 × 3, so it
+> cannot slide back along the mount.
+
 This set is for the single beam break at the funnel spout (`cad/variants/v7_funnel_beam/`), so
 the back plate has **no beam mount**. It keeps the 2 Dec heat-set stand tabs and the 6383K213
 bearing seats.

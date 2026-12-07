@@ -68,8 +68,8 @@ def canister_solid(pp):
 
 
 def screws(pp, L):
-    """Stand-ins for the M3 screws: canister (2 × M3 × 10 into inserts in the stub), mount to posts (2 × M3 × 12),
-    strap (2 × M3 × 16), stand (4 × M3 × 12). Module frame."""
+    """Stand-ins for the screws: canister (2 × M3 × 10 into inserts in the stub), mount to posts (2 × M3 × 12),
+    strap (2 × M3 × 16), gearbox face to mount (2 × M1.6 × 3), stand (4 × M3 × 12). Module frame."""
     out = []
     z0 = -pp["depth"] - b.RUN
     ztop = z0 + C.stub_l(pp) + C.EAR_H
@@ -89,6 +89,10 @@ def screws(pp, L):
         s = (cq.Workplane("XZ").workplane(offset=yh + 6).center(sx * ex, m.STRAP_Z).circle(2.75).extrude(-3)
              .union(cq.Workplane("XZ").workplane(offset=yh + 3).center(sx * ex, m.STRAP_Z).circle(1.5).extrude(-16)))
         out.append((f"screw_strap_M3x16_{'R' if sx > 0 else 'L'}", m.to_module(s.translate((0, -m.CD, L["mount_front"])))))
+        # 7 Dec: M1.6 × 3 pan head from the gear side through the mount's front wall into the gearbox face
+        s = (cq.Workplane("XY").workplane(offset=-m.FACE_POCKET_D).center(sx * m.FACE_SCREW_X, 0).circle(1.5).extrude(1.2)
+             .union(cq.Workplane("XY").workplane(offset=-m.FACE_POCKET_D - 3.0).center(sx * m.FACE_SCREW_X, 0).circle(0.75).extrude(3.0)))
+        out.append((f"screw_motor_face_M1.6x3_{'R' if sx > 0 else 'L'}", m.to_module(s.translate((0, -m.CD, L["mount_front"])))))
     xo = m.CHEEK_X + m.CHEEK_T
     for i, (x, y, z) in enumerate(m.tab_holes_local(pp)):
         sg = 1 if x > 0 else -1

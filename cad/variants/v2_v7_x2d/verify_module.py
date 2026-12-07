@@ -67,6 +67,11 @@ def screws():
         q=(cq.Workplane("XZ").workplane(offset=yh+6).center(sx*ex,m.STRAP_Z).circle(2.75).extrude(-3).union(cq.Workplane("XZ").workplane(offset=yh+3).center(sx*ex,m.STRAP_Z).circle(1.4).extrude(-16)))
         s=q if s is None else s.union(q)
     out['strap M3x16 (2)']=s.translate((0,-m.CD,L['mount_front']))
+    s=None
+    for sx in (-1,1):
+        q=(cq.Workplane("XY").workplane(offset=-m.FACE_POCKET_D).center(sx*m.FACE_SCREW_X,0).circle(1.5).extrude(1.2).union(cq.Workplane("XY").workplane(offset=-m.FACE_POCKET_D-3.0).center(sx*m.FACE_SCREW_X,0).circle(0.7).extrude(3.0)))
+        s=q if s is None else s.union(q)
+    out['motor face M1.6x3 (2)']=s.translate((0,-m.CD,L['mount_front']))
     s=None; xo=m.CHEEK_X+m.CHEEK_T
     for (x,y,zz) in m.tab_holes_local(pp):
         sg=np.sign(x); q=cq.Workplane("YZ").workplane(offset=min(sg*xo,sg*(xo-12))).center(y,zz).circle(1.4).extrude(12)

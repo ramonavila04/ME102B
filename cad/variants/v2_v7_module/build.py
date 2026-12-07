@@ -102,14 +102,25 @@ GEAR_GAP = b.BRG_FL_T + b.BRG_INNER_PROUD   # tube end to the shaft gear: the ge
                                   # clear of the rear bearing's flange, which sits on the tube end
 HUB_L, HUB_R = 7.0, 9.0           # set-screw hub behind the shaft gear
 MOTOR_GAP = 1.0                   # motor gear to the motor mount's front wall
-MOUNT_WALL = 1.5                  # motor mount front wall (the gearbox face rests on it)
+MOUNT_WALL = 3.0                  # motor mount front wall (the gearbox face rests on it). 7 Dec: 1.5 -> 3.0 so two
+                                  #   M1.6 screws can hold the gearbox face to it (heads sunk 1.6, 1.4 mm under the
+                                  #   head). The motor sits 1.5 further back: its shaft now ends flush with the motor
+                                  #   gear's front face (was 1.5 proud), so the gear still has its full 6 mm on the shaft
+FACE_SCREW_X = 4.5                # Pololu drawing: 2 × M1.6 tapped holes in the gearbox face, ±4.5 from the shaft
+                                  #   along the 12 mm side, level with the shaft
+FACE_SCREW_CLEAR_R = 0.95         # Ø1.9 through the wall (M1.6 clearance, printed)
+FACE_POCKET_R, FACE_POCKET_D = 1.8, 1.6   # head pocket on the gear side: one Ø3.6 slot over both screws and the
+                                  #   boss hole, 1.6 deep (pan or cheese head up to Ø3.2 × 1.3 sits 0.3 below the face;
+                                  #   the motor gear runs 1.0 in front of the face)
+BOSS_HOLE_R = 2.4                 # Ø4.8 for the gearbox's Ø4 × 0.7 boss (was Ø6.4: smaller leaves 1.15 mm of wall
+                                  #   between it and each screw hole)
 MOUNT_L = 12.0                    # motor mount length along the motor
 POST_XY = (17.0, None)            # motor-mount posts at local (±17, −CD)
 POST_R = 4.0                      # 2 mm of wall round the Ø4 insert hole (was 3.5: 1.5 mm)
 HOPPER_BOSS_R = 3.75              # bosses behind the plate for the hopper M3 × 6 inserts (1.75 mm wall;
 HOPPER_BOSS_H = 3.5               # R4 would touch the R40 plate edge). 3 + 3.5 mm holds the 6 mm insert
 LABEL_H, LABEL_DEPTH = 3.6, 0.6   # kit name debossed on the back plate and hopper flange
-MOTOR_LEN = 35.0                  # gearbox + motor + encoder
+MOTOR_LEN = 36.0                  # Pololu drawing, 1000:1: gearbox 12.5 + motor 15 + encoder 8 (OL max 36)
 SLEEVE_L = 24.0                   # motor channel length (grips gearbox and can)
 SLEEVE_WALL = 2.0
 EAR = 5.6                         # strap ear width: ends at x 14.0, clear of the post screws' heads (Ø5.5 at x ±17 start at 14.25;
@@ -607,14 +618,21 @@ def make_hopper(pp: dict) -> cq.Workplane:
 def make_motor_mount() -> cq.Workplane:
     """Holds the gearmotor behind the gear plane. Modelled in the local frame with its
     front wall at z=0 and the body toward −z; printed front wall down. The gearbox face
-    rests on the front wall; the U-channel is open toward −y for the strap; two ears
-    screw to the posts on the back plate (M3 × 10 into heat-set inserts)."""
+    rests on the front wall and is screwed to it (2 × M1.6 × 3 from the gear side, heads in a
+    slot pocket); the U-channel is open toward −y for the strap; two ears screw to the posts
+    on the back plate (M3 × 10 into heat-set inserts)."""
     gw, gh = b.GEARBOX
     xh, yh = gw / 2 + b.RUN, gh / 2 + b.RUN
     x_o, y_top = xh + SLEEVE_WALL, yh + SLEEVE_WALL
     blk = _box(-x_o, x_o, -yh, y_top, -MOUNT_L, 0)
     blk = blk.cut(_box(-xh, xh, -yh - 1, yh, -MOUNT_L - 1, -MOUNT_WALL))
-    blk = blk.cut(cq.Workplane("XY").workplane(offset=-MOUNT_WALL - 1).circle(3.2).extrude(MOUNT_WALL + 2))
+    blk = blk.cut(cq.Workplane("XY").workplane(offset=-MOUNT_WALL - 1).circle(BOSS_HOLE_R).extrude(MOUNT_WALL + 2))
+    # 7 Dec: 2 × M1.6 from the gear side into the gearbox face's tapped holes (Pololu drawing), so the
+    # motor cannot slide back out of the channel. Heads sit in one slot pocket, below the face.
+    blk = blk.cut(cq.Workplane("XY").workplane(offset=-MOUNT_WALL - 1)
+                  .pushPoints([(-FACE_SCREW_X, 0), (FACE_SCREW_X, 0)]).circle(FACE_SCREW_CLEAR_R).extrude(MOUNT_WALL + 2))
+    blk = blk.cut(cq.Workplane("XY").workplane(offset=-FACE_POCKET_D)
+                  .slot2D(2 * (FACE_SCREW_X + FACE_POCKET_R), 2 * FACE_POCKET_R).extrude(FACE_POCKET_D + 1))
     # mounting ears to the posts
     for sx in (-1, 1):
         blk = blk.union(_box(sx * x_o if sx > 0 else -POST_XY[0] - 4, POST_XY[0] + 4 if sx > 0 else -x_o,

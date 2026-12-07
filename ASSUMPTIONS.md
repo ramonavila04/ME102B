@@ -47,7 +47,7 @@ Items marked **MEASURE** need a team member with calipers or a bench supply.
 | --- | --- | --- | --- |
 | V1 | V7 geometry. | Funnel post, weighing tray and front panel positions are read from `cad/onshape/V7_Pill_Dispenser_Heat_Inserts.step`. No V7 part has been measured. | **MEASURE** the three funnel post positions and the tray pocket (51 × 22.8 mm) on the printed V7 before printing the chute. |
 | V2 | Printed spur-gear mesh. | Mesh stiffness 158 N·m/rad (ISO 6336 steel value scaled by E), damping ratio 0.2, efficiency 0.9, backlash 3° (worst case). None is measured. | Turn the disc by hand and read the backlash at the gear pitch circle (3° = 0.55 mm). |
-| V3 | Strap clamp. | The strap's 0.6 mm rib interference holds the gearmotor against gear reaction without a hard stop. PLA creep is not modelled. | Run 200 dispenses and check the motor has not moved along the mount. |
+| V3 | Motor held along its axis. | 7 Dec: 2 × M1.6 × 3 screw the gearbox face to the mount's 3 mm front wall (heads sunk on the gear side), so the motor cannot slide back. The strap's 0.6 mm rib still clamps it sideways. The drawing does not give the tapped holes' depth; the screws go 1.6 mm in. | Thread an M1.6 × 3 into a bare motor by hand: it should seat on its head with the output shaft still turning freely. |
 | V4 | Pill cup on the scale. | The cup (about 7 g of PLA at 100 % infill) sits on the weighing tray and is tared out. With 4 iron pills, the TAL221's load is under 10 g of its 100 g range. | Tare with the empty cup, then check the reading for one pill. |
 | V5 | Drop simulation scope. | Pills are released one at a time from a seated pocket position with random speed (0–65 mm/s), tilt and spin; parts are rigid, and the enclosure is cropped to the region pills can reach. | Drop 20 pills of each kit by hand through the printed chute and count those that miss the cup. |
 
@@ -76,9 +76,10 @@ Items marked **MEASURE** need a team member with calipers or a bench supply.
   The back plate's flange recess is Ø21.0 × 1.19 deep so the race holds the disc 0.4 mm off
   the plate with no washer.
 - Shaft 8632T139: Ø0.250" +0/−0.003, flat 0.125" wide → 5.93 mm across the flat (design 5.92).
-- Gearmotor (Pololu micro metal gearmotor, 12 CPR encoder): gearbox 12.0 × 10.0, output shaft
-  Ø3 D (2.5 across the flat) **10 mm** long (design assumed 9), overall length 32.5 mm with the
-  encoder; the encoder board is 13.6 × 13 (3 mm proud of the 10 mm body on the connector side).
+- Gearmotor (Pololu micro metal gearmotor, 12 CPR encoder; Pololu dimension drawing of 3 Apr 2024,
+  received 7 Dec): gearbox 12.0 × 10.0, **12.5 mm long for 1000:1** (9 for other ratios), output shaft
+  Ø3 D (2.5 across the flat) **10 mm** long behind a Ø4 × 0.7 boss, overall length **36 mm max** with the
+  encoder (was modelled 32.5), 2 × M1.6 tapped holes in the gearbox face at ±4.5 mm from the shaft; the encoder board is 13.6 × 13 (3 mm proud of the 10 mm body on the connector side).
   Checked in CAD: connector side up (toward the shaft) clears everything; facing the base it
   hits the stand (93 mm³). The motor gear is aligned with the shaft gear 1.5 mm short of the
   shaft end, not flush.

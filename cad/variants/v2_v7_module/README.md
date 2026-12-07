@@ -153,6 +153,7 @@ the whole V7 with six modules (50 MB, not committed).
 | 1/4" steel shaft, cut to 40 mm; file a flat 0.6 mm deep on each end | 1 |
 | R4-ZZ ball bearing, 1/4" × 5/8" × 0.196" | 2 |
 | Pololu micro metal gearmotor with encoder (as in the BOM) | 1 |
+| M1.6 × 3 screws, pan or cheese head (head up to Ø3.2 × 1.3), gearbox face to the motor mount | 2 |
 | M3 × 6 heat-set inserts, OD 5 mm | 8 (2 base, 4 hopper bosses, 2 motor posts) |
 | M3 × 12 socket screws: 2 from under the deck (the V7 ones), 4 hopper to back plate, 2 motor mount to posts, 4 cheeks to back-plate tabs | 12 |
 | M3 nuts, cheeks | 4 |
@@ -189,13 +190,13 @@ Once per dispenser, for the chute:
    play you can feel.
 5. Bolt the hopper to the front of the back plate (4 × M3 × 12, groove over the exit hole);
    glue the cover into the hopper mouth on the high side.
-6. Push the motor gear onto the gearmotor shaft (one drop of CA on the flat) until its
-   front face is flush with the end of the motor shaft: that leaves the 1 mm gap to the
-   mount and lines it up with the shaft gear. Lay the motor
-   in the motor mount, gearbox face against the front wall, fit the strap with 2 × M2 × 8
-   (its rib presses 0.6 mm into the motor, so it clamps it),
-   and screw the mount to the posts with 2 × M3 × 12. The two gears must mesh across their
-   full width; turn the disc by hand to check.
+6. Lay the motor in the motor mount, gearbox face against the front wall, and screw the face
+   to the wall with 2 × M1.6 × 3 from the gear side. The heads sit in the slot in the wall.
+   Fit the strap (its rib presses 0.6 mm into the motor). **Then** push the motor gear onto
+   the gearmotor shaft until its front face is flush with the end of the shaft: that leaves
+   the 1 mm gap to the mount and lines it up with the shaft gear. The gear covers the screw
+   heads, so it goes on last. Screw the mount to the posts with 2 × M3 × 12. The two gears
+   must mesh across their full width; turn the disc by hand to check.
 7. Bolt the cheeks to the back-plate tabs (4 × M3 × 12 and nuts) and glue them into the
    base-plate slots, square to the base.
 8. Fit the beam-break LEDs into the two holes across the duct, 8 mm behind the plate.
@@ -229,8 +230,10 @@ motor but not the encoder, and the firmware stops with ENCODER DIRECTION.
 
 - Spur gears printed in PLA at module 1.5: the 21.15 mm centre distance is nominal. The
   simulation passes with 3° of backlash, but check the mesh by hand before powering.
-- The motor is held by the strap's 0.6 mm clamp only; there is no hard stop on the gear
-  side. Check it does not creep along the mount.
+- The motor is screwed to the mount's front wall (7 Dec: 2 × M1.6 into the gearbox face's
+  tapped holes), so it cannot creep along the mount. Pololu's drawing does not give the depth
+  of those holes; the M1.6 × 3 screws go 1.6 mm in. Thread one into the bare motor by hand
+  first: it should stop on its head, and the output shaft should still turn freely.
 - Tipping: with every hopper full, the dispenser stands on its own (the centre of mass
   stays inside the base). A push of about 2 N sideways at the top of a hopper tips it;
   place it away from table edges.

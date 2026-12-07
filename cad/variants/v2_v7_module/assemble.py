@@ -56,16 +56,22 @@ def flanged_bearing(z_flange_top, toward):
 
 
 def gearmotor(L):
-    """Pololu micro metal gearmotor with 12 CPR encoder (Pololu drawing): 12 × 10 gearbox + can,
-    9 + 15 mm long, encoder board 13.6 × 13 (3 mm proud on the connector side, fitted toward the
-    shaft, +y) × 8 mm, Ø3 D output shaft 10 mm long behind a 0.7 mm Ø4 boss."""
+    """Pololu micro metal gearmotor with 12 CPR encoder, 1000:1 (Pololu drawing, 3 Apr 2024): 12 × 10
+    gearbox 12.5 long + 15 mm motor, encoder 13.6 × 13 × 8 (back connector; 3 mm proud on the
+    connector side, fitted toward the shaft, +y), 36 overall (max). Ø3 D output shaft (2.5 across
+    the flat) 10 mm from the gearbox face, behind a Ø4 × 0.7 boss. 2 × M1.6 tapped holes in the
+    face at ±4.5 (modelled 3 deep)."""
     gw, gh = b.GEARBOX
     g0 = L["gearbox_face"]
-    body = cq.Workplane("XY").workplane(offset=g0 - 24.0).center(0, -m.CD).rect(gw, gh).extrude(24.0)
-    enc = cq.Workplane("XY").workplane(offset=g0 - 32.5).center(0, -m.CD + 1.5).rect(13.6, 13.0).extrude(8.5)
+    body = cq.Workplane("XY").workplane(offset=g0 - 27.5).center(0, -m.CD).rect(gw, gh).extrude(27.5)
+    enc = cq.Workplane("XY").workplane(offset=g0 - 36.0).center(0, -m.CD + 1.5).rect(13.6, 13.0).extrude(8.5)
     boss = cyl(2.0, g0, g0 + 0.7).translate((0, -m.CD, 0))
-    shaft = cyl(b.SHAFT_D / 2, g0, g0 + 10.0).translate((0, -m.CD, 0))
-    return body.union(enc).union(boss).union(shaft)
+    shaft = (cyl(b.SHAFT_D / 2, g0, g0 + 10.0)
+             .cut(cq.Workplane("XY").workplane(offset=g0).center(0, 1.0 + 1.0).rect(4.0, 2.0).extrude(10.5))
+             .translate((0, -m.CD, 0)))
+    taps = (cq.Workplane("XY").workplane(offset=g0 - 3.0).pushPoints([(-m.FACE_SCREW_X, -m.CD), (m.FACE_SCREW_X, -m.CD)])
+            .circle(0.8).extrude(3.0))
+    return body.union(enc).union(boss).union(shaft).cut(taps)
 
 
 def module_bodies(kit: str):

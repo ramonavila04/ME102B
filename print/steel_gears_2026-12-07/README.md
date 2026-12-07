@@ -21,6 +21,7 @@ text.
 | `dxf/steel_gears_all18.dxf` | All 18 gears, 184 × 88 mm, 32 mm apart (7.9 mm webs). One row per tolerance, as in the map. |
 | `dxf/sheet_tight.dxf`, `sheet_nominal.dxf`, `sheet_loose.dxf` | One tolerance per file: 3 motor gears and 3 shaft gears. |
 | `dxf/single/{motor,shaft}_gear_{tight,nominal,loose}.dxf` | One gear per file, centred on the origin. |
+| `svg/steel_gears_all18.svg`, `svg/sheet_*.svg`, `svg/single/*.svg` | The same sheets and gears as SVG, for laser or waterjet software that takes SVG. |
 | `step/{motor,shaft}_gear_{...}.step` | The same gears as 6 mm plates, for Onshape. |
 
 **Geometry:**
@@ -29,6 +30,15 @@ text.
   the flanks are about 0.1 mm segments.
 - The round bore is a `CIRCLE`.
 - The D bore is one closed arc + flat.
+
+**SVGs:**
+
+- **Size:** `width`/`height` are in mm, and 1 unit = 1 mm. Each sheet has a 1 mm margin, so the
+  all-18 sheet is 186.1 × 89.6 mm. If your software asks for a DPI on import, check that a gear
+  comes in at Ø24.
+- **Outlines only:** no fill, 0.1 mm black stroke, no text.
+- **Arcs:** the tip and root arcs, and the D bore's arc, are true SVG arcs. The round bore is a
+  `<circle>`.
 
 ## The three tolerances
 
@@ -88,6 +98,8 @@ This was checked by turning each pair through a full tooth pitch.
   - Each file is read back, and every gear and bore is checked: closed, with the same area as
     drawn (so the arcs bulge the right way).
   - No two gears touch: the web between them is at least 7.9 mm.
+- **SVGs:** each one is rendered with cairo, with outlines filled and bores cleared. The steel
+  area matches the drawn shapes within 0.002 %. An arc drawn the wrong way shows up as about 0.5 %.
 - **STEP files:** valid solids, with volumes within 0.1 % of the DXF shapes.
 - **Mesh:** all 9 motor × shaft pairs, as in the table above.
 

@@ -20,6 +20,7 @@ Writes (all mm, $INSUNITS = 4, everything on layer CUT, no text):
   dxf/steel_gears_all18.dxf             9 motor + 9 shaft gears: rows tight / nominal / loose
   dxf/sheet_{tight,nominal,loose}.dxf   one tolerance per sheet: 3 motor + 3 shaft gears
   dxf/single/{motor,shaft}_gear_{...}.dxf   one gear per file
+  svg/...                               the same sheets and single gears as SVG (mm, outlines only)
   step/{motor,shaft}_gear_{...}.step    6 mm plates for Onshape
   gear_map.png                          which gear is where on the sheets
 and checks every pairing of a motor gear with a shaft gear at the module's centre distance.
@@ -147,11 +148,22 @@ def add_part(msp, kind, tol, cx, cy):
     if bd[0] == "circle":
         msp.add_circle((cx, cy), bd[1], dxfattribs=cut)
     else:
-        _, r, xf = bd
-        a = math.acos(xf / r)
-        yf = math.sqrt(r * r - xf * xf)
-        msp.add_lwpolyline([(cx + xf, cy + yf, math.tan((2 * math.pi - 2 * a) / 4)), (cx + xf, cy - yf, 0.0)],
-                           format="xyb", close=True, dxfattribs=cut)
+        msp.add_lwpolyline([(x + cx, y + cy, bu) for x, y, bu in d_vertices(bd)], format="xyb", close=True, dxfattribs=cut)
+
+
+def d_vertices(bd):
+    """The D bore as two polyline vertices: the arc (CCW, round the back) and the flat."""
+    _, r, xf = bd
+    a = math.acos(xf / r)
+    yf = math.sqrt(r * r - xf * xf)
+    return [(xf, yf, math.tan((2 * math.pi - 2 * a) / 4)), (xf, -yf, 0.0)]
+
+
+def bore_area(bd):
+    if bd[0] == "circle":
+        return math.pi * bd[1] ** 2
+    _, r, xf = bd
+    return math.pi * r * r - (r * r * math.acos(xf / r) - xf * math.sqrt(r * r - xf * xf))   # circle minus the cap past the flat
 
 
 def new_doc():
@@ -159,6 +171,76 @@ def new_doc():
     doc.header["$MEASUREMENT"] = 1
     doc.layers.add("CUT", color=7)
     return doc
+
+
+SVG_MARGIN = 1.0                              # mm round the sheet, so no stroke is clipped
+SVG_STROKE = 0.1
+
+
+def svg_d(verts, X, Y):
+    """Closed polyline vertices with bulges → SVG path data. Arcs are SVG arcs: y is flipped, so a
+    CCW arc (positive bulge) stays anticlockwise on screen, which is sweep-flag 0 in SVG."""
+    n = len(verts)
+    f = lambda v: f"{v:.4f}"
+    d = [f"M{f(X(verts[0][0]))} {f(Y(verts[0][1]))}"]
+    for i, (x, y, bu) in enumerate(verts):
+        x2, y2 = verts[(i + 1) % n][:2]
+        if bu:
+            sweep = 4 * math.atan(bu)
+            r = math.hypot(x2 - x, y2 - y) / (2 * math.sin(abs(sweep) / 2))
+            d.append(f"A{f(r)} {f(r)} 0 {1 if abs(sweep) > math.pi else 0} {0 if bu > 0 else 1} {f(X(x2))} {f(Y(y2))}")
+        elif i + 1 < n:
+            d.append(f"L{f(X(x2))} {f(Y(y2))}")
+    return " ".join(d) + " Z"
+
+
+def write_svg(path, cells):
+    """Outlines only, in mm (width/height in mm, 1 user unit = 1 mm), fill none, 0.1 mm black stroke.
+    Tooth outlines in <g id="outlines">, bores after them in <g id="bores">."""
+    boxes = [(teeth(TOL[tol]).bounds, cx, cy) for _, tol, cx, cy in cells]
+    x0 = min(bb[0] + cx for bb, cx, cy in boxes) - SVG_MARGIN
+    x1 = max(bb[2] + cx for bb, cx, cy in boxes) + SVG_MARGIN
+    y0 = min(bb[1] + cy for bb, cx, cy in boxes) - SVG_MARGIN
+    y1 = max(bb[3] + cy for bb, cx, cy in boxes) + SVG_MARGIN
+    W, H = x1 - x0, y1 - y0
+    outl, bores = [], []
+    for kind, tol, cx, cy in cells:
+        X, Y = (lambda x, cx=cx: x + cx - x0), (lambda y, cy=cy: y1 - (y + cy))
+        outl.append(f'<path d="{svg_d(tooth_vertices(TOL[tol]), X, Y)}"/>')
+        bd = bore(kind, TOL[tol])
+        if bd[0] == "circle":
+            bores.append(f'<circle cx="{X(0):.4f}" cy="{Y(0):.4f}" r="{bd[1]:.4f}"/>')
+        else:
+            bores.append(f'<path d="{svg_d(d_vertices(bd), X, Y)}"/>')
+    style = f'fill="none" stroke="#000000" stroke-width="{SVG_STROKE}"'
+    Path(path).write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.3f}mm" height="{H:.3f}mm" viewBox="0 0 {W:.3f} {H:.3f}">\n'
+        f'<g id="outlines" {style}>\n' + "\n".join(outl) + "\n</g>\n"
+        f'<g id="bores" {style}>\n' + "\n".join(bores) + "\n</g>\n</svg>\n")
+    return W, H
+
+
+def check_svg(path, cells, px_mm=30):
+    """Render the SVG with cairo (its own arc code), outlines filled black and bores white, and
+    compare the steel area with the drawn shapes: a flipped root or tip arc moves it ~1.4 %."""
+    import io
+
+    import cairosvg
+    import numpy as np
+    from PIL import Image
+    style = f'fill="none" stroke="#000000" stroke-width="{SVG_STROKE}"'
+    t = Path(path).read_text()
+    assert t.count(style) == 2
+    t = t.replace(f'<g id="outlines" {style}>', '<g id="outlines" fill="#000000" stroke="none">')
+    t = t.replace(f'<g id="bores" {style}>', '<g id="bores" fill="#ffffff" stroke="none">')
+    W = float(t.split('viewBox="0 0 ')[1].split()[0])
+    img = np.asarray(Image.open(io.BytesIO(cairosvg.svg2png(bytestring=t.encode(), output_width=round(W * px_mm)))).convert("RGBA"), float) / 255
+    cover = img[..., 3] * (1 - img[..., :3].mean(axis=2))
+    got = cover.sum() / px_mm ** 2
+    want = sum(teeth(TOL[tol]).area - bore_area(bore(kind, TOL[tol])) for kind, tol, _, _ in cells)
+    assert abs(got / want - 1) < 2e-3, (path, got, want)
+    return got / want - 1
 
 
 def layout(tols):
@@ -313,6 +395,7 @@ def draw_map(path):
 
 def main():
     (HERE / "dxf" / "single").mkdir(parents=True, exist_ok=True)
+    (HERE / "svg" / "single").mkdir(parents=True, exist_ok=True)
     (HERE / "step").mkdir(exist_ok=True)
 
     # the exact outline: at 0 it is the module's gear (whose polyline has a straight tip land, 0.008
@@ -344,6 +427,18 @@ def main():
             check_dxf(HERE / "dxf" / "single" / f"{kind}_gear_{tol}.dxf", [(kind, tol, 0.0, 0.0)])
             write_step(HERE / "step" / f"{kind}_gear_{tol}.step", kind, tol)
     print(f"sheet: 18 gears, smallest web between gears {gap:.2f} mm")
+
+    errs = []
+    W, H = write_svg(HERE / "svg" / "steel_gears_all18.svg", layout(list(TOL)))
+    errs.append(check_svg(HERE / "svg" / "steel_gears_all18.svg", layout(list(TOL))))
+    for tol in TOL:
+        write_svg(HERE / "svg" / f"sheet_{tol}.svg", layout([tol]))
+        errs.append(check_svg(HERE / "svg" / f"sheet_{tol}.svg", layout([tol])))
+        for kind in ("motor", "shaft"):
+            f = HERE / "svg" / "single" / f"{kind}_gear_{tol}.svg"
+            write_svg(f, [(kind, tol, 0.0, 0.0)])
+            errs.append(check_svg(f, [(kind, tol, 0.0, 0.0)], px_mm=100))
+    print(f"svg: all18 {W:.1f} x {H:.1f} mm; rendered steel area vs drawn: {min(errs):+.3%} .. {max(errs):+.3%}")
 
     print(f"mesh at CD {CD:.2f} (motor gear × shaft gear): backlash on the pitch circle, tip-root clearance")
     for tm in TOL:

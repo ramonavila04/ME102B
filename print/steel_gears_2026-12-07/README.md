@@ -88,6 +88,46 @@ This was checked by turning each pair through a full tooth pitch.
   centre. There is 5.4 mm of material from the tooth root to the bore.
 - **Deburr** the tooth edges, especially the exit side.
 
+## FabLight (Jacobs Hall) cross-check (7 Dec)
+
+From the FabLight's software manual (FabCreator) and other FabLight 4500 shops' guides. The
+Jacobs bCourses module has the shop's own approved-materials list.
+
+**The tolerances suit the FabLight.**
+
+- **Kerf:** FabCreator applies kerf compensation if you enter a value; the manual recommends
+  0.005" (0.127 mm). Its island detection puts the kerf outside the outermost contour and
+  inside the contours within it. These DXFs are drawn at the finished size, with the bores
+  inside the tooth outline, so turn kerf compensation on and add no other offset.
+- **Machine accuracy:** about ±0.002"/ft, under 0.01 mm across a 24 mm gear. The real size
+  error is how well the kerf value matches the actual kerf at your thickness. The ±0.05 mm
+  rows bracket that.
+- **If kerf compensation is left off:** every edge is cut half a kerf too far in, about
+  0.05 mm for a 0.1 mm kerf. The tight row then comes out closest to the design.
+
+**The 6 mm thickness doesn't suit the FabLight:**
+
+- FabLight 4500 sources give mild steel limits of 3/16" (4.8 mm), or 1/4" cold-rolled only.
+- Berkeley's STAR team reports 1/8" stainless as the thickest they've cut on the Jacobs
+  machine.
+- A common laser rule is that holes should be at least about the material thickness (0.8–1.0 T
+  for mild steel):
+
+| Stock | D bore Ø3.05 | Round bore Ø6.40 | Tooth space at the root, 1.76 |
+| --- | --- | --- | --- |
+| 1/4" (6.35) | 0.48 T, too small | 1.0 T, borderline | 0.28 T |
+| 3/16" (4.76) | 0.64 T, too small | 1.3 T | 0.37 T |
+| 1/8" (3.18) | 0.96 T, OK | 2.0 T | 0.55 T |
+
+The DXF and SVG are flat outlines, so they are the same at any thickness.
+
+**On the FabLight:**
+
+- Use the DXF; FabCreator imports DXF.
+- Use cold-rolled steel.
+- Put the FabCreator tabs on tooth tips (0.85 mm land) and file them flush. Never put a tab
+  on a flank or in a root.
+
 ## Checks (run by `make_gears.py`)
 
 - **Outline:**

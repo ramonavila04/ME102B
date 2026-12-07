@@ -7,8 +7,9 @@ electronics floor (or of the original V7 lower body).
 
 **No pill cup (7 Dec).** The pills drop from the lip straight into the scale's tray, and the user
 takes them from the tray. Single pills all stay in the tray, but in 4-pill doses some go over its
-front edge (see [Without the pill cup](#without-the-pill-cup-7-dec)). A tray with a fence on its
-rim is being tested for that.
+front edge (see [Without the pill cup](#without-the-pill-cup-7-dec)). **Print the fenced tray**
+(`scale_tray_fence`, print set `print/scale_tray_fence_2026-12-07/`) in place of the V7 tray: with
+it no pill was lost in any dose.
 
 ![Funnel v6](funnel_v6.png)
 
@@ -126,6 +127,35 @@ station and each other. Results in `results/v7_drop_funnel_v6_nocup_dose4/`.
 - **Touching the funnel:** two capsules stacked under the lip reach z −117.3; the lip's lowest
   edge is at −120.9.
 
+### The fenced tray (7 Dec)
+
+![Scale tray with fence](scale_tray_fence.png)
+
+`cad/variants/v2_v7_module/funnel_v6_tray.py`. It is the V7 tray (from the V7 STEP), with:
+
+- **A fence:** the rim's 2.8 mm wall carried 12 mm higher (z −108) around the front and sides,
+  in front of y −116.
+- **A back ramp:** under the lip, 32° from the floor at y −125 up to z −127 at the back wall.
+
+Same 4-pill doses, same seeds:
+
+| Pill | V7 tray, no cup | Fenced tray | With the old cup |
+| --- | --- | --- | --- |
+| St John's Wort | 33 / 40 | 38 / 40 | 37 / 40 |
+| Nature Made Iron | 38 / 40 | 40 / 40 | — |
+| Sambucol | — | 10 / 10 so far (run in progress) | — |
+
+- **No pill left the tray** and none came to rest on its rim.
+- **The fence alone** (no ramp) also gave St John's Wort 38 / 40.
+- **The 2 failures that remain:** a St John's Wort capsule comes to rest propped on another
+  capsule, with one end touching the funnel lip. The old cup had the same failure (3 / 40). In
+  these 2 doses, part of that capsule's weight goes to the funnel instead of the load cell.
+  - The lip is only 14 mm above the tray floor, less than two capsules stacked.
+  - Raising the lip would move the exit behind the tray's back wall, where a slow pill could
+    drop behind the tray.
+- **Results:** `results/v7_drop_funnel_v6_fence12_dose4/`,
+  `results/v7_drop_funnel_v6_fence_ramp_dose4/`, `results/v7_drop_funnel_v6_cup_dose4/`.
+
 ## Mount: ears and a cradle
 
 ![On the electronics floor](on_the_floor.png)
@@ -178,6 +208,8 @@ There is no overlap.
 | `cradle_post96.step`, `cradle_post72.step`, `.stl` | the cradle for each post spacing |
 | `funnel_v6_set.step` | funnel, cradle (±96), sensors, dowels and caps in place (no pill cup) |
 | `ir_*_adafruit2167`, `dowel_*`, `dowel_cap_*` | stand-ins for the checks |
+| `scale_tray_fence.step`, `.stl` | the fenced scale tray, to print instead of the V7 tray (`../funnel_v6_tray.py`) |
+| `weighed_tray_fence.stl`, `weighed_tray_ramp.stl` | the tray's additions alone; `sim.v7_drop` adds them to the weighed station |
 | `manifest.json` | print rotations |
 
 The print set is `print/funnel_v6_2026-12-07/`. The whole dispenser with this funnel, the

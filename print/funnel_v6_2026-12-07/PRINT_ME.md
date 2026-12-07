@@ -4,6 +4,8 @@ A round funnel with a tube spout. It replaces chute v5, the yoke and the front b
 the same floor. Details: `cad/variants/v2_v7_module/funnel_v6/README.md`.
 
 **No pill cup.** The pills drop straight into the scale's tray, where the user takes them out.
+**Also print the fenced scale tray** (`print/scale_tray_fence_2026-12-07/`) in place of the V7
+tray. Without its fence, pills can go over the tray's front edge when several land in a row.
 
 | File | Material | On the bed | Qty |
 | --- | --- | --- | --- |

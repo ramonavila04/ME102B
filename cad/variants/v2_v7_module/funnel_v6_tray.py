@@ -9,17 +9,22 @@ Why: with no cup the pills fall straight into the V7 scale tray. Single pills st
 wall stops at the same height and the pickup bay is open above it, so the pill is lost
 (St John's Wort 3 of 40 doses, iron 2 of 40) or comes to rest on the rim against the enclosure.
 
-What: the V7 tray (`Weighing_station`, its largest body, from cad/onshape) with a fence on its
-rim: the rim's own top face, extruded up FENCE_H, around the front and both sides (everything in
-front of FENCE_Y). A pill that runs up the ramp hits it and falls back. The tray's pocket is
-unchanged and still open from above, so the pills are picked out over the fence.
+Also: two capsules stacked under the funnel lip touched it (2 of 40 St John's Wort doses), so
+part of the weight went to the funnel instead of the load cell.
+
+What: the V7 tray (`Weighing_station`, its largest body, from cad/onshape) with
+- a fence on its rim: the rim's own top face, extruded up FENCE_H, around the front and both
+  sides (everything in front of FENCE_Y). A pill that runs up the front ramp hits it and falls
+  back. The pocket is still open from above, so the pills are picked out over the fence.
+- a ramp in the back of the pocket, under the funnel lip (RAMP_*), so no pill stays there.
 
 Writes funnel_v6/: scale_tray_fence.step/.stl (the whole tray, to print instead of the V7 one)
-and weighed_tray_fence.stl (the fence alone; sim.v7_drop adds every weighed_*.stl in CHUTE_DIR
-as part of the weighed station).
+and weighed_tray_fence.stl, weighed_tray_ramp.stl (the additions alone; sim.v7_drop adds every
+weighed_*.stl in CHUTE_DIR as part of the weighed station).
 """
 from __future__ import annotations
 
+import math
 import os
 from pathlib import Path
 
@@ -34,6 +39,14 @@ RIM_Z = -120.0                                          # the tray's rim (and th
 FENCE_H = float(os.environ.get("TRAY_FENCE_H", "12"))  # above the rim
 FENCE_Y = -116.0                                        # fence only in front of this (clear of the funnel and the enclosure at the back)
 FENCE_R = 1.0                                           # fillet on the fence's top edges
+# back ramp: the pocket floor (z −135) behind RAMP_Y0 rises to RAMP_Z1 at the tray's back (RAMP_Y1),
+# so no pill rests under the funnel lip (y −116, lowest edge z −120.9), where a second one landing
+# on it touched the lip (dose 4, St John's Wort 2 of 40). 32°: steeper than the steepest friction
+# in the sim (0.6), so pills slide off it; 8.6 mm under the lip, more than any pill is thick.
+RAMP = os.environ.get("TRAY_RAMP", "1") == "1"
+RAMP_Y0, RAMP_Y1, RAMP_Z1 = -125.0, -112.0, -127.0
+FLOOR_Z = -135.0
+RAMP_X = (-60.0, 62.0)                                  # across the whole pocket, clipped to the tray's outline
 
 
 def v7_tray():
@@ -83,13 +96,32 @@ def fence(tray):
     return f
 
 
+def ramp(tray):
+    """Wedge on the pocket floor under the lip, (y, z) = (RAMP_Y0, floor) → (RAMP_Y1, RAMP_Z1),
+    filling the pocket out to its walls: a wide wedge minus the tray leaves the piece inside the
+    pocket (kept) and pieces outside the tray's side walls (dropped)."""
+    pts = [(RAMP_Y0 - 0.8, FLOOR_Z - 0.5), (RAMP_Y0, FLOOR_Z), (RAMP_Y1, FLOOR_Z - 0.5), (RAMP_Y1, RAMP_Z1)]
+    w = cq.Workplane("YZ", origin=(RAMP_X[0], 0, 0)).polyline(pts).close().extrude(RAMP_X[1] - RAMP_X[0])
+    pieces = w.cut(cq.Workplane(obj=tray)).solids().vals()
+    inside = cq.Vector(0, RAMP_Y1 - 2.0, FLOOR_Z + 1.0)    # under the lip, in the pocket
+    keep = [p for p in pieces if p.isInside(inside)]
+    assert len(keep) == 1, [round(p.Volume()) for p in pieces]
+    return cq.Workplane(obj=keep[0])
+
+
 def main():
+    OUT.mkdir(parents=True, exist_ok=True)
     tray = v7_tray()
     fen = fence(tray)
     whole = cq.Workplane(obj=tray).union(fen)
+    if RAMP:
+        rmp = ramp(tray)
+        whole = whole.union(rmp)
+        cq.exporters.export(rmp, str(OUT / "weighed_tray_ramp.stl"), tolerance=0.02, angularTolerance=0.08)
+        print(f"ramp: {RAMP_Y0}..{RAMP_Y1}, top z {RAMP_Z1}, "
+              f"{math.degrees(math.atan2(RAMP_Z1 - FLOOR_Z, RAMP_Y1 - RAMP_Y0)):.1f}°")
     v = whole.val()
     assert v.isValid() and len(whole.solids().vals()) == 1
-    OUT.mkdir(parents=True, exist_ok=True)
     cq.exporters.export(whole, str(OUT / "scale_tray_fence.step"))
     cq.exporters.export(whole, str(OUT / "scale_tray_fence.stl"), tolerance=0.02, angularTolerance=0.08)
     cq.exporters.export(fen, str(OUT / "weighed_tray_fence.stl"), tolerance=0.02, angularTolerance=0.08)

@@ -172,6 +172,10 @@ def scene_pieces(kit):
         if USE_CUP:   # named Weighing_*: it sits on the tray and counts as the station
             out.append(("Weighing_cup", decompose_file(CHUTE_DIR / "pill_cup.stl", tol=0.1, min_cell=1.0),
                         lambda v: v))
+        # 7 Dec: weighed_*.stl in CHUTE_DIR are additions to the tray (funnel v6: the tray fence), also
+        # part of the weighed station
+        for f in sorted(CHUTE_DIR.glob("weighed_*.stl")):
+            out.append((f"Weighing_{f.stem[len('weighed_'):]}", decompose_file(f, tol=0.1, min_cell=1.0), lambda v: v))
     d = MOD_DIR / kit
     if not (d / "sim_backplate.stl").exists():
         M.build(kit)

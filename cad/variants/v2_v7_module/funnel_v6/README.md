@@ -6,8 +6,9 @@ ends on the same lip. It hangs from two ears on a new cradle across the two side
 electronics floor (or of the original V7 lower body).
 
 **No pill cup (7 Dec).** The pills drop from the lip straight into the scale's tray, and the user
-takes them from the tray. In the sim, all 90 drops (30 of each pill) came to rest on the tray
-alone, mostly at its front edge (see [Without the pill cup](#without-the-pill-cup-7-dec)).
+takes them from the tray. Single pills all stay in the tray, but in 4-pill doses some go over its
+front edge (see [Without the pill cup](#without-the-pill-cup-7-dec)). A tray with a fence on its
+rim is being tested for that.
 
 ![Funnel v6](funnel_v6.png)
 
@@ -107,6 +108,23 @@ station**, so no pill leans on the funnel and takes weight off the load cell.
   slowest pill stopped 2.5 s after release, so wait about 3 s after the last pill before reading
   the weight.
 - **The iron miss** is a tablet skipping over the beam, the same miss as in the table above.
+
+**4-pill doses** (`sim.v7_drop --dose 4`, 40 doses per pill; four pills, one after another, each
+from a random module). A dose passes when all four pills come to rest touching only the weighing
+station and each other. Results in `results/v7_drop_funnel_v6_nocup_dose4/`.
+
+| Pill | Doses that pass | Failures |
+| --- | --- | --- |
+| St John's Wort | 33 / 40 | 3 pills left the tray over the front; 2 at rest on the tray rim against the enclosure; 2 at rest on another capsule, touching the funnel lip |
+| Nature Made Iron | 38 / 40 | 2 pills left the tray over the front |
+
+- **Why they leave:** a pill that lands on an earlier one skims across it at about 0.9 m/s
+  instead of stopping on the floor. It runs up the tray's front ramp (floor z −135 up to the rim
+  at −120, y −148 to −160) and leaves at about 0.35 m/s, up to 10 mm above the rim. The
+  enclosure's front wall stops at the rim height and the pickup bay is open above it.
+- **The cup** stopped this: its front wall went up to z −95.
+- **Touching the funnel:** two capsules stacked under the lip reach z −117.3; the lip's lowest
+  edge is at −120.9.
 
 ## Mount: ears and a cradle
 

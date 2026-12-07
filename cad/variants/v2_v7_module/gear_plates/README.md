@@ -36,3 +36,7 @@ made up for PETG shrinking its holes.
 - **Deburr** the tooth edges, especially the exit side on the waterjet.
 
 Rebuild: `python cad/variants/v2_v7_module/gear_plates.py`
+
+**Steel set at three tolerances (7 Dec):** `print/steel_gears_2026-12-07/` has 9 motor gears and
+9 shaft gears, as DXFs for the waterjet. They are cut at three edge offsets (−0.05 / 0 / +0.05),
+3 of each.

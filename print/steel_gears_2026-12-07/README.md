@@ -1,5 +1,7 @@
 # Steel gears: both module gears at three tolerances (7 Dec)
 
+> **For the Jacobs FabLight, cut `../steel_gears_fablight_2026-12-07/` instead.** It is 0.125" steel with D bores on both gears and slip fits, and needs no drilling or tapping. This 6 mm set is past the FabLight's 0.188" limit; it is for a waterjet.
+
 This set has 18 gears to cut from 6 mm steel:
 
 - 9 motor gears, D bore for the gearmotor shaft;

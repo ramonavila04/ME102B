@@ -11,6 +11,16 @@ side posts of the electronics floor (or of the original V7 lower body).
 python cad/variants/v2_v7_module/funnel_v6.py
 ```
 
+## In the dispenser
+
+The whole dispenser with this funnel, the electronics floor and six St John's Wort modules
+(from `cad/variants/v2_v7_x2d/assembly/dispenser_sjw_nh_funnel_v6.step`):
+
+![Outside](assembly_outside.png)
+![Shell off](assembly_shell_off.png)
+![Under the deck](assembly_under_deck.png)
+![One module, exploded](module_exploded.png)
+
 ## Why this shape
 
 - **The look:** a round bowl and a straight handle, instead of the flat 37° slide.

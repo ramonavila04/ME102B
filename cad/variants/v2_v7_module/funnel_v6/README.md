@@ -61,9 +61,20 @@ The whole dispenser with this funnel, the electronics floor and six St John's Wo
 - **Pads:** the v5 pads, on the tube's side walls. Each has:
   - a Ø8.6 × 1.3 pocket for the lens ring;
   - a Ø3.6 hole through the wall for the LED;
-  - a 2.5 mm socket for the Ø2.3 × 13.5 wood dowel, held by a push-on cap.
-- **Fitting the sensors:** the same steps as v5 (see `../chute_v5_beam/README.md`). The emitter
-  goes on the left pad, the receiver on the right, with the leads pointing up the slope.
+  - a Ø2.4 × 2.5 blind socket, 10 mm up the slope from the lens, for the pin.
+- **Pin:** a printed headed pin from `print/beam_pins_2026-12-07/`. The shank goes through the
+  sensor's own Ø2.4 hole into the socket, and the head clamps the sensor to the pad. The wood
+  dowel (Ø2.3 × 13.5) with a push-on cap does the same job.
+
+![How the beam break mounts](beam_mount.png)
+
+**Fitting the sensors** (the same steps as v5, `../chute_v5_beam/README.md`):
+
+1. Lay the sensor on its pad, lens ring into the Ø8.6 pocket, leads pointing up the slope.
+   The emitter goes on the left pad and the receiver on the right.
+2. Push a pin through the sensor's hole into the pad's socket until the head seats.
+3. The LED now looks across the tube through the Ø3.6 hole. The beam is 3 mm above the floor,
+   36 mm up from the lip.
 
 ## Simulated drops
 

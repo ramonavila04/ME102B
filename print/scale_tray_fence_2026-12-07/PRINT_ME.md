@@ -38,7 +38,7 @@ passes when every pill comes to rest touching only the tray and the other pills.
 | --- | --- | --- | --- |
 | St John's Wort | 33 / 40 (3 pills lost) | 38 / 40, no pill lost | 37 / 40 |
 | Nature Made Iron | 38 / 40 (2 pills lost) | 40 / 40 | — |
-| Sambucol | — | 10 / 10 so far (run in progress) | — |
+| Sambucol | — | 40 / 40 | — |
 
 - **The 2 St John's Wort failures:** a capsule comes to rest propped on another, with one end
   touching the funnel lip. No pill is lost, but part of that capsule's weight goes to the

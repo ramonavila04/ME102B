@@ -143,7 +143,7 @@ Same 4-pill doses, same seeds:
 | --- | --- | --- | --- |
 | St John's Wort | 33 / 40 | 38 / 40 | 37 / 40 |
 | Nature Made Iron | 38 / 40 | 40 / 40 | — |
-| Sambucol | — | 10 / 10 so far (run in progress) | — |
+| Sambucol | — | 40 / 40 | — |
 
 - **No pill left the tray** and none came to rest on its rim.
 - **The fence alone** (no ramp) also gave St John's Wort 38 / 40.

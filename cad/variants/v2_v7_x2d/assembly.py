@@ -193,7 +193,7 @@ def main():
             continue
         disp.add(s, name="v7_" + n.replace(" ", "_"), color=grey)
     if CHUTE and SET == "funnel_v6":   # enclosure frame, as funnel_v6.py writes them
-        for n in ("funnel", "pill_cup", "cradle_post96"):
+        for n in ("funnel", "cradle_post96"):   # 7 Dec: no pill cup, the pills fall into the scale's tray
             disp.add(cq.importers.importStep(str(CHUTE_DIR / f"{n}.step")), name=f"08_{n}", color=COL["printed2"])
         for sd in ("emitter", "receiver"):
             disp.add(cq.importers.importStep(str(CHUTE_DIR / f"ir_{sd}_adafruit2167.step")), name=f"ir_{sd}", color=COL["screw"])

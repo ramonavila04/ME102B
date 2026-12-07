@@ -50,7 +50,9 @@ def _one(a):
     data.qvel[jd:jd + 3] = v * E.MM
     mujoco.mj_forward(model, data)
     T, P, Rm, rest = [], [], [], None
-    while data.time < 2.5:
+    t_max = 2.5 if D.USE_CUP else 4.0     # no cup: allow the pill to settle on the bare tray
+    at_rest = False
+    while data.time < t_max:
         mujoco.mj_step(model, data)
         p = data.xpos[pid] / E.MM
         if p[1] < -40:
@@ -59,11 +61,16 @@ def _one(a):
         if sp < D.REST_SPEED and data.time > 0.2:
             rest = data.time if rest is None else rest
             if data.time - rest > 0.3:
+                at_rest = True
                 break
         else:
             rest = None
+    touch = sorted({(mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM,
+                                       c.geom2 if model.geom_bodyid[c.geom1] == pid else c.geom1) or "?").split("__")[0]
+                    for c in data.contact[:data.ncon]})
     np.savez_compressed(f"{out}/{kit}_{seed}.npz", t=np.array(T), p=np.array(P), R=np.array(Rm),
-                        dims=[pill.length, pill.width, pill.thickness], module=k + 1, mu=[mu_part, mu_pill])
+                        dims=[pill.length, pill.width, pill.thickness], module=k + 1, mu=[mu_part, mu_pill],
+                        at_rest=at_rest, touch=np.array(touch), cup=D.USE_CUP)
     np.save(f"{out}/{kit}_{seed}_mesh.npy", np.asarray(pill.mesh(16).vertices))
     return kit, seed, len(T)
 
@@ -120,13 +127,24 @@ def judge(t, blk, max_b, rearm, merge):
 
 def score(d, s_list, h_list):
     from scipy.spatial import ConvexHull
-    res, end = {}, {}
+    res, end, rest_xy, nocup = {}, {}, {}, False
     for f in sorted(glob.glob(f"{d}/*.npz")):
         kit = os.path.basename(f).rsplit("_", 1)[0]
         tr = np.load(f)
         pe = tr["p"][-1] if len(tr["t"]) else np.zeros(3)
-        ok_end = bool(len(tr["t"]) and -143 < pe[1] < -114.5 and pe[2] < -110 and abs(pe[0]) < 25)
-        end.setdefault(kit, []).append(ok_end or f"{os.path.basename(f)} ends at {np.round(pe, 1).tolist()}")
+        if "cup" in tr and not bool(tr["cup"]):
+            nocup = True
+            if len(tr["t"]):
+                rest_xy.setdefault(kit, []).append(pe[:2])
+            # 7 Dec, no cup: at rest on the scale's tray and touching nothing else (a pill leaning on
+            # the funnel would take weight off the load cell)
+            touch = [str(x) for x in tr["touch"]]
+            ok_end = bool(len(tr["t"]) and tr["at_rest"] and touch and all(x.startswith("Weighing") for x in touch))
+            why = f"at rest {bool(tr['at_rest'])}, touching {touch}"
+        else:
+            ok_end = bool(len(tr["t"]) and -143 < pe[1] < -114.5 and pe[2] < -110 and abs(pe[0]) < 25)
+            why = ""
+        end.setdefault(kit, []).append(ok_end or f"{os.path.basename(f)} ends at {np.round(pe, 1).tolist()} {why}")
         if not len(tr["t"]):
             continue
         eq = ConvexHull(np.load(f[:-4] + "_mesh.npy")).equations
@@ -138,11 +156,15 @@ def score(d, s_list, h_list):
                     o = judge(tr["t"], bl, *args)
                     r[key][o] = r[key].get(o, 0) + 1
     kits = sorted(end)
-    print("ends in the cup:", ", ".join(f"{k} {sum(v is True for v in end[k])}/{len(end[k])}" for k in kits))
+    print("ends at rest on the scale only:" if nocup else "ends in the cup:", ", ".join(f"{k} {sum(v is True for v in end[k])}/{len(end[k])}" for k in kits))
     for k in kits:
         for v in end[k]:
             if v is not True:
                 print("  ", v)
+    for k in sorted(rest_xy):
+        a = np.array(rest_xy[k])
+        print(f"   {k} rests at x {a[:, 0].min():.0f}..{a[:, 0].max():.0f}, y {a[:, 1].min():.0f}..{a[:, 1].max():.0f}"
+              f" (median {np.median(a[:, 0]):.0f}, {np.median(a[:, 1]):.0f})")
     print("beam | " + " | ".join(f"{k} (as is / hold-off)" for k in kits))
     for s in s_list:
         for h in h_list:

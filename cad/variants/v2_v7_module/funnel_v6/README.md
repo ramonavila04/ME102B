@@ -2,8 +2,12 @@
 
 Replaces chute v5 (the 37° slide). A round bowl under the deck narrows into a rounded tube, like
 a ping-pong paddle and its handle. The tube carries the same Adafruit 2167 beam break as v5 and
-ends on the same lip over the pill cup. It hangs from two ears on a new cradle across the two
-side posts of the electronics floor (or of the original V7 lower body).
+ends on the same lip. It hangs from two ears on a new cradle across the two side posts of the
+electronics floor (or of the original V7 lower body).
+
+**No pill cup (7 Dec).** The pills drop from the lip straight into the scale's tray, and the user
+takes them from the tray. In the sim, all 90 drops (30 of each pill) came to rest on the tray
+alone, mostly at its front edge (see [Without the pill cup](#without-the-pill-cup-7-dec)).
 
 ![Funnel v6](funnel_v6.png)
 
@@ -39,7 +43,7 @@ The whole dispenser with this funnel, the electronics floor and six St John's Wo
 | Bowl | ruled from the rim down to the throat, 70 mm up the slope from the lip |
 | Tube | 26 × 12.5 inside, 2.4 mm walls. Corner radii: 2 at the floor, 5 at the roof. |
 | Tube roof | closed from 32 mm up the slope to the throat; an open U below that, where the front panel leaves no room |
-| Lip | the v5 lip: square end over the pill cup at y −116 |
+| Lip | the v5 lip: square end at y −116, over the back of the scale tray's pocket. It is 14 mm above the tray floor and 9.6 mm above the ledge in the tray's back wall. |
 | Overall | 104 × 153 × 114 mm; 51 cm³ (about 63 g PLA) |
 
 - **The roof is 12.5 mm over the floor**, as the v5 hood. Iron tablets skip, so the roof keeps
@@ -62,6 +66,8 @@ The whole dispenser with this funnel, the electronics floor and six St John's Wo
 ## Simulated drops
 
 `sim.v7_drop` with this funnel, scored with the firmware's beam rules (`sim.v7_funnel_beam`).
+These 110 drops per pill were run with the v5 pill cup in the tray. The beam is above the lip, so
+taking the cup out does not change the counts; the next section has the runs without it.
 
 | Pill | Ends in the cup | Counted, firmware as is | v5 chute, as is |
 | --- | --- | --- | --- |
@@ -78,6 +84,29 @@ The whole dispenser with this funnel, the electronics floor and six St John's Wo
   none were counted twice even without it.
 - **Timing:** a pill reaches the beam 0.30–0.83 s after the pocket releases it (median 0.45 s).
   The firmware waits 2 s (`NUDGE_WAIT_MS`).
+
+### Without the pill cup (7 Dec)
+
+30 new drops per pill, with the cup removed (`sim.v7_funnel_beam` now leaves it out for this
+funnel). A drop passes only if the pill comes to rest **touching nothing but the weighing
+station**, so no pill leans on the funnel and takes weight off the load cell.
+
+| Pill | At rest on the tray alone | Where it stops (median) | At rest after release (median, max) | Counted, as is |
+| --- | --- | --- | --- | --- |
+| Nature Made Iron | 30 / 30 | x −39..43, y −144..−119 (2, −135) | 1.8 s, 2.5 s | 29 / 30 |
+| Sambucol | 30 / 30 | x −34..42, y −144..−127 (−1, −138) | 1.2 s, 2.0 s | 30 / 30 |
+| St John's Wort | 30 / 30 | x −15..21, y −143..−126 (1, −138) | 1.0 s, 1.4 s | 30 / 30 |
+
+- **No pill bounced out** of the tray, and none stopped under the lip.
+- **Reaching the pills:** the tray's pocket runs from y −143 (front) to −114. The front panel
+  covers it from y −132 back, but its bottom is 47 mm above the tray floor.
+  - Most pills stop in the front 11 mm, in front of the panel.
+  - Under the panel: iron 11 of 30, Sambucol 4, St John's Wort 4. Iron tablets slide furthest;
+    3 stopped 18–24 mm in from the front edge.
+- **Settling:** the medians are about the same as with the cup (iron 1.8 s either way). The
+  slowest pill stopped 2.5 s after release, so wait about 3 s after the last pill before reading
+  the weight.
+- **The iron miss** is a tablet skipping over the beam, the same miss as in the table above.
 
 ## Mount: ears and a cradle
 
@@ -108,7 +137,7 @@ There is no overlap.
 
 | Part | Closest neighbour |
 | --- | --- |
-| Funnel | pill cup 0.6 mm (as v5), deck 1.5 mm, front panel 2.9 mm, shell 4.0 mm |
+| Funnel | deck 1.5 mm, front panel 2.9 mm, shell 4.0 mm, scale tray 9.6 mm (the ledge under the lip) |
 | Cradle | rests on the post tops; deck 8.8 mm, V2 modules 11.0 mm |
 | Sensors and caps | 7.6 mm or more from anything but the funnel |
 
@@ -129,9 +158,8 @@ There is no overlap.
 | --- | --- |
 | `funnel.step`, `.stl` | the funnel |
 | `cradle_post96.step`, `cradle_post72.step`, `.stl` | the cradle for each post spacing |
-| `funnel_v6_set.step` | funnel, cradle (±96), pill cup, sensors, dowels and caps in place |
+| `funnel_v6_set.step` | funnel, cradle (±96), sensors, dowels and caps in place (no pill cup) |
 | `ir_*_adafruit2167`, `dowel_*`, `dowel_cap_*` | stand-ins for the checks |
-| `pill_cup.*` | the v5 pill cup, unchanged |
 | `manifest.json` | print rotations |
 
 The print set is `print/funnel_v6_2026-12-07/`. The whole dispenser with this funnel, the
@@ -148,6 +176,9 @@ python cad/variants/v2_v7_module/funnel_v6.py
 ```bash
 WORKERS=4 python -m sim.v7_funnel_beam record /tmp/ftraj iron_nm70,sambucol_s70,sjw_nh 30
 ```
+
+This runs without the cup, because this folder has none. `V7_CUP=1` with the v5 cup's STL
+copied here reproduces the first table.
 
 ```bash
 python -m sim.v7_funnel_beam score /tmp/ftraj 36 3

@@ -67,7 +67,9 @@ OUT = ROOT / "results" / "v7_drop"
 CHUTE_DIR = MOD_DIR / os.environ.get("CHUTE_DIR", "chute")
 # parts in CHUTE_DIR with --chute (7 Dec: CHUTE_DIR=funnel_v6 CHUTE_PARTS=funnel for the round funnel)
 CHUTE_PARTS = os.environ.get("CHUTE_PARTS", "chute,bracket_right,bracket_left,bracket_front").split(",")
-USE_CUP = os.environ.get("V7_CUP", "1") == "1"   # with --chute: the pill cup in the tray (weighed)
+# with --chute: the pill cup in the tray (weighed), when CHUTE_DIR has one. 7 Dec: funnel v6 has
+# none, its pills fall straight into the scale's tray (V7_CUP=0 forces that for any chute)
+USE_CUP = os.environ.get("V7_CUP", "1" if (CHUTE_DIR / "pill_cup.stl").exists() else "0") == "1"
 USE_CHUTE = False    # --chute: the replacement chute (cad/variants/v2_v7_module/chute.py) instead of the V7 funnel
 
 

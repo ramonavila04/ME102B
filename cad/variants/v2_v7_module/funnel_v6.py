@@ -3,8 +3,12 @@
 
     python cad/variants/v2_v7_module/funnel_v6.py
 
-Replaces chute v5 (the 37° slide). Same lip over the pill cup, same 37° floor line, same beam-break
-sensors and pads, same electronics floor (posts at x ±96) or V7 lower body (x ±72).
+Replaces chute v5 (the 37° slide). Same lip, same 37° floor line, same beam-break sensors and pads,
+same electronics floor (posts at x ±96) or V7 lower body (x ±72).
+
+No pill cup (7 Dec): the pills drop from the lip straight into the scale's tray, so the user picks
+them out of the tray (sim.v7_funnel_beam with the cup off: every pill comes to rest on the tray
+alone, at its front).
 
 Shape
 - **Bowl:** a round rim RIM_R under the deck, with straight-line walls from every point on the
@@ -235,7 +239,7 @@ def _box_sxn(s0, s1, x0, x1, n0, n1):
 
 
 def lip_trim():
-    """Vertical cut at the lip (as v5): nothing of the funnel overhangs the cup."""
+    """Vertical cut at the lip (as v5): nothing of the funnel overhangs the tray's front part."""
     return cq.Workplane("XY").box(400, 100, 300, centered=(True, False, True)).translate((0, CH.LIP_Y - 100, -60))
 
 
@@ -364,7 +368,7 @@ def funnel_body(pads=True, with_ears=True):
     if with_ears:
         body = ears(body)
     body = body.cut(lip_trim()).cut(CH._keepout())
-    # lip: the floor's underside ends square to the floor at s 0 (as v5), 1.5 mm over the cup's back wall
+    # lip: the floor's underside ends square to the floor at s 0 (as v5), over the back of the tray's pocket
     body = body.cut(_box_sxn(S_END - 1, 0.0, -40, 40, -10, 0.0))
     return body
 
@@ -373,7 +377,6 @@ def main():
     """Writes funnel_v6/: the funnel, the cradles, beam-break stand-ins, the set as one STEP, and a
     manifest with print orientations."""
     import json
-    import shutil
     OUT.mkdir(parents=True, exist_ok=True)
     fun = funnel_body()
     parts = {"funnel": (fun, [-CH.FLOOR_DEG, 0, 0], "floor down; tree supports from the build plate only"),
@@ -393,14 +396,13 @@ def main():
     for n, shape in stand.items():   # not printed except the caps (same as chute v5's)
         cq.exporters.export(shape, str(OUT / f"{n}.stl"), tolerance=0.02, angularTolerance=0.08)
         cq.exporters.export(shape, str(OUT / f"{n}.step"))
-    shutil.copy(HERE / "chute_v5_beam" / "pill_cup.step", OUT / "pill_cup.step")
-    shutil.copy(HERE / "chute_v5_beam" / "pill_cup.stl", OUT / "pill_cup.stl")
+    for f in ("pill_cup.step", "pill_cup.stl"):   # 7 Dec: no cup with this funnel (the sim keys off this file)
+        (OUT / f).unlink(missing_ok=True)
     # the set in the enclosure frame, for Onshape: insert at the origin of the V7 housing
     asm = cq.Assembly(name="funnel_v6_set")
     blue, pink, dark = cq.Color(0.55, 0.75, 0.95), cq.Color(0.95, 0.55, 0.65), cq.Color(0.15, 0.15, 0.15)
     asm.add(fun, name="funnel", color=blue)
     asm.add(parts["cradle_post96"][0], name="cradle_post96", color=pink)
-    asm.add(cq.importers.importStep(str(OUT / "pill_cup.step")), name="pill_cup", color=blue)
     for n, shape in stand.items():
         asm.add(shape, name=n, color=dark if n.startswith("ir_") else pink)
     asm.save(str(OUT / "funnel_v6_set.step"))

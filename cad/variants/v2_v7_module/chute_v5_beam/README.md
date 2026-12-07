@@ -1,5 +1,8 @@
 # Chute v5: the V7 funnel replacement with one beam break (5 Dec)
 
+> **7 Dec: superseded by funnel v6** (`../funnel_v6/README.md`): a round funnel with a tube spout,
+> the same beam break and lip, on a cradle across the same posts.
+
 The 2 Dec jam-free chute (v4: 37° floor, three brackets on the V7 funnel posts, tall pill cup)
 plus one Adafruit 2167 pair across it, 24 mm up the slope from the lip. One sensor counts the
 pills from all six modules, as the prototype firmware's common chute counter expects.

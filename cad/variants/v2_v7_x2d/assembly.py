@@ -33,7 +33,7 @@ def _load(name, path):
 import os
 # with V7_SET=beam_floor (the default) the chute carries the one beam break, so the modules get the
 # no-beam back plate. Set before the module build loads, which reads V2_BEAM once.
-if os.environ.get("V7_SET", "beam_floor") == "beam_floor":
+if os.environ.get("V7_SET", "beam_floor") in ("beam_floor", "funnel_v6"):
     os.environ.setdefault("V2_BEAM", "0")
 X = _load("x2d", HERE / "build.py")
 A = _load("v7asm", ROOT / "cad" / "variants" / "v2_v7_module" / "assemble.py")
@@ -46,8 +46,11 @@ CHUTE = True    # the dispenser assembly uses the jam-free chute set instead of 
 import os
 # 5 Dec: V7_SET=beam_floor -> chute v5 with the beam break and the electronics floor
 # (cad/variants/v7_floor_elec), written as dispenser_<kit>_beam_floor.step
+# 7 Dec: V7_SET=funnel_v6 -> the round funnel (cad/variants/v2_v7_module/funnel_v6.py) with the beam
+# break, on its cradle on the same electronics floor, written as dispenser_<kit>_funnel_v6.step
 SET = os.environ.get("V7_SET", "beam_floor")
-CHUTE_DIR = ROOT / "cad" / "variants" / "v2_v7_module" / ("chute_v5_beam" if SET == "beam_floor" else "chute_v4")
+FLOOR_SETS = ("beam_floor", "funnel_v6")
+CHUTE_DIR = ROOT / "cad" / "variants" / "v2_v7_module" / {"beam_floor": "chute_v5_beam", "funnel_v6": "funnel_v6"}.get(SET, "chute_v4")
 FLOOR_DIR = ROOT / "cad" / "variants" / "v7_floor_elec" / "parts"
 
 COL = {"printed": cq.Color(0.95, 0.55, 0.65), "printed2": cq.Color(0.55, 0.75, 0.95),
@@ -164,15 +167,15 @@ def main():
     comp = cq.Compound.makeCompound([s.val() for _, s, _ in parts])
     cq.exporters.export(cq.Workplane(obj=comp), str(OUT / f"module_{kit}.stl"), tolerance=0.05, angularTolerance=0.1)
     print("module:", len(parts), "parts")
-    tag = "_beam_floor" if SET == "beam_floor" else ""
+    tag = f"_{SET}" if SET in FLOOR_SETS else ""
     disp = cq.Assembly(name=f"dispenser_{kit}{tag}")
     grey = cq.Color(0.9, 0.9, 0.9)
     for n, s in A.v7_parts():
         if CHUTE and n.startswith("Funnel") and not n.startswith("Funnel_mounts"):
             continue          # replaced by the jam-free chute set below
-        if SET == "beam_floor" and n.startswith("Funnel_mounts"):
+        if SET in FLOOR_SETS and n.startswith("Funnel_mounts"):
             continue          # the V7 funnel's mounts: not used with the chute
-        if SET == "beam_floor" and n == "Enclosure":
+        if SET in FLOOR_SETS and n == "Enclosure":
             deck, shell, _, small = X.Ly.v7_enclosure_pieces()
             disp.add(cq.Workplane(obj=deck), name="v7_deck", color=grey)
             disp.add(cq.Workplane(obj=shell), name="v7_shell", color=grey)
@@ -185,7 +188,14 @@ def main():
                          color=cq.Color(0.95, 0.95, 0.9) if "board" in nm else cq.Color(0.2, 0.3, 0.35))
             continue
         disp.add(s, name="v7_" + n.replace(" ", "_"), color=grey)
-    if CHUTE:   # enclosure frame, as cad/variants/v2_v7_module/chute.py writes them
+    if CHUTE and SET == "funnel_v6":   # enclosure frame, as funnel_v6.py writes them
+        for n in ("funnel", "pill_cup", "cradle_post96"):
+            disp.add(cq.importers.importStep(str(CHUTE_DIR / f"{n}.step")), name=f"08_{n}", color=COL["printed2"])
+        for sd in ("emitter", "receiver"):
+            disp.add(cq.importers.importStep(str(CHUTE_DIR / f"ir_{sd}_adafruit2167.step")), name=f"ir_{sd}", color=COL["screw"])
+            disp.add(cq.importers.importStep(str(CHUTE_DIR / f"dowel_{sd}.step")), name=f"dowel_{sd}", color=COL["motor"])
+            disp.add(cq.importers.importStep(str(CHUTE_DIR / f"dowel_cap_{sd}.step")), name=f"07_dowel_cap_{sd}", color=COL["printed"])
+    elif CHUTE:   # enclosure frame, as cad/variants/v2_v7_module/chute.py writes them
         names = ["chute", "bracket_front", "pill_cup"]
         names += [] if SET == "beam_floor" else ["bracket_right", "bracket_left"]
         for n in names:

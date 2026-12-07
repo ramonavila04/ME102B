@@ -1,0 +1,144 @@
+# Funnel v6 "paddle": a round funnel with a tube spout and the beam break (7 Dec)
+
+Replaces chute v5 (the 37° slide). A round bowl under the deck narrows into a rounded tube, like
+a ping-pong paddle and its handle. The tube carries the same Adafruit 2167 beam break as v5 and
+ends on the same lip over the pill cup. It hangs from two ears on a new cradle across the two
+side posts of the electronics floor (or of the original V7 lower body).
+
+![Funnel v6](funnel_v6.png)
+
+```bash
+python cad/variants/v2_v7_module/funnel_v6.py
+```
+
+## Why this shape
+
+- **The look:** a round bowl and a straight handle, instead of the flat 37° slide.
+- **It holds no pills:**
+  - Every wall line runs straight from the rim down to the throat. The back line is the old
+    chute's 37° floor; every other line is steeper.
+  - The original V7 funnel's bowl falls only about 23°, which held 24 of 60 St John's Wort.
+- **It catches every module:** in `sim.v7_drop`, the pills from all six modules cross the rim
+  height within 16 mm of its centre. The rim is Ø96 inside.
+
+## Shape
+
+| Part | Size |
+| --- | --- |
+| Rim | Ø96 inside, round, 1.5 mm under the deck (z −6.5). Its back point lies on the 37° floor line. |
+| Bowl | ruled from the rim down to the throat, 70 mm up the slope from the lip |
+| Tube | 26 × 12.5 inside, 2.4 mm walls. Corner radii: 2 at the floor, 5 at the roof. |
+| Tube roof | closed from 32 mm up the slope to the throat; an open U below that, where the front panel leaves no room |
+| Lip | the v5 lip: square end over the pill cup at y −116 |
+| Overall | 104 × 153 × 114 mm; 51 cm³ (about 63 g PLA) |
+
+- **The roof is 12.5 mm over the floor**, as the v5 hood. Iron tablets skip, so the roof keeps
+  them low before the beam. 12.5 mm clears every pill's diagonal; 9.5 mm wedged Sambucol on edge.
+- **Below the roof**, the open U's wall tops follow one straight line just under the front panel.
+
+## Beam break
+
+![Mount and beam](mount_and_beam.png)
+
+- **Position:** 36 mm up the slope from the lip (under the roof, 4 mm past its lower end), 3 mm
+  above the floor. 3 mm is below the thinnest pill sliding flat (Sambucol, 4.2 mm).
+- **Pads:** the v5 pads, on the tube's side walls. Each has:
+  - a Ø8.6 × 1.3 pocket for the lens ring;
+  - a Ø3.6 hole through the wall for the LED;
+  - a 2.5 mm socket for the Ø2.3 × 13.5 wood dowel, held by a push-on cap.
+- **Fitting the sensors:** the same steps as v5 (see `../chute_v5_beam/README.md`). The emitter
+  goes on the left pad, the receiver on the right, with the leads pointing up the slope.
+
+## Simulated drops
+
+`sim.v7_drop` with this funnel, scored with the firmware's beam rules (`sim.v7_funnel_beam`).
+
+| Pill | Ends in the cup | Counted, firmware as is | v5 chute, as is |
+| --- | --- | --- | --- |
+| Nature Made Iron | 110 / 110 | 105 / 110 (77 / 80 + 28 / 30) | 55 / 60 |
+| Sambucol | 110 / 110 | 110 / 110 | 59 / 60 |
+| St John's Wort | 110 / 110 | 110 / 110 | 56 / 60 |
+
+- 80 drops per pill for the beam position sweep, then 30 more per pill on the final part.
+- **The misses** are iron tablets that skip over the beam. Across the sweep (32–44 mm up the
+  slope, 2.5–3.5 mm high) iron misses ran from 1 to 8 of 80, and 1 to 3 near this position.
+  No low beam sees every skipping tablet; check the count against the scale's weight, as on v5.
+- **The recommended firmware change** (150 ms hold-off, 1 s maximum block, see the v5 README)
+  gives the same counts here. On v5 it fixed St John's Wort capsules counted twice; in this tube
+  none were counted twice even without it.
+- **Timing:** a pill reaches the beam 0.30–0.83 s after the pocket releases it (median 0.45 s).
+  The firmware waits 2 s (`NUDGE_WAIT_MS`).
+
+## Mount: ears and a cradle
+
+![On the electronics floor](on_the_floor.png)
+
+- **Ears:** two ears level with the rim, at the side posts' line (y 16), 92 mm apart. Each has a
+  countersunk M3 hole (Ø3.4, head Ø6.6). The ear tops are flush with the rim, so nothing comes
+  closer to the deck.
+- **Cradle:** one flat part, 10 mm thick, in the posts' plane:
+  - a bar on both side post tops, with one M3 × 16 from above into each post's insert (as the old
+    brackets and the yoke);
+  - two uprights up to the ears, each with an M3 × 6 heat-set insert in its top (Ø4.2 × 7 hole);
+  - 45° gussets on the outside, between each upright and the bar.
+- **Screws:** one M3 × 10 countersunk through each ear into its insert.
+- **Versions:**
+  - `cradle_post96` fits the electronics floor (`cad/variants/v7_floor_elec`, posts at x ±96).
+  - `cradle_post72` fits the original V7 lower body (posts at x ±72).
+- **Why it does not sway** (the problem with the separate brackets):
+  - Each ear is clamped flat on its upright, so neither joint can pivot.
+  - The cradle is one plate, stiff in its own plane, so the funnel cannot lean sideways.
+  - The funnel (63 g) hangs 56 mm in front of the ears, a 0.035 N·m load on two clamped joints.
+- **Not used:** the front post, the front bracket, the yoke and chute v5.
+
+## Clearances
+
+Checked against every part of the V7 scene, on the electronics floor and on the V7 lower body.
+There is no overlap.
+
+| Part | Closest neighbour |
+| --- | --- |
+| Funnel | pill cup 0.6 mm (as v5), deck 1.5 mm, front panel 2.9 mm, shell 4.0 mm |
+| Cradle | rests on the post tops; deck 8.8 mm, V2 modules 11.0 mm |
+| Sensors and caps | 7.6 mm or more from anything but the funnel |
+
+## Printing
+
+![Print orientation](print_orientation.png)
+
+- **Funnel:** floor down (rotate −37° about x).
+  - Use **tree supports from the build plate only**. They hold the bowl's outside; none touch the
+    inside.
+  - The only overhang over the part itself is the tube roof, which bridges 26 mm.
+  - Opaque PLA, so the beam is not lit through the walls.
+- **Cradle:** on its +y face (rotate −90° about x). No overhang and no supports.
+
+## Files
+
+| File | What |
+| --- | --- |
+| `funnel.step`, `.stl` | the funnel |
+| `cradle_post96.step`, `cradle_post72.step`, `.stl` | the cradle for each post spacing |
+| `funnel_v6_set.step` | funnel, cradle (±96), pill cup, sensors, dowels and caps in place |
+| `ir_*_adafruit2167`, `dowel_*`, `dowel_cap_*` | stand-ins for the checks |
+| `pill_cup.*` | the v5 pill cup, unchanged |
+| `manifest.json` | print rotations |
+
+The print set is `print/funnel_v6_2026-12-07/`. The whole dispenser with this funnel, the
+electronics floor and six St John's Wort modules is
+`cad/variants/v2_v7_x2d/assembly/dispenser_sjw_nh_funnel_v6.step`
+(`V7_SET=funnel_v6 python cad/variants/v2_v7_x2d/assembly.py sjw_nh`).
+
+## Rebuild and re-check
+
+```bash
+python cad/variants/v2_v7_module/funnel_v6.py
+```
+
+```bash
+WORKERS=4 python -m sim.v7_funnel_beam record /tmp/ftraj iron_nm70,sambucol_s70,sjw_nh 30
+```
+
+```bash
+python -m sim.v7_funnel_beam score /tmp/ftraj 36 3
+```

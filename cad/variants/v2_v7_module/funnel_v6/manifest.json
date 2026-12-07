@@ -1,0 +1,41 @@
+{
+  "variant": "v2_v7_module",
+  "pill": "funnel_v6",
+  "beam_s": 36.0,
+  "beam_h": 3.0,
+  "parts": [
+    {
+      "name": "funnel",
+      "stl": "funnel.stl",
+      "step": "funnel.step",
+      "print_rotation": [
+        -37.0,
+        0,
+        0
+      ],
+      "bed": "floor down; tree supports from the build plate only"
+    },
+    {
+      "name": "cradle_post96",
+      "stl": "cradle_post96.stl",
+      "step": "cradle_post96.step",
+      "print_rotation": [
+        -90,
+        0,
+        0
+      ],
+      "bed": "on its +y (back) face"
+    },
+    {
+      "name": "cradle_post72",
+      "stl": "cradle_post72.stl",
+      "step": "cradle_post72.step",
+      "print_rotation": [
+        -90,
+        0,
+        0
+      ],
+      "bed": "on its +y (back) face"
+    }
+  ]
+}

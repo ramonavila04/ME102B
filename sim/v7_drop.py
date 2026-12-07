@@ -65,7 +65,8 @@ REST_SPEED = 3.0     # mm/s
 REST_TIME = 0.3      # s below REST_SPEED = at rest
 OUT = ROOT / "results" / "v7_drop"
 CHUTE_DIR = MOD_DIR / os.environ.get("CHUTE_DIR", "chute")
-CHUTE_PARTS = ["chute", "bracket_right", "bracket_left", "bracket_front"]
+# parts in CHUTE_DIR with --chute (7 Dec: CHUTE_DIR=funnel_v6 CHUTE_PARTS=funnel for the round funnel)
+CHUTE_PARTS = os.environ.get("CHUTE_PARTS", "chute,bracket_right,bracket_left,bracket_front").split(",")
 USE_CUP = os.environ.get("V7_CUP", "1") == "1"   # with --chute: the pill cup in the tray (weighed)
 USE_CHUTE = False    # --chute: the replacement chute (cad/variants/v2_v7_module/chute.py) instead of the V7 funnel
 

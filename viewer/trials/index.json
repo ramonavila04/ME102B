@@ -1,53 +1,16 @@
 [
  {
-  "file": "dose_sjw_nh_5000.json",
-  "variant": "Funnel v6 + fenced tray (4-pill dose)",
-  "pill": "sjw_nh",
-  "seed": 5000,
+  "file": "chain_back3.json",
+  "variant": "3 modules dispensing (back three (modules 1, 2, 6))",
+  "pill": "St John's Wort + Nature Made Iron + Sambucol",
+  "seed": 1000,
   "outcomes": [
+   "ok",
+   "ok",
    "ok",
    "ok",
    "ok",
    "ok"
-  ],
-  "jam_site": null
- },
- {
-  "file": "dose_iron_nm70_5000.json",
-  "variant": "Funnel v6 + fenced tray (4-pill dose)",
-  "pill": "iron_nm70",
-  "seed": 5000,
-  "outcomes": [
-   "ok",
-   "ok",
-   "ok",
-   "ok"
-  ],
-  "jam_site": null
- },
- {
-  "file": "dose_sambucol_s70_5000.json",
-  "variant": "Funnel v6 + fenced tray (4-pill dose)",
-  "pill": "sambucol_s70",
-  "seed": 5000,
-  "outcomes": [
-   "ok",
-   "ok",
-   "ok",
-   "ok"
-  ],
-  "jam_site": null
- },
- {
-  "file": "dose_sjw_nh_5025.json",
-  "variant": "Funnel v6 + fenced tray (4-pill dose)",
-  "pill": "sjw_nh",
-  "seed": 5025,
-  "outcomes": [
-   "ok",
-   "ok",
-   "ok",
-   "touching"
   ],
   "jam_site": null
  },

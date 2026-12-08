@@ -237,35 +237,62 @@ def compose(mods, drop, layout, seed):
             pm = s.mesh(16)
             meshes.append(dict(v=np.round(pm.vertices, 3).reshape(-1).tolist(), f=pm.faces.reshape(-1).tolist()))
     handed = {(r["m"], r["e"]["pill"]): j for j, r in enumerate(drop["rel"])}
+    # module sims are sampled at 60 fps on their own clock: interpolate them to the dose clock.
+    # A dispensed pill's series ends with its exact state at the hand-over, so the module part of
+    # its track runs right up to where the funnel sim takes it.
     mod_t = [np.array([f[0] for f in md["frames"]]) for md in mods]
-    out, jumps = [], []
-    last_pose = {}
+    mod_q = [np.array([f[1] for f in md["frames"]]) for md in mods]
+    series = {}
+    for m, md in enumerate(mods):
+        ex = {e["pill"]: e for e in md["exits"]}
+        for i in range(len(md["samples"])):
+            ts, P, Q = [], [], []
+            for f in md["frames"]:
+                if f[2][i] is not None and (i not in ex or f[0] < ex[i]["t"]):
+                    ts.append(f[0]); P.append(f[2][i][:3]); Q.append(f[2][i][3:])
+            if i in ex:
+                ts.append(ex[i]["t"]); P.append(ex[i]["pos_mm"]); Q.append(ex[i]["quat"])
+            series[(m, i)] = (np.array(ts), np.array(P, float), np.array(Q, float))
+
+    def module_pose(m, i, tm):
+        ts, P, Q = series[(m, i)]
+        if not len(ts):
+            return None
+        a_ = int(np.clip(np.searchsorted(ts, tm, side="right") - 1, 0, len(ts) - 1))
+        b_ = min(a_ + 1, len(ts) - 1)
+        w = 0.0 if b_ == a_ else float(np.clip((tm - ts[a_]) / (ts[b_] - ts[a_]), 0, 1))
+        q1 = Q[b_] if Q[a_] @ Q[b_] >= 0 else -Q[b_]
+        q = (1 - w) * Q[a_] + w * q1
+        pe, qe = to_enclosure(mods[m]["k"], (1 - w) * P[a_] + w * P[b_], q / np.linalg.norm(q))
+        return [round(float(x), 3) for x in pe] + [round(float(x), 4) for x in qe]
+
+    out = []
     for f in drop["frames"]:
         t = f[0]
-        angles, poses = [], []
-        fr_m = []
+        angles, tms = [], []
         for m, md in enumerate(mods):
             t0 = md["cmd_t0"][0]
             tm = t0 if drop["start"][m] is None else min(max(t - drop["start"][m] + t0, t0), mod_t[m][-1])
-            # the module frame at or just before tm: one after it can already show the pill counted
-            fr_m.append(md["frames"][int(np.clip(np.searchsorted(mod_t[m], tm, side="right") - 1, 0, len(mod_t[m]) - 1))])
-            angles.append(round(fr_m[m][1], 5))
+            tms.append(tm)
+            angles.append(round(float(np.interp(tm, mod_t[m], mod_q[m])), 5))
+        poses = []
         for m, i in tracks:
             j = handed.get((m, i))
             if j is not None and drop["t_rel"][j] is not None and t >= drop["t_rel"][j]:
-                p = f[1][j]
+                poses.append(f[1][j])
             else:
-                pm = fr_m[m][2][i]
-                if pm is None:
-                    p = last_pose.get((m, i))     # counted a frame before the hand-over: hold
-                else:
-                    pe, qe = to_enclosure(mods[m]["k"], pm[:3], pm[3:])
-                    p = [round(float(x), 3) for x in pe] + [round(float(x), 4) for x in qe]
-            if j is not None and p is not None and (m, i) in last_pose and last_pose[(m, i)] is not None:
-                jumps.append(float(np.linalg.norm(np.array(p[:3]) - np.array(last_pose[(m, i)][:3]))))
-            last_pose[(m, i)] = p
-            poses.append(p)
+                poses.append(module_pose(m, i, tms[m]))
         out.append([t, angles, poses])
+    # hand-over check: in the frame where a dispensed pill changes sim, its step should match its
+    # neighbours' (it is falling, so steps grow steadily); a frame of lag would add up to 10 mm
+    T = np.array([f[0] for f in out])
+    jumps = []
+    for (m, i), j in handed.items():
+        tr = tracks.index((m, i))
+        kh = int(np.searchsorted(T, drop["t_rel"][j]))
+        a3 = np.array([out[k][2][tr][:3] for k in range(kh - 2, kh + 2)])
+        st = np.linalg.norm(np.diff(a3, axis=0), axis=1)       # steps into kh-1, kh (the hand-over), kh+1
+        jumps.append(float(st[1] - (st[0] + st[2]) / 2))
     parts = RV.display_parts(mods[0]["kit"], with_modules=False)
     parts.append(dict(name="deck", body="ghost", **RV._mesh_json(deck_mesh(layout), 1.5)))
     joints = []
@@ -310,7 +337,7 @@ def compose(mods, drop, layout, seed):
     lo, hi = pts.min(0), pts.max(0)
     c = (lo + hi) / 2
     s = float(np.linalg.norm(hi - lo))
-    view = dict(target=np.round(c, 1).tolist(), eye=np.round(c + np.array([0.45, -1.45, 0.6]) * s * 0.72, 1).tolist())
+    view = dict(target=np.round(c, 1).tolist(), eye=np.round(c + np.array([0.45, -1.45, 0.6]) * s * 0.86, 1).tolist())
     mods_txt = "; ".join(f"{md['k'] + 1}: {SHORT[md['kit']]}" for md in mods)
     data = dict(
         variant=f"chain_{layout}", variant_name="Three modules dispensing a dose",
@@ -325,7 +352,7 @@ def compose(mods, drop, layout, seed):
               ["Dose result", "pass" if drop["outcome"] == "ok" else f"fail: {drop['outcome']} {drop['where'] or ''}"]],
         cycles=cycles, joint=joints[0], joints=joints, parts=parts, pill_mesh=meshes[0], pill_meshes=meshes,
         view=view, frames=out)
-    return data, max(jumps) if jumps else 0.0
+    return data, max((abs(x) for x in jumps), default=0.0)
 
 
 def deck_mesh(layout):
@@ -365,10 +392,10 @@ def main():
     print(f"funnel sim: {drop['outcome']} {drop['where'] or ''}, {drop['t_end']} s of dose; "
           f"releases {[round(x, 2) for x in drop['t_rel'] if x is not None]}, touching {drop['touching']}", flush=True)
     data, jump = compose(mods, drop, a.layout, a.seed)
-    # the hand-over is continuous: no dispensed pill moves further in one 1/60 s frame than
-    # a pill falling at 2 m/s would (the duct exit speed is about 0.6 m/s)
-    print(f"largest frame-to-frame step of a dispensed pill: {jump:.2f} mm", flush=True)
-    assert jump < 2000 / 60, jump
+    # the hand-over is continuous: the step in the hand-over frame is the mean of the steps
+    # either side (a frame of lag would show as up to 10 mm at the duct exit speed)
+    print(f"hand-over: largest step off its neighbours' mean {jump:.2f} mm", flush=True)
+    assert jump < 2.0, jump
     RV.OUT.mkdir(parents=True, exist_ok=True)
     path = RV.OUT / f"chain_{a.layout}.json"
     path.write_text(json.dumps(data, separators=(",", ":")))

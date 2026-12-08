@@ -33,9 +33,9 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
-import math
 import multiprocessing as mp
 import os
+import pickle
 import sys
 import time
 from pathlib import Path
@@ -65,6 +65,9 @@ CMDS = 2             # dispense commands per module
 LEAD = 0.4           # s of stillness before the first command
 TAIL = 0.6           # s kept after the last pill is at rest
 OUT_RESULTS = ROOT / "results"
+CACHE = ROOT / "sim" / ".cache"                       # the sims' output, so --recompose redraws without rerunning
+X2D = ROOT / "cad" / "variants" / "v2_v7_x2d"
+DECKS = {"back3": X2D / "parts" / "deck_x2d_back3.stl", "120": X2D / "laser" / "deck_120_acrylic.step"}
 
 
 # ------------------------------------------------------------------ 1. module sims
@@ -244,7 +247,8 @@ def compose(mods, drop, layout, seed):
         for m, md in enumerate(mods):
             t0 = md["cmd_t0"][0]
             tm = t0 if drop["start"][m] is None else min(max(t - drop["start"][m] + t0, t0), mod_t[m][-1])
-            fr_m.append(md["frames"][int(np.clip(np.searchsorted(mod_t[m], tm), 0, len(mod_t[m]) - 1))])
+            # the module frame at or just before tm: one after it can already show the pill counted
+            fr_m.append(md["frames"][int(np.clip(np.searchsorted(mod_t[m], tm, side="right") - 1, 0, len(mod_t[m]) - 1))])
             angles.append(round(fr_m[m][1], 5))
         for m, i in tracks:
             j = handed.get((m, i))
@@ -263,18 +267,26 @@ def compose(mods, drop, layout, seed):
             poses.append(p)
         out.append([t, angles, poses])
     parts = RV.display_parts(mods[0]["kit"], with_modules=False)
+    parts.append(dict(name="deck", body="ghost", **RV._mesh_json(deck_mesh(layout), 1.5)))
     joints = []
     for m, md in enumerate(mods):
         k = md["k"]
         R = _rot(k)[0]
         joints.append(dict(type="hinge", axis=np.round(R @ np.asarray(md["joint"]["axis"]), 6).tolist(),
                            pos=np.round(to_enclosure(k, md["joint"]["pos"]), 3).tolist(), crank_r=None))
-        for p in md["parts"]:
-            mesh = trimesh.load(p["stl"], force="mesh")
-            mesh.vertices = to_enclosure(k, mesh.vertices)
-            body = "rotor" if p["body"] == "rotor" else ("fixed" if p["name"] == "backplate" else "ghost")
-            parts.append(dict(name=f"m{k + 1}_{p['name']}", body=body, joint=m,
-                              **RV._mesh_json(mesh, 0.6 if body == "rotor" else 1.0)))
+        disc = trimesh.load(next(p["stl"] for p in md["parts"] if p["body"] == "rotor"), force="mesh")
+        dv = D.world_to_module(disc.vertices)
+        db = np.array([dv.min(0), dv.max(0)])          # the disc's box in the module frame
+        disc.vertices = D.module_to_enclosure(dv, k)
+        parts.append(dict(name=f"m{k + 1}_disc", body="rotor", joint=m, **RV._mesh_json(disc, 0.6)))
+        # the rest of the module as built (stand, motor, gears, back plate, canister): the
+        # assembly STL, module frame, less its disc (the same solid as the sim's, drawn turning)
+        comps = trimesh.load(X2D / "assembly" / f"module_{md['kit']}.stl", force="mesh").split(only_watertight=False)
+        keep = [c for c in comps if np.abs(c.bounds - db).max() > 0.05]
+        assert len(keep) == len(comps) - 1, "assembly disc not found"
+        rest = trimesh.util.concatenate(keep)
+        rest.vertices = D.module_to_enclosure(rest.vertices, k)
+        parts.append(dict(name=f"m{k + 1}_module", body="ghost", **RV._mesh_json(rest, 1.2)))
     cycles = []
     for j, r in enumerate(drop["rel"]):
         md = mods[r["m"]]
@@ -291,12 +303,14 @@ def compose(mods, drop, layout, seed):
         cycles.append(dict(outcome=oc, count=1, steps=steps, start_s=round(st, 4), duration_s=round(drop["t_rel"][j] - st, 3),
                            label=f"Module {md['k'] + 1}, {SHORT[md['kit']]}, pill {c + 1}", detail=det,
                            jam_site=None, jam_pos_mm=None))
-    pts = np.array([p[:3] for f in out for p in f[2] if p], float)
-    lo, hi = pts.min(0) - 20, pts.max(0) + 20
+    # frame the modules (to the canister tops) and the tray, seen from the front: the back
+    # modules' discs face the middle
+    pts = np.concatenate([np.asarray(p["v"]).reshape(-1, 3) for p in parts
+                          if p["name"].startswith("m") or p["name"].startswith("Weighing")])
+    lo, hi = pts.min(0), pts.max(0)
     c = (lo + hi) / 2
-    c[2] = lo[2] + 0.45 * (hi[2] - lo[2])
     s = float(np.linalg.norm(hi - lo))
-    view = dict(target=np.round(c, 1).tolist(), eye=np.round(c + np.array([0.95, -1.3, 0.75]) * s * 0.78, 1).tolist())
+    view = dict(target=np.round(c, 1).tolist(), eye=np.round(c + np.array([0.45, -1.45, 0.6]) * s * 0.72, 1).tolist())
     mods_txt = "; ".join(f"{md['k'] + 1}: {SHORT[md['kit']]}" for md in mods)
     data = dict(
         variant=f"chain_{layout}", variant_name="Three modules dispensing a dose",
@@ -314,22 +328,42 @@ def compose(mods, drop, layout, seed):
     return data, max(jumps) if jumps else 0.0
 
 
+def deck_mesh(layout):
+    """The deck the modules stand on, enclosure frame, top face at z 0."""
+    f = DECKS[layout]
+    if f.suffix == ".step":
+        import cadquery as cq
+        stl = CACHE / f"{f.stem}.stl"
+        if not stl.exists():
+            CACHE.mkdir(parents=True, exist_ok=True)
+            cq.exporters.export(cq.importers.importStep(str(f)), str(stl), tolerance=0.1, angularTolerance=0.2)
+        m = trimesh.load(stl, force="mesh")
+        m.apply_translation([0, 0, -m.bounds[1][2]])
+        return m
+    return trimesh.load(f, force="mesh")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--layout", choices=sorted(LAYOUTS), default="back3")
     ap.add_argument("--seed", type=int, default=1000, help="first module seed, and the funnel sim's seed")
+    ap.add_argument("--recompose", action="store_true", help="redraw the replay from the last run's saved sims")
     a = ap.parse_args()
     ks = LAYOUTS[a.layout]
-    print(f"module sims ({VARIANT}, fill {FILL}, {CMDS} commands each):", flush=True)
-    with mp.get_context("fork").Pool(len(KITS)) as pool:
-        mods = pool.map(module_trial, [(kit, a.seed) for kit in KITS])
-    for md, k in zip(mods, ks):
-        md["k"] = k
-    t = time.time()
-    drop = run_drop(mods, a.seed)
-    print(f"funnel sim: {drop['outcome']} {drop['where'] or ''}, {drop['t_end']} s of dose "
-          f"({time.time() - t:.0f} s); releases {[round(x, 2) for x in drop['t_rel'] if x is not None]}, "
-          f"touching {drop['touching']}", flush=True)
+    cache = CACHE / f"v7_chain_{a.layout}_{a.seed}.pkl"
+    if a.recompose:
+        mods, drop = pickle.loads(cache.read_bytes())
+    else:
+        print(f"module sims ({VARIANT}, fill {FILL}, {CMDS} commands each):", flush=True)
+        with mp.get_context("fork").Pool(len(KITS)) as pool:
+            mods = pool.map(module_trial, [(kit, a.seed) for kit in KITS])
+        for md, k in zip(mods, ks):
+            md["k"] = k
+        drop = run_drop(mods, a.seed)
+        CACHE.mkdir(parents=True, exist_ok=True)
+        cache.write_bytes(pickle.dumps((mods, drop)))
+    print(f"funnel sim: {drop['outcome']} {drop['where'] or ''}, {drop['t_end']} s of dose; "
+          f"releases {[round(x, 2) for x in drop['t_rel'] if x is not None]}, touching {drop['touching']}", flush=True)
     data, jump = compose(mods, drop, a.layout, a.seed)
     # the hand-over is continuous: no dispensed pill moves further in one 1/60 s frame than
     # a pill falling at 2 m/s would (the duct exit speed is about 0.6 m/s)

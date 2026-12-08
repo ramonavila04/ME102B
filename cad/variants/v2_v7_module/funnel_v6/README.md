@@ -167,6 +167,40 @@ Same 4-pill doses, same seeds:
 - **Results:** `results/v7_drop_funnel_v6_fence12_dose4/`,
   `results/v7_drop_funnel_v6_fence_ramp_dose4/`, `results/v7_drop_funnel_v6_cup_dose4/`.
 
+### Three modules dispensing a dose (8 Dec)
+
+`python -m sim.v7_chain` (3-D replay in `viewer/`). This is the build as it stands: three
+vertical-canister modules on the back-three deck (modules 1, 2 and 6), one pill type each, and
+funnel v6 on the fenced tray.
+
+- **Two sims joined at the end of the duct:**
+  - Each module runs its own campaign sim (`v2_v7_vertical`): 10 pills in the canister, then two
+    dispense commands as the firmware runs them, with the disc indexing until the exit test
+    sees a pill.
+  - The engine saves each pill's position, orientation and velocity as it leaves the duct.
+  - The pill then carries on from that state in the funnel sim. That sim has only these three
+    modules' exit regions.
+- **The dose:** module 1, then module 2, then module 6, two pills each. Each module starts once
+  the pills before it are at rest.
+
+| Module | Pill | Index steps per command | Out of the duct after the command |
+| --- | --- | --- | --- |
+| 1 | St John's Wort | 2, 1 | 6.2 s, 2.5 s (the capsule kit indexes at 5 rpm) |
+| 2 | Nature Made Iron | 3, 1 | 2.5 s, 0.5 s |
+| 6 | Sambucol | 6, 1 (it rocks after 4 empty pockets) | 7.0 s, 0.4 s |
+
+- **Result:** all six pills reach the tray 0.3–0.6 s after leaving the duct. They come to rest on
+  the tray touching only it and each other. The dose takes 27 s.
+- **The hand-over is continuous:** each pill's step per frame carries straight on across it.
+- **One run, not a campaign:** this shows the parts working together. The pass rates are the
+  module campaigns' and the 40-dose table above.
+- **Not modelled:**
+  - the funnel can't push back on a module;
+  - in the funnel sim, the discs stay fixed at their index position. The pill is already past
+    them, at the end of the duct, when it is handed over.
+- `--layout 120` runs modules 1, 3 and 5, 120° apart. Results are in
+  `results/v7_chain_<layout>.json`.
+
 ## Mount: ears and a cradle
 
 ![On the electronics floor](on_the_floor.png)

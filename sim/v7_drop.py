@@ -333,11 +333,16 @@ def _follow(model, data, kit, seed, k, pill, mu_part, mu_pill, tilt, v_tan, reco
 DOSE_GAP_MAX = 4.0    # s allowed per pill before the next is released anyway
 
 
-def run_dose(kit, seed, n):
+def run_dose(kit, seed, n, record=False):
     """n pills, one after another, each from a random module, the next released when the last
     is at rest (as the firmware dispenses a dose). Passes when every pill ends at rest on the
     station or on other pills, and no pill touches anything but the station and other pills:
-    a pill leaning on the chute would take weight off the load cell."""
+    a pill leaning on the chute would take weight off the load cell.
+
+    record=True only adds replay data for viewer/ (sim/record_dose_viewer.py): `frames` at 60 fps
+    as [t, 0, [[x, y, z, qw, qx, qy, qz] per released pill, None for a pill not yet released]],
+    each pill's release and rest times, its shape and what it touches at the end. The physics
+    and the outcome are the same either way."""
     rng = np.random.default_rng(seed)
     mu_part, mu_pill = rng.uniform(0.2, 0.6), rng.uniform(0.2, 0.6)
     draws = []
@@ -362,6 +367,25 @@ def run_dose(kit, seed, n):
         park(i)
     released = []
     outcome, where = "ok", None
+    rec = dict(frames=[], released_s=[], rest_s=[], next=0.0) if record else None
+
+    def snap():
+        if data.time < rec["next"]:
+            return
+        rec["frames"].append([round(data.time, 4), 0, [
+            [round(float(x), 3) for x in data.xpos[pid[j]] / E.MM] + [round(float(x), 4) for x in data.xquat[pid[j]]]
+            if j in released else None for j in range(n)]])
+        while rec["next"] <= data.time:
+            rec["next"] += 1 / 60
+
+    def out(res, touch=None):
+        if record:
+            res.update(frames=rec["frames"], released_s=rec["released_s"], rest_s=rec["rest_s"],
+                       mu_part=round(mu_part, 3), mu_pill=round(mu_pill, 3),
+                       modules=[d_["k"] + 1 for d_ in draws], pills=[d_["pill"] for d_ in draws],
+                       touching=touch)
+        return res
+
     for i, d in enumerate(draws):
         pos, R_p, v = release_state(kit, d["k"], d["pill"], d["tilt"], d["spin"], d["az"], d["v_tan"])
         data.qpos[jq[i]:jq[i] + 3] = pos * E.MM
@@ -370,12 +394,16 @@ def run_dose(kit, seed, n):
         data.qvel[jd[i]:jd[i] + 3] = v * E.MM
         released.append(i)
         t0, rest_since = data.time, None
+        if record:
+            rec["released_s"].append(round(t0, 4))
         while data.time - t0 < DOSE_GAP_MAX:
             for j in range(i + 1, n):
                 park(j)
             mujoco.mj_step(model, data)
             if not np.isfinite(data.qpos).all():
-                return dict(kit=kit, seed=seed, n=n, outcome="unstable", where=None)
+                return out(dict(kit=kit, seed=seed, n=n, outcome="unstable", where=None))
+            if record:
+                snap()
             sp = max(np.linalg.norm(data.qvel[jd[j]:jd[j] + 3]) / E.MM for j in released)
             if sp < REST_SPEED and data.time - t0 > 0.2:
                 rest_since = rest_since if rest_since is not None else data.time
@@ -383,26 +411,31 @@ def run_dose(kit, seed, n):
                     break
             else:
                 rest_since = None
+        if record:
+            rec["rest_s"].append(round(data.time, 4))
         for j in released:
             p = data.xpos[pid[j]] / E.MM
             if p[2] < -170 or abs(p[0]) > 130 or abs(p[1]) > 180:
-                return dict(kit=kit, seed=seed, n=n, outcome="escaped", where=f"pill {j + 1}",
-                            modules=[d_["k"] + 1 for d_ in draws])
+                return out(dict(kit=kit, seed=seed, n=n, outcome="escaped", where=f"pill {j + 1}",
+                                modules=[d_["k"] + 1 for d_ in draws]))
     mujoco.mj_forward(model, data)
     bad = set()
+    touch = [set() for _ in range(n)]
     for c in data.contact[:data.ncon]:
         for a_, b2 in ((c.geom1, c.geom2), (c.geom2, c.geom1)):
             if model.geom_bodyid[a_] in pid and b2 not in station and b2 not in pill_geoms:
-                bad.add((mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, b2) or "?").split("__")[0])
+                nm = (mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, b2) or "?").split("__")[0]
+                bad.add(nm)
+                touch[pid.index(model.geom_bodyid[a_])].add(nm)
     moving = max(np.linalg.norm(data.qvel[jd[j]:jd[j] + 3]) / E.MM for j in range(n)) >= REST_SPEED
     if bad:
         outcome, where = "touching", ", ".join(sorted(bad))
     elif moving:
         outcome = "moving"
-    return dict(kit=kit, seed=seed, n=n, outcome=outcome, where=where, mu_part=round(mu_part, 3),
-                mu_pill=round(mu_pill, 3), modules=[d["k"] + 1 for d in draws],
-                rest_pos=[[round(float(x), 1) for x in data.xpos[b_] / E.MM] for b_ in pid],
-                t_end=round(data.time, 3))
+    return out(dict(kit=kit, seed=seed, n=n, outcome=outcome, where=where, mu_part=round(mu_part, 3),
+                    mu_pill=round(mu_pill, 3), modules=[d["k"] + 1 for d in draws],
+                    rest_pos=[[round(float(x), 1) for x in data.xpos[b_] / E.MM] for b_ in pid],
+                    t_end=round(data.time, 3)), [sorted(s) for s in touch])
 
 
 def _one(a):

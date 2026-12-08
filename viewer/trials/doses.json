@@ -1,0 +1,37 @@
+{
+ "source": "results/v7_drop_funnel_v6_fence_ramp_dose4",
+ "rows": [
+  {
+   "pill": "iron_nm70",
+   "label": "Nature Made Iron 8.1 x 5.0, open notch 70% deep",
+   "doses": 40,
+   "passed": 40,
+   "failures": []
+  },
+  {
+   "pill": "sambucol_s70",
+   "label": "Sambucol tablet, open notch 70% deep (10 x 4.2)",
+   "doses": 40,
+   "passed": 40,
+   "failures": []
+  },
+  {
+   "pill": "sjw_nh",
+   "label": "St John's Wort capsule, leaning hopper, no hub",
+   "doses": 40,
+   "passed": 38,
+   "failures": [
+    {
+     "seed": 5025,
+     "outcome": "touching",
+     "where": "the funnel"
+    },
+    {
+     "seed": 5027,
+     "outcome": "touching",
+     "where": "the funnel"
+    }
+   ]
+  }
+ ]
+}

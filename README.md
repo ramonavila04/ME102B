@@ -76,6 +76,9 @@ The dispensing mechanism was redesigned and tested in a physics simulation:
   original design and each new variant.
 - **`viewer/`**: 3-D replays of recorded simulation trials. Serve the folder and open it:
   `python -m http.server -d viewer 8000`, then http://localhost:8000.
+  - Module disc trials: `python -m sim.record_viewer <variant>:<pill>:<seed> ...`
+  - 4-pill doses through funnel v6 and the fenced tray: `python -m sim.record_dose_viewer
+    <pill>:<seed> ...` (same seeds as `results/v7_drop_funnel_v6_fence_ramp_dose4/`).
 - **[PLAN.md](PLAN.md)** and **[ASSUMPTIONS.md](ASSUMPTIONS.md)**: the plan, and every gap
   and guess behind the numbers.
 - `cad/variants/<variant>/build.py`: parametric CadQuery source for each variant;

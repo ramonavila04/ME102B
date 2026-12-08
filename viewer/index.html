@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Pill Dispenser Sim Replays</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,6 +17,7 @@
   --warn: #a86a00;
   --bad: #b3261e;
   --stage: #dfe4e9;
+  --part: #c9d0d8;      /* fixed parts in the 3-D view */
   --f-display: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
   --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -23,13 +25,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #14181d; --panel: #1c2229; --ink: #e6eaef; --muted: #9aa5b2; --line: #2e3742;
-    --accent: #e09a3e; --pill: #e0614d; --ok: #5cb883; --warn: #e0a640; --bad: #f07067; --stage: #20272f;
+    --accent: #e09a3e; --pill: #e0614d; --ok: #5cb883; --warn: #e0a640; --bad: #f07067; --stage: #20272f; --part: #8a96a5;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #14181d; --panel: #1c2229; --ink: #e6eaef; --muted: #9aa5b2; --line: #2e3742;
-  --accent: #e09a3e; --pill: #e0614d; --ok: #5cb883; --warn: #e0a640; --bad: #f07067; --stage: #20272f;
+  --accent: #e09a3e; --pill: #e0614d; --ok: #5cb883; --warn: #e0a640; --bad: #f07067; --stage: #20272f; --part: #8a96a5;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -65,7 +67,7 @@ ol.cycles { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 ol.cycles li { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; font-size: 13px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); cursor: pointer; }
 ol.cycles li.now { border-color: var(--accent); }
 .chip { font: 500 11px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: 4px 6px; border-radius: 4px; color: var(--panel); }
-.chip.ok { background: var(--ok); } .chip.jam, .chip.lost, .chip.double, .chip.leak { background: var(--bad); } .chip.miss { background: var(--warn); }
+.chip.ok { background: var(--ok); } .chip.jam, .chip.lost, .chip.double, .chip.leak, .chip.touching, .chip.escaped, .chip.stuck, .chip.unstable { background: var(--bad); } .chip.miss, .chip.moving { background: var(--warn); }
 .cyc-detail { grid-column: 2; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); }
 .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--sw); }
@@ -77,6 +79,9 @@ table { border-collapse: collapse; width: 100%; font-size: 13px; min-width: 720p
 th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
 th { font: 500 12px var(--f-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+table.narrow { min-width: 520px; }
+table.narrow th:nth-child(2), table.narrow td:nth-child(2) { text-align: right; }
+table.narrow th:last-child, table.narrow td:last-child { text-align: left; }
 td.zero { color: var(--ok); font-weight: 600; } td.bad { color: var(--bad); font-weight: 600; }
 td.verdict span { font: 500 11px var(--f-mono); padding: 3px 6px; border-radius: 4px; color: var(--panel); }
 .status { font: 13px var(--f-mono); color: var(--muted); }
@@ -87,7 +92,8 @@ td.verdict span { font: 500 11px var(--f-mono); padding: 3px 6px; border-radius:
   <header>
     <div class="eyebrow">ME102B · MuJoCo replay · real trial output</div>
     <h1>Pill Dispenser Sim Replays</h1>
-    <p>Each replay is a recorded trial from the same simulator that ran the 200-trial campaigns: pill poses and rotor angle at 60 frames per second, drawn on the exported CAD meshes. Nothing here is keyframed by hand.</p>
+    <p>Each replay is recorded from the simulator, drawn on the exported CAD meshes at 60 frames per second. Nothing here is keyframed by hand.</p>
+    <p><strong>Funnel v6 + fenced tray:</strong> four pills dropped one after another from the modules, down the funnel onto the scale tray, as a dose is dispensed. <strong>V0 and V2:</strong> the module disc campaigns, three dispense commands per trial.</p>
   </header>
 
   <div class="picker" id="picker" role="group" aria-label="Recorded trials"><span class="status">Loading trials…</span></div>
@@ -108,19 +114,30 @@ td.verdict span { font: 500 11px var(--f-mono); padding: 3px 6px; border-radius:
         <h2 id="t-title">—</h2>
         <dl id="t-meta"></dl>
         <div class="legend">
-          <span style="--sw: var(--accent)">moving part</span>
-          <span style="--sw: var(--line)">fixed part</span>
+          <span style="--sw: var(--accent)" id="lg-rotor">moving part</span>
+          <span style="--sw: var(--part)">fixed part</span>
+          <span style="--sw: var(--ok)" id="lg-station" hidden>scale tray (weighed)</span>
           <span style="--sw: var(--pill)">pill</span>
-          <span style="--sw: var(--bad)">jam point</span>
+          <span style="--sw: var(--bad)" id="lg-jam">jam point</span>
         </div>
       </div>
       <div class="card">
-        <h2>Dispense cycles</h2>
+        <h2 id="c-title">Dispense cycles</h2>
         <ol class="cycles" id="cycles"></ol>
-        <p class="note">Click a cycle to jump to it. Drag to orbit, scroll or pinch to zoom.</p>
+        <p class="note">Click an entry to jump to it. Drag to orbit, scroll or pinch to zoom.</p>
       </div>
     </aside>
   </div>
+
+  <section class="results" id="doses-sec" hidden>
+    <div class="eyebrow">Dose results · funnel v6 + fenced tray</div>
+    <h2>4-pill doses that pass</h2>
+    <p class="note">40 doses per pill, four pills each, every pill from a random module (pill size within tolerance, friction 0.2–0.6, release pose). A dose passes when all four pills come to rest touching only the scale tray and each other.</p>
+    <div class="tablebox"><table id="doses" class="narrow"><thead><tr>
+      <th>Pill</th><th>Doses</th><th>Pass</th><th>Failures</th>
+    </tr></thead><tbody></tbody></table></div>
+    <p class="note" id="doses-src"></p>
+  </section>
 
   <section class="results">
     <div class="eyebrow">Campaign results</div>
@@ -153,11 +170,14 @@ td.verdict span { font: 500 11px var(--f-mono); padding: 3px 6px; border-radius:
   let trial = null, frame = 0, playing = false, last = 0, acc = 0;
   let rotorGroup = null, pills = [], jamMarker = null, root = null;
   const mats = {};
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
   function themeMats() {
     const c = n => new THREE.Color(css(n));
     scene.background = c("--stage");
-    mats.fixed = new THREE.MeshStandardMaterial({ color: c("--line"), transparent: true, opacity: 0.38, roughness: .8, side: THREE.DoubleSide, depthWrite: false });
+    mats.fixed = new THREE.MeshStandardMaterial({ color: c("--part"), transparent: true, opacity: 0.38, roughness: .8, side: THREE.DoubleSide, depthWrite: false });
+    mats.ghost = new THREE.MeshStandardMaterial({ color: c("--part"), transparent: true, opacity: 0.14, roughness: .8, side: THREE.DoubleSide, depthWrite: false });
+    mats.station = new THREE.MeshStandardMaterial({ color: c("--ok"), transparent: true, opacity: 0.35, roughness: .7, side: THREE.DoubleSide, depthWrite: false });
     mats.rotor = new THREE.MeshStandardMaterial({ color: c("--accent"), roughness: .6, metalness: .05 });
     mats.pill = new THREE.MeshStandardMaterial({ color: c("--pill"), roughness: .5 });
     mats.jam = new THREE.MeshBasicMaterial({ color: c("--bad"), wireframe: true });
@@ -177,18 +197,26 @@ td.verdict span { font: 500 11px var(--f-mono); padding: 3px 6px; border-radius:
     rotorGroup.userData.pos = new THREE.Vector3(...j.pos);
     const box = new THREE.Box3();
     for (const p of d.parts) {
-      const mesh = new THREE.Mesh(geom(p), p.body === "rotor" ? mats.rotor : mats.fixed);
+      const mesh = new THREE.Mesh(geom(p), mats[p.body] || mats.fixed);
       (p.body === "rotor" ? rotorGroup : root).add(mesh);
       mesh.geometry.computeBoundingBox(); box.union(mesh.geometry.boundingBox);
     }
-    const pg = geom(d.pill_mesh);
-    pills = d.frames[0][2].map(() => { const m = new THREE.Mesh(pg, mats.pill); root.add(m); return m; });
+    const pg = (d.pill_meshes || [d.pill_mesh]).map(geom);
+    pills = d.frames[0][2].map((_, i) => { const m = new THREE.Mesh(pg[Math.min(i, pg.length - 1)], mats.pill); root.add(m); return m; });
     jamMarker = null;
     const jc = d.cycles.find(c => c.jam_pos_mm);
     if (jc) { jamMarker = new THREE.Mesh(new THREE.SphereGeometry(7, 12, 8), mats.jam); jamMarker.position.set(...jc.jam_pos_mm); root.add(jamMarker); }
-    const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3()).length();
-    controls.target.copy(c);
-    camera.position.copy(c).add(new THREE.Vector3(0.9, -1.25, 0.75).multiplyScalar(s * 0.85));
+    if (d.view) {
+      controls.target.set(...d.view.target); camera.position.set(...d.view.eye);
+    } else {
+      const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3()).length();
+      controls.target.copy(c);
+      camera.position.copy(c).add(new THREE.Vector3(0.9, -1.25, 0.75).multiplyScalar(s * 0.85));
+    }
+    const has = b => d.parts.some(p => p.body === b);
+    document.getElementById("lg-station").hidden = !has("station");
+    document.getElementById("lg-rotor").textContent = d.view ? "module disc (stopped)" : "moving part";
+    document.getElementById("lg-jam").hidden = !jc;
     controls.update();
   }
   function apply(k) {
@@ -221,20 +249,23 @@ td.verdict span { font: 500 11px var(--f-mono); padding: 3px 6px; border-radius:
   }
   function fillMeta(d) {
     document.getElementById("t-title").textContent = d.variant_name;
-    const rows = [["Pill", d.pill_label], ["Seed", d.seed], ["Pills in hopper", d.fill],
+    const rows = d.meta || [["Pill", d.pill_label], ["Seed", d.seed], ["Pills in hopper", d.fill],
       ["Friction pill–part", d.mu_part], ["Friction pill–pill", d.mu_pill],
       ["Trial result", d.passed ? "pass" : "fail"]];
-    document.getElementById("t-meta").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
-    // cycle start times: after fill+settle, consecutive durations
+    document.getElementById("t-meta").innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+    document.getElementById("c-title").textContent = d.meta ? "Pills in this dose" : "Dispense cycles";
+    // cycle start times: given (doses), or after fill+settle, consecutive durations
     const t0 = d.frames.length ? d.frames[d.frames.length - 1][0] - d.cycles.reduce((a, c) => a + c.duration_s, 0) : 0;
     cycleStarts = []; let t = t0;
     const ol = document.getElementById("cycles"); ol.innerHTML = "";
     d.cycles.forEach((c, i) => {
+      if (c.start_s != null) t = c.start_s;
       cycleStarts.push(t);
       const li = document.createElement("li");
-      const detail = c.outcome === "jam" ? `jammed at: ${c.jam_site}` :
+      const detail = c.detail ? c.detail : c.outcome === "jam" ? `jammed at: ${c.jam_site}` :
         `${c.count} pill${c.count === 1 ? "" : "s"} in ${c.steps} index step${c.steps === 1 ? "" : "s"}, ${c.duration_s.toFixed(2)} s`;
-      li.innerHTML = `<span class="chip ${c.outcome}">${c.outcome}</span><span>Dispense ${i + 1}</span><span class="cyc-detail">${detail}</span>`;
+      const oc = String(c.outcome).replace(/[^a-z]/g, "");
+      li.innerHTML = `<span class="chip ${oc}">${esc(c.outcome)}</span><span>${esc(c.label || `Dispense ${i + 1}`)}</span><span class="cyc-detail">${esc(detail)}</span>`;
       const ts = t; li.addEventListener("click", () => seekTime(ts));
       ol.appendChild(li); t += c.duration_s;
     });
@@ -277,7 +308,7 @@ td.verdict span { font: 500 11px var(--f-mono); padding: 3px 6px; border-radius:
     items.forEach((it, i) => {
       const b = document.createElement("button"); b.type = "button";
       const bad = it.outcomes.filter(o => o !== "ok").length;
-      b.innerHTML = `<span>${it.variant.split(" (")[0]} · ${it.pill}</span><span class="meta">seed ${it.seed} · ${bad ? it.outcomes.join(" ") : "3 × ok"}</span>`;
+      b.innerHTML = `<span>${esc(it.variant.split(" (")[0])} · ${esc(it.pill)}</span><span class="meta">seed ${esc(it.seed)} · ${esc(bad ? it.outcomes.join(" ") : `${it.outcomes.length} × ok`)}</span>`;
       b.addEventListener("click", () => load(it.file, b));
       pk.appendChild(b);
     });
@@ -285,16 +316,29 @@ td.verdict span { font: 500 11px var(--f-mono); padding: 3px 6px; border-radius:
     pk.children[Math.max(0, first)].click();
   }).catch(() => { document.getElementById("picker").innerHTML = '<span class="status">Trial files missing: run python -m sim.record_viewer first.</span>'; });
 
+  fetch("trials/doses.json").then(r => r.json()).then(s => {
+    const tb = document.querySelector("#doses tbody"); tb.innerHTML = "";
+    s.rows.forEach(r => {
+      const tr = document.createElement("tr");
+      const fails = r.failures.length ? r.failures.map(f => `seed ${f.seed}: ${f.outcome}${f.where ? ` (${f.where})` : ""}`).join("; ") : "none";
+      tr.innerHTML = `<td>${esc(r.label)}</td><td>${esc(r.doses)}</td>` +
+        `<td class="${r.passed === r.doses ? "zero" : "bad"}">${esc(r.passed)}</td><td>${esc(fails)}</td>`;
+      tb.appendChild(tr);
+    });
+    document.getElementById("doses-src").textContent = `From ${s.source}/.`;
+    document.getElementById("doses-sec").hidden = false;
+  }).catch(() => {});
+
   fetch("summary.json").then(r => r.json()).then(s => {
     const tb = document.querySelector("#results tbody"); tb.innerHTML = "";
     const allSites = {};
     s.rows.forEach(r => {
-      const o = r.outcomes, cell = (v, good) => `<td class="${v ? "bad" : (good ? "zero" : "")}">${v || 0}</td>`;
+      const o = r.outcomes, cell = (v, good) => `<td class="${v ? "bad" : (good ? "zero" : "")}">${esc(v || 0)}</td>`;
       const fail = (o.jam || 0) + (o.double || 0) + (o.miss || 0) + (o.lost || 0) + (o.leak || 0) + (o.empty || 0) + (r.errors || 0) + (r.unstable_trials || 0);
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td>${r.variant}</td><td>${r.pill}</td><td>${r.trials}</td><td>${r.cycles}</td><td>${o.ok || 0}</td>` +
+      tr.innerHTML = `<td>${esc(r.variant)}</td><td>${esc(r.pill)}</td><td>${esc(r.trials)}</td><td>${esc(r.cycles)}</td><td>${esc(o.ok || 0)}</td>` +
         cell(o.jam, 1) + cell(o.double, 1) + cell(o.miss, 1) + cell(o.lost, 1) +
-        `<td>${(100 * r.jam_rate_per_trial).toFixed(1)} %</td>` +
+        `<td>${esc((100 * r.jam_rate_per_trial).toFixed(1))} %</td>` +
         `<td class="verdict"><span style="background: var(${fail ? "--bad" : "--ok"})">${fail ? "fail" : "pass"}</span></td>`;
       tb.appendChild(tr);
       for (const [k, v] of Object.entries(r.jam_sites || {})) { const key = r.variant + " — " + k; allSites[key] = (allSites[key] || 0) + v; }

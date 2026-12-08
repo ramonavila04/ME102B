@@ -76,7 +76,9 @@ def rebuild_index():
         if p.name == "index.json":
             continue
         d = json.loads(p.read_text())
-        items.append(dict(file=p.name, variant=d["variant_name"], pill=d["pill"], seed=d["seed"],
+        if not isinstance(d, dict) or "frames" not in d:     # doses.json: a results table, not a replay
+            continue
+        items.append(dict(file=p.name, variant=d.get("index_variant", d["variant_name"]), pill=d["pill"], seed=d["seed"],
                           outcomes=[c["outcome"] for c in d["cycles"]],
                           jam_site=next((c["jam_site"] for c in d["cycles"] if c["jam_site"]), None)))
     (OUT / "index.json").write_text(json.dumps(items, indent=1))

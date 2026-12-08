@@ -93,7 +93,7 @@ td.verdict span { font: 500 11px var(--f-mono); padding: 3px 6px; border-radius:
     <div class="eyebrow">ME102B · MuJoCo replay · real trial output</div>
     <h1>Pill Dispenser Sim Replays</h1>
     <p>Each replay is recorded from the simulator, drawn on the exported CAD meshes at 60 frames per second. Nothing here is keyframed by hand.</p>
-    <p><strong>Funnel v6 + fenced tray:</strong> four pills dropped one after another from the modules, down the funnel onto the scale tray, as a dose is dispensed. <strong>V0 and V2:</strong> the module disc campaigns, three dispense commands per trial.</p>
+    <p><strong>3 modules dispensing:</strong> the three vertical-canister modules on the deck, one pill type each, turn their discs to dispense a dose: two pills from each module, down funnel v6 onto the fenced scale tray. Each module is simulated with the campaign code; each pill's position and velocity as it leaves the duct start it in the funnel simulation. <strong>V0 and V2:</strong> the module disc campaigns, three dispense commands per trial.</p>
   </header>
 
   <div class="picker" id="picker" role="group" aria-label="Recorded trials"><span class="status">Loading trials…</span></div>
@@ -168,7 +168,7 @@ td.verdict span { font: 500 11px var(--f-mono); padding: 3px 6px; border-radius:
   camera.up.set(0, 0, 1);
 
   let trial = null, frame = 0, playing = false, last = 0, acc = 0;
-  let rotorGroup = null, pills = [], jamMarker = null, root = null;
+  let rotorGroups = [], pills = [], jamMarker = null, root = null;
   const mats = {};
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -191,14 +191,16 @@ td.verdict span { font: 500 11px var(--f-mono); padding: 3px 6px; border-radius:
     if (root) scene.remove(root);
     themeMats();
     root = new THREE.Group(); scene.add(root);
-    rotorGroup = new THREE.Group(); root.add(rotorGroup);
-    const j = d.joint;
-    rotorGroup.userData.axis = new THREE.Vector3(...j.axis).normalize();
-    rotorGroup.userData.pos = new THREE.Vector3(...j.pos);
+    // one group per moving joint (several modules each turn their own disc)
+    rotorGroups = (d.joints || [d.joint]).map(j => {
+      const g = new THREE.Group(); root.add(g);
+      g.userData = { j, axis: new THREE.Vector3(...j.axis).normalize(), pos: new THREE.Vector3(...j.pos) };
+      return g;
+    });
     const box = new THREE.Box3();
     for (const p of d.parts) {
       const mesh = new THREE.Mesh(geom(p), mats[p.body] || mats.fixed);
-      (p.body === "rotor" ? rotorGroup : root).add(mesh);
+      (p.body === "rotor" ? rotorGroups[p.joint || 0] : root).add(mesh);
       mesh.geometry.computeBoundingBox(); box.union(mesh.geometry.boundingBox);
     }
     const pg = (d.pill_meshes || [d.pill_mesh]).map(geom);
@@ -215,21 +217,24 @@ td.verdict span { font: 500 11px var(--f-mono); padding: 3px 6px; border-radius:
     }
     const has = b => d.parts.some(p => p.body === b);
     document.getElementById("lg-station").hidden = !has("station");
-    document.getElementById("lg-rotor").textContent = d.view ? "module disc (stopped)" : "moving part";
+    document.getElementById("lg-rotor").textContent = d.joints ? "module disc" : d.view ? "module disc (stopped)" : "moving part";
     document.getElementById("lg-jam").hidden = !jc;
     controls.update();
   }
   function apply(k) {
     const f = trial.frames[k];
-    const q = f[1], j = trial.joint, ud = rotorGroup.userData;
-    rotorGroup.position.set(0, 0, 0); rotorGroup.quaternion.identity();
-    if (j.type === "hinge") {
-      const rq = new THREE.Quaternion().setFromAxisAngle(ud.axis, q);
-      rotorGroup.quaternion.copy(rq);
-      rotorGroup.position.copy(ud.pos).sub(ud.pos.clone().applyQuaternion(rq));
-    } else {
-      rotorGroup.position.set(j.crank_r * Math.sin(q), 0, 0);
-    }
+    const qs = Array.isArray(f[1]) ? f[1] : [f[1]];
+    rotorGroups.forEach((g, i) => {
+      const q = qs[i] || 0, ud = g.userData, j = ud.j;
+      g.position.set(0, 0, 0); g.quaternion.identity();
+      if (j.type === "hinge") {
+        const rq = new THREE.Quaternion().setFromAxisAngle(ud.axis, q);
+        g.quaternion.copy(rq);
+        g.position.copy(ud.pos).sub(ud.pos.clone().applyQuaternion(rq));
+      } else {
+        g.position.set(j.crank_r * Math.sin(q), 0, 0);
+      }
+    });
     f[2].forEach((p, i) => {
       const m = pills[i];
       if (!p) { m.visible = false; return; }

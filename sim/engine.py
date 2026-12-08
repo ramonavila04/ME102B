@@ -416,6 +416,10 @@ def run_trial(spec_fn, pill_id: str, seed: int, cycles: int = 3, record: bool = 
     ex = spec["exit"]
     frames = [] if record else None
     frame_dt, next_frame = 1 / 60, 0.0
+    # record only (sim/record_chain_viewer.py): each counted pill's full state at the moment it is
+    # counted, so another sim can carry it on, and each dispense command's start time
+    exits = [] if record else None
+    cmd_t0 = [] if record else None
 
     def park(i):
         a = pill_qadr[i]
@@ -500,6 +504,12 @@ def run_trial(spec_fn, pill_id: str, seed: int, cycles: int = 3, record: bool = 
                 inside = ex["x"][0] <= x <= ex["x"][1] and ex["y"][0] <= y <= ex["y"][1]
                 past = z < ex["z"]
             if past and inside:
+                if exits is not None:
+                    jd_ = model.jnt_dofadr[model.joint(f"pill{i}").id]
+                    exits.append(dict(t=float(data.time), pill=i, pos_mm=(data.xpos[pill_bodies[i]] / MM).tolist(),
+                                      quat=data.xquat[pill_bodies[i]].tolist(),
+                                      v_mm_s=(data.qvel[jd_:jd_ + 3] / MM).tolist(),
+                                      w_local=data.qvel[jd_ + 3:jd_ + 6].tolist()))
                 counted += 1; park(i)
             elif (z < spec["loss_z"] and not inside) or ("z" in ex and z < ex["z"] - 40) \
                     or abs(x) > 200 or abs(y) > 200:
@@ -575,6 +585,8 @@ def run_trial(spec_fn, pill_id: str, seed: int, cycles: int = 3, record: bool = 
         # wait for the drop window, stop as soon as the chute sensor has seen a pill,
         # otherwise index again (up to max_steps). Any stall is a jam (no retry credit).
         t0 = data.time
+        if cmd_t0 is not None:
+            cmd_t0.append(float(t0))
         cnt = lost = 0
         jam = False
         steps = 0
@@ -662,6 +674,8 @@ def run_trial(spec_fn, pill_id: str, seed: int, cycles: int = 3, record: bool = 
     if lost_fill:
         res.cycles.insert(0, CycleResult("lost", 0, 0.0, lost=lost_fill))
     res.frames = frames
+    if record:   # plain attributes, not dataclass fields: campaign JSON (asdict) is unchanged
+        res.exits, res.cmd_t0, res.pill_samples = exits, cmd_t0, samples[:n]
     res.max_contact_depth_mm = round(pen_stats["max_free"], 3)
     # MuJoCo resets the state after a NaN/instability; such a trial's outcome is meaningless.
     res.sim_unstable = int(data.warning[mujoco.mjtWarning.mjWARN_BADQACC].number)

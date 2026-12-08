@@ -157,8 +157,13 @@ def _pieces_xml(prefix, pieces, transform, assets, mu, rgba):
     return out
 
 
-def scene_pieces(kit):
-    """[(prefix, pieces, transform)] for every static part, cached per kit."""
+def scene_pieces(kit, modules=None):
+    """[(prefix, pieces, transform)] for every static part, cached per kit.
+
+    modules: None for all six module positions with `kit`'s disc, back plate and hopper (the
+    drop and dose results). Or {k: [(name, stl, tol), ...]}: only those positions (0-based, as
+    M.MOD_ANGLES), each with its own parts, e.g. a 3-module build with a different pill and
+    hopper in each (sim/v7_chain.py)."""
     export_v7_parts()
     out = []
     for n, (tol, cell, crop) in V7_PARTS.items():
@@ -176,18 +181,22 @@ def scene_pieces(kit):
         # part of the weighed station
         for f in sorted(CHUTE_DIR.glob("weighed_*.stl")):
             out.append((f"Weighing_{f.stem[len('weighed_'):]}", decompose_file(f, tol=0.1, min_cell=1.0), lambda v: v))
-    d = MOD_DIR / kit
-    if not (d / "sim_backplate.stl").exists():
-        M.build(kit)
-    # the disc is the V2 one (same STL the module campaign simulates), stopped with a pocket
-    # over the exit (index angle 0)
-    parts = [("disc", ROOT / "cad" / "variants" / "v2_inclined_disc" / kit / "disc.stl", 0.05),
-             ("backplate", d / "sim_backplate.stl", 0.1), ("hopper", d / "sim_hopper.stl", 0.1)]
-    for name, stl, tol in parts:
+    if modules is None:
+        d = MOD_DIR / kit
+        if not (d / "sim_backplate.stl").exists():
+            M.build(kit)
+        # the disc is the V2 one (same STL the module campaign simulates), stopped with a pocket
+        # over the exit (index angle 0)
+        parts = [("disc", ROOT / "cad" / "variants" / "v2_inclined_disc" / kit / "disc.stl", 0.05),
+                 ("backplate", d / "sim_backplate.stl", 0.1), ("hopper", d / "sim_hopper.stl", 0.1)]
+        # part by part, then module by module: the geom order the drop and dose results ran with
+        todo = [(k, *pt) for pt in parts for k in range(6)]
+    else:
+        todo = [(k, *pt) for k, pts in modules.items() for pt in pts]
+    for k, name, stl, tol in todo:
         pcs = decompose_file(stl, tol=tol, min_cell=0.4, crop=MODULE_CROP)
-        for k in range(6):
-            out.append((f"m{k + 1}_{name}", pcs,
-                        (lambda kk: (lambda v: module_to_enclosure(world_to_module(v), kk)))(k)))
+        out.append((f"m{k + 1}_{name}", pcs,
+                    (lambda kk: (lambda v: module_to_enclosure(world_to_module(v), kk)))(k)))
     return out
 
 
@@ -195,10 +204,10 @@ def build(kit, pill, mu_part, mu_pill):
     return build_multi(kit, [pill], mu_part, mu_pill, names=["pill"])
 
 
-def build_multi(kit, pills, mu_part, mu_pill, names=None):
+def build_multi(kit, pills, mu_part, mu_pill, names=None, modules=None):
     names = names or [f"pill{i}" for i in range(len(pills))]
     assets, geoms = [], []
-    for prefix, pcs, tf in scene_pieces(kit):
+    for prefix, pcs, tf in scene_pieces(kit, modules):
         rgba = "0.6 0.6 0.65 1" if not prefix.startswith("m") else "0.9 0.7 0.3 1"
         geoms += _pieces_xml(prefix, pcs, lambda v: tf(v), assets, mu_part, rgba)
     bodies = []

@@ -66,10 +66,11 @@ def _mesh_json(m, cell):
     return dict(v=np.round(v[used], 1).reshape(-1).tolist(), f=remap[f].reshape(-1).tolist())
 
 
-def display_parts(kit):
+def display_parts(kit, with_modules=True):
     """The parts the dose simulates, as display meshes. body: fixed, ghost (context, drawn
     fainter), station (weighed) or rotor (the module discs, drawn in the moving-part colour;
-    they are stopped in a dose)."""
+    they are stopped in a dose). with_modules=False leaves out the six modules' exit regions
+    (sim/v7_chain.py draws its own modules)."""
     D.export_v7_parts()
     parts = []
     for n, (_tol, _cell, crop) in D.V7_PARTS.items():
@@ -84,6 +85,8 @@ def display_parts(kit):
         parts.append((f"Chute_{n}", trimesh.load(D.CHUTE_DIR / f"{n}.stl", force="mesh"), "fixed", 0.8))
     for f in sorted(D.CHUTE_DIR.glob("weighed_*.stl")):
         parts.append((f"Weighing_{f.stem[len('weighed_'):]}", trimesh.load(f, force="mesh"), "station", 0.8))
+    if not with_modules:
+        return [dict(name=n, body=b, **_mesh_json(m, cell)) for n, m, b, cell in parts if len(m.faces)]
     d = D.MOD_DIR / kit
     if not (d / "sim_backplate.stl").exists():
         D.M.build(kit)

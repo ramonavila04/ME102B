@@ -79,6 +79,8 @@ The dispensing mechanism was redesigned and tested in a physics simulation:
   - Module disc trials: `python -m sim.record_viewer <variant>:<pill>:<seed> ...`
   - 4-pill doses through funnel v6 and the fenced tray: `python -m sim.record_dose_viewer
     <pill>:<seed> ...` (same seeds as `results/v7_drop_funnel_v6_fence_ramp_dose4/`).
+  - Three modules dispensing a dose, discs turning: `python -m sim.v7_chain [--layout back3|120]`.
+    Each module's campaign sim hands its pills, at the end of the duct, to the funnel sim.
 - **[PLAN.md](PLAN.md)** and **[ASSUMPTIONS.md](ASSUMPTIONS.md)**: the plan, and every gap
   and guess behind the numbers.
 - `cad/variants/<variant>/build.py`: parametric CadQuery source for each variant;

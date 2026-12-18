@@ -1,0 +1,181 @@
+% ================================================================= APPENDIX C
+\clearpage
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{C\arabic{figure}}
+\section*{Appendix C. Wiring and operation}
+Figure~\ref{fig:circuit} uses ESP32 GPIO numbers. Board A is the micro-USB HUZZAH32. Board B is the USB-C
+Feather ESP32 V2. Both boards have a pin 21. On A it reads the beam. On B it controls the motor
+drivers' standby inputs.
+
+\subsection*{Power and communication}
+The fused 12 V supply feeds both driver VM inputs and the LM2596 regulator. Its 5 V output
+supplies the two boards at their USB power pins and the TFT. All grounds share a return. Each
+board supplies its own 3.3 V rail. Each driver has a 100 µF, 25 V capacitor across VM and ground in
+the wiring plan.
+
+We isolated the two regulated 5 V feeds before connecting the boards to computer USB [5]. The
+crossed UART links run at 115200 baud, 8N1. Board A transmits on pin 15 to B pin 7. Board B
+transmits on pin 8 to A pin 39.
+
+\subsection*{Board A}
+{\small
+\begin{tabularx}{\textwidth}{@{}p{0.17\textwidth}XX@{}}
+\toprule
+\textbf{Part} & \textbf{Signal connections} & \textbf{Supply and return} \\
+\midrule
+ILI9341 screen & SCK 5, MOSI 18, CS 17, D/C 13 & VIN to 5 V. Write-only SPI. \\
+Potentiometer & Wiper to 32 & Outer legs to 3.3 V and ground. \\
+Buttons & Select 19, Back 26 & Normally open to input, common to ground. Internal pull-ups. \\
+DS3231 clock & SDA 23, SCL 22, address 0x68 & 3.3 V, I\textsuperscript{2}C at 100 kHz. \\
+Beam pair [6] & Receiver white to 21, internal pull-up. A break pulls it low. & Both red leads to 3.3 V, both black leads to ground. \\
+HX711 and bar & DAT 36, CLK 4. Pull DAT up to 3.3 V through 10 kΩ. & VCC and VDD to 3.3 V. Red E+, black E−, green A+, white A−. \\
+\bottomrule
+\end{tabularx}}
+
+\subsection*{Board B and the two TB6612 drivers}
+{\small
+\begin{tabularx}{\textwidth}{@{}lXlll@{}}
+\toprule
+\textbf{Canister} & \textbf{Driver output} & \textbf{PWM} & \textbf{Encoder A (yellow)} & \textbf{Encoder B (white)} \\
+\midrule
+1 & D1 A & 27 & 34 (A2) & 32 \\
+2 & D2 A & 19 & 39 (A3) & 22 (SDA) \\
+3 & D1 B & 25 & 36 (A4) & 20 (SCL) \\
+\bottomrule
+\end{tabularx}}
+
+D1 AIN1, D1 BIN1 and D2 AIN1 share GPIO33. D1 AIN2, D1 BIN2 and D2 AIN2 share GPIO26.
+Both STBY pins connect to GPIO21 with one 1 kΩ pull-down. D2 PWMB is low and D2 channel B is
+unused. The driver logic runs from board B's 3.3 V supply.
+
+Each motor cable carries two power leads, two encoder supply leads and two signals. Red goes to
+the channel's OUT1 and black to OUT2. Blue supplies 3.3 V to the encoder and green connects to
+ground. We kept the encoder pair and the PWM channel together after the motor 2 and 3 cable
+swap.
+
+\subsection*{The completed build}
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/figC1_views.jpg}
+\caption{Front and overhead views with two canisters removed to show the feed wheels.}
+\end{figure}
+With the canisters off, we could see round tablets stand on edge and long capsules bridge a pocket.
+Reinstalling the covers showed us where the pieces caught.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/figC2_gears_electronics.jpg}
+\caption{The white drive gears under the discs and the electronics inside the base.}
+\label{fig:C2}
+\end{figure}
+
+\begin{figure}[h!]
+\begin{minipage}[c]{0.36\textwidth}
+\includegraphics[width=\linewidth]{figures/figC3_rear.jpg}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.6\textwidth}
+The side openings let us reach the boards after mounting the
+deck. Even with that access, tracing one six-wire motor cable
+through the others took time.
+
+We demonstrated the dispenser at the December 7 ME 102B
+showcase. Our team received the Design Innovation Award in a
+field of 25 teams and the Autodesk AI Integration Award.
+\end{minipage}
+\caption{Rear access to the assembled dispenser at the showcase.}
+\end{figure}
+
+\subsection*{Bench tests and limitations}
+\subsubsection*{Scale readings}
+We put the same 5.30 g reference in the center of the mounted bowl in two trials. The table shows
+the range of empty readings before loading and the change the software reported after loading with
+its stored calibration.
+
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Trial} & \textbf{Empty range} & \textbf{Reference} & \textbf{Measured change} & \textbf{Relative error} \\
+\midrule
+First & 0.09 g in 15 s & 5.30 g & +8.83 g & +66.6\% \\
+Second & 0.14 g in 10 s & 5.30 g & +7.94 g & +49.8\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In the second trial the error was (7.94 − 5.30)/5.30 = 49.8\%. The cell responded to loading, but we
+could not use the reading to decide how many tablets had dropped.
+
+The optional phone reminder uses a change in weight. Three or more detected pieces start a ten-minute timer from the last drop. A sustained decrease of at least 0.30 g can silence the reminder. If
+the reading stays flat or becomes uncertain, a paired device can receive a Pushover alert. The scale
+cannot tell whether anyone took the vitamins.
+
+\subsubsection*{Beam and motor tests}
+In a hand-drop test the display registered one passage and zero glitches. We also observed a
+powered move that registered two passages. The receiver must be blocked for at least 1 ms and
+less than 350 ms. It needs 5 ms clear to separate two pieces. A disconnected receiver can read as
+clear, which is why we still recommend a hand test before a demonstration.
+
+On canister 3 we could see the wheel turn even as the controller reported a jam. We swapped the
+connections between stations 2 and 3. The problem followed the physical motor. A replacement
+connector restored the encoder signal, so we left the jam threshold in place.
+
+\subsubsection*{Software checks}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Simulation} & \textbf{Passed} & \textbf{Cases covered} \\
+\midrule
+Beam-only build & 183 of 183 & Schedules, paired drops and retries \\
+Earlier settings & 151 of 151 & Arming and delayed starts \\
+Scale-enabled build & 136 of 136 & Missing samples, drift and multi-piece tests \\
+Motor board & 98 of 98 & Angle targets, repeated commands and stalls \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The 568 simulated checks test software behavior. We did not measure a dispensing success rate for
+full canisters. To measure it, we would run repeated single-piece requests for each shape at full,
+half-full and nearly empty levels, then compare the beam count with the number in the bowl. We
+would record each jam, miss and double drop separately.
+
+\subsection*{Running the dispenser}
+We tested the prototype under supervision. Use inert samples and an empty bowl. Disconnect
+power before reaching into a feed head. The system cannot determine whether a bowl is installed or
+whether a person has taken a dose.
+
+\subsubsection*{Startup and use}
+\begin{enumerate}[label=\arabic*.,leftmargin=1.4em,itemsep=2pt]
+\item With motor power disconnected and the regulator outputs isolated, load the two sketches.
+Confirm the serial link reports all three canisters. If the clock is unset, send \texttt{TIME YYYY-MM-DD
+HH:MM:SS} with the local date and time to board A at 115200 baud. Check the time again after a
+power cycle.
+\item In Calibration, select Check outlet beam. Drop one sample by hand and look for BEAM PASS.
+Remove the sample. This test is optional at startup. Calibration pauses scheduled operation.
+\item With power off, load one sample and seat the bowl. Restore standalone power with hands clear.
+Choose Open main menu, Dispense now, the canister and a quantity of one. Count the pieces in the
+bowl, empty it and press Select. Repeat for each station.
+\item In Add a dose, set the canister, weekdays, time and quantity. Check the entry in View schedule. A
+due entry can start automatically from the clock, menu or schedule list. A pending pickup blocks a
+later group. Missed minutes are skipped.
+\item Press Back to stop a run. Holding Select for one second also requests a stop. For a fault,
+disconnect motor power, check the bowl and chute and read LASTFAULT from the motor board
+before a reset. Inspect the gears and encoder cable before clearing the alarm.
+\end{enumerate}
+
+\subsubsection*{Timing of a move}
+The drive slows to 5°/s for the last 3°. At the nominal speed, a 30° move takes (30 − 3)/18 + 3/5 +
+0.15 + 2 = 4.25 s including settling and observation. The same calculation for 75° gives 6.75 s. Eight
+attempts take about 34 or 54 s, plus retry guards and communication time. The 60 s limit can end a
+slow run earlier.
+
+\subsection*{Sources for the design and assembly}
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.2em,itemsep=1pt]
+\item \href{https://www.pololu.com/product/5229}{Pololu \#5229, 12 V micro metal gearmotor with encoder}
+\item \href{https://www.adafruit.com/product/2448}{Adafruit \#2448, TB6612 dual DC motor driver}
+\item \href{https://github.com/ramonavila04/ME102B/tree/935543747e952dc4ec502fa2e34629fdde4a140f/cad/variants/v2_v7_x2d}{Group 19, geared X2D module assembly and CAD}
+\item \href{https://github.com/ramonavila04/ME102B/tree/main/cad/variants/v2_inclined_disc}{Group 19, pocket geometry} and \href{https://github.com/ramonavila04/ME102B/tree/main/print/reprint_2026-12-01}{December 1 assembly revisions}
+\item \href{https://learn.adafruit.com/adafruit-huzzah32-esp32-feather/power-management}{Adafruit, HUZZAH32 power management}
+\item \href{https://www.adafruit.com/product/2167}{Adafruit \#2167, 3 mm infrared break beam}
+\end{enumerate}
+We also used our P3 design review, November orders, functionality check notes, test logs and
+photographs. Dimensions in Appendix B refer to the CAD revisions shown.

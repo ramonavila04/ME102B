@@ -1,0 +1,62 @@
+% State transition diagram (Figure 4), redrawn in TikZ from the team's diagram.
+% States 7 and 8 and their arrows are additions (blue in review.tex).
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  >={Stealth[length=2.1mm,width=1.6mm]},
+  st/.style={ellipse, draw, thick, inner sep=0.3pt, align=center, font=\footnotesize, minimum height=1.0cm, minimum width=2.5cm},
+  lab/.style={font=\scriptsize, align=center, inner sep=1pt},
+  bad/.style={->, densely dashed, draw=alarmred, thick},
+  ok/.style={->, thick},
+  new/.style={draw=addblue},
+  newlab/.style={text=addblue},
+  newarr/.style={->, thick, draw=addblue},
+]
+% run box (drawn first)
+\draw[densely dashed, gray!65, rounded corners=8pt] (9.6,6.95) rectangle (19.75,-1.85);
+% states
+\node[st, dashed] (C)  at (0.55,5.9) {Calibration\\(mode; state\\variable stays 0)};
+\node[st]         (S1) at (5.9,5.9) {1\\Settings menu};
+\node[st,new]     (S7) at (11.3,5.9) {\textcolor{addblue}{7}\\\textcolor{addblue}{Bowl ready}};
+\node[st,new]     (S8) at (16.7,5.9) {\textcolor{addblue}{8}\\\textcolor{addblue}{Group handoff}};
+\node[st]         (S0) at (5.9,3.2) {0\\Idle (clock)};
+\node[st]         (S2) at (11.3,3.2) {2\\Dispensing};
+\node[st]         (S3) at (16.7,3.2) {3\\Checking drop};
+\node[st]         (S6) at (3.4,-0.05) {6\\Alarm};
+\node[st]         (S5) at (16.7,-0.6) {5\\Waiting for pickup};
+% initial + calibration
+\draw[ok] (-1.6,5.9) -- (C.west);
+\node[lab, anchor=south west] at (-1.8,6.55) {Power on /\\stop motor, load\\schedule, pause\\schedules};
+\draw[ok] (S1.165) -- node[lab, above=1pt] {Select ``Open main\\menu'' / resume\\schedules, show menu} (C.15);
+\draw[ok] (C.-15) -- node[lab, below=1pt] {Select ``Calibration'' / stop\\motor, pause schedules} (S1.195);
+\draw[ok] (C.235) .. controls +(-0.35,-1.1) and +(0.35,-1.1) .. (C.285);
+\node[lab, anchor=north] at (0.0,4.22) {Knob + Select /\\STOP, STEP 60$^\circ$\\or check beam};
+% settings
+\draw[ok] (S1.65) .. controls +(0.05,0.95) and +(-0.05,0.95) .. (S1.115);
+\node[lab, anchor=south] at (5.9,7.1) {Knob or Select / edit, save schedule\\(canister, days, time, quantity)};
+\draw[ok] ($(S1.south)+(-0.45,0.04)$) -- node[lab, left=2pt, pos=0.76] {Back (main menu), ``Main\\clock'', or schedule\\saved / show clock} ($(S0.north)+(-0.45,-0.04)$);
+\draw[ok] ($(S0.north)+(0.45,-0.04)$) -- node[lab, right=2pt, pos=0.4] {Select pressed /\\show menu} ($(S1.south)+(0.45,0.04)$);
+\draw[ok] (S1.-15) .. controls +(2.0,-0.45) and +(-0.7,1.0) .. (S2.145);
+\node[lab, anchor=south west] at (7.3,5.72) {``Dispense now'' \textgreater{}\\Start, or scheduled\\time* / turn wheel 30$^\circ$};
+\draw[ok] (S0.east) -- node[lab, above, pos=0.47] {Scheduled time reached /\\turn wheel 30$^\circ$} (S2.west);
+% added: calibration test and bowl ready
+\draw[newarr] (C.north) |- node[lab, newlab, pos=0.72, above] {Test dispense (panel or serial) / show ``Check the bowl''} (11.3,8.05) -- (S7.north);
+\draw[newarr] (S7.south) -- node[lab, newlab, right=1pt, pos=0.32] {Select (bowl\\checked) / turn\\wheel} (S2.north);
+% run states
+\draw[ok] ($(S2.east)+(0,0.2)$) -- node[lab, above, pos=0.66] {Wheel settled\\(motor DONE) /\\watch beam\\2 s more} ($(S3.west)+(0,0.2)$);
+\draw[ok] ($(S3.west)+(0,-0.2)$) -- node[lab, below] {No pill (tries $<$ 8) /\\turn 30$^\circ$ again} ($(S2.east)+(0,-0.2)$);
+\draw[ok] (S3.228) .. controls +(-0.5,-1.45) and +(0.5,-1.45) .. node[lab, below, pos=0.5, xshift=-3pt] {Pill counted (more needed) /\\add to count, turn 30$^\circ$} (S2.-48);
+\draw[ok] (S3.-62) -- node[lab, right=2pt, pos=0.45] {Beam count =\\requested / show\\``Ready for pickup''} (S5.62);
+\draw[ok] (S5.-50) .. controls +(0.3,-1.0) and +(0.9,-0.6) .. (S5.-15);
+\node[lab, anchor=north west] at (18.3,-1.1) {5 min reminder timer /\\show ``Empty the bowl''};
+\draw[ok] (S5.-110) -- ($(S5.-110)+(0,-1.25)$) -| node[lab, pos=0.25, below] {Select (bowl emptied, beam clear) / stop job, clear pending flag, show clock} (1.1,3.2) -- (S0.west);
+% added: group handoff
+\draw[newarr] (S3.north) -- node[lab, newlab, right=2pt] {Count reached,\\next canister due /\\stop motor} (S8.south);
+\draw[newarr, rounded corners=5pt] (S8.west) -- node[lab, newlab, above, pos=0.5] {Stop confirmed /\\start next canister} (13.35,5.9) -- (13.35,3.95) -- (S2.35);
+% alarms
+\draw[bad] (S0.-112) -- node[lab, pos=0.3, right=3pt] {Start check fails or\\schedule conflict /\\show reason} (S6.50);
+\draw[ok] (S6.115) -- node[lab, pos=0.55, left=5pt] {Select (motor linked,\\beam clear) / clear\\alarm, show clock} (S0.-150);
+\draw[bad] (S2.-140) -- (S6.10);
+\node[lab, anchor=north west] at (8.12,1.56) {Back, jam, timeout, link lost,\\beam fault or extra pill / stop motor};
+\draw[bad] (S3.-100) .. controls +(0,-2.3) and +(3.0,0.1) .. node[lab, pos=0.745, above=1pt] {8 tries with no pill, extra or late pill,\\timeout, Back or fault / stop motor} (S6.-5);
+\draw[bad] (S5.west) -- node[lab, below=1pt, pos=0.62] {Back, late pill or fault / stop motor} (S6.-38);
+\end{tikzpicture}}

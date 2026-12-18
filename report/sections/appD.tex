@@ -1,0 +1,67 @@
+% ================================================================= APPENDIX D
+\clearpage
+\section*{Appendix D. Arduino source code}
+The listings use the December 10 version of the program. Select a filename below to go to its first
+page. Long lines wrap to fit. The PDF also contains a ZIP attachment with both sketch folders and
+all 17 files in their original folder structure.
+
+% file, function, label, board folder
+\newcommand{\coderow}[2]{\hyperref[code:#1]{\texttt{\detokenize{#1}}} & #2 & \pageref{code:#1} \\}
+\begin{center}\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+\textbf{File} & \textbf{Function} & \textbf{Page} \\
+\midrule
+\coderow{Display_HUZZAH32.ino}{Menu, due-time checks and state dispatch}
+\coderow{DisplaySettings.h}{Dose limits, timing and optional scale configuration}
+\coderow{DispenseCycle.ino}{Optical decisions, retries, group handoff and pickup}
+\coderow{Calibration.ino}{Serial commands and supervised bench tests}
+\coderow{Hardware.h}{Clock, UART and sensor interfaces}
+\coderow{Hardware.cpp}{Board link, RTC, HX711 acquisition and persistence}
+\coderow{Beam.h}{Pin and timing thresholds}
+\coderow{Beam.cpp}{Edge interrupt and qualified passage counter}
+\coderow{BufferedDisplay.h}{TFT redraw and frame buffering}
+\coderow{PickupReminder.h}{Weight-change windows and reminder timer}
+\coderow{PickupPhone.h}{Phone notification interface}
+\coderow{PickupPhone.cpp}{Wi-Fi, secure requests and phone pairing}
+\coderow{SurprisePhoto.h}{Display asset declarations and archive image}
+\coderow{Motor_Feather_V2.ino}{Encoder ISR, timer ISR, PWM, progress and faults}
+\coderow{MotorSettings.h}{Drive geometry, sign, speed and safety limits}
+\coderow{Transport.h}{Version 15 messages, travel commands and CRC}
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Build settings}
+Use Arduino-ESP32 3.3.11 with Adafruit GFX 1.13.0, ILI9341 1.7.0, BusIO 1.17.4 and RTClib 2.1.4.
+Open Display\_HUZZAH32.ino for the Adafruit ESP32 Feather and Motor\_Feather\_V2.ino for the
+Adafruit Feather ESP32 V2. The two copies of Transport.h are identical and printed once.
+
+The optical cycle uses OPTICAL\_STEP\_DEGREES in Transport.h. The separate STEP command
+and pocket counts in the older bench routines refer to earlier wheel tests. Check the fitted disc
+before using those commands.
+
+For the public course archive we replaced the personal photo in SurprisePhoto.h with a solid color.
+All control logic is unchanged. Pairing details stay on the device.
+
+% one listing per file; the heading names the board folder
+\newcommand{\codefile}[3]{%
+  \subsection*{\texttt{\detokenize{#2}}\hfill{\normalfont\small #3}}\label{code:#2}%
+  \lstinputlisting{code/#1/#2}}
+
+\codefile{Display_HUZZAH32}{Display_HUZZAH32.ino}{Display board (micro-USB HUZZAH32)}
+\codefile{Display_HUZZAH32}{DisplaySettings.h}{Display board}
+\codefile{Display_HUZZAH32}{DispenseCycle.ino}{Display board}
+\codefile{Display_HUZZAH32}{Calibration.ino}{Display board}
+\codefile{Display_HUZZAH32}{Hardware.h}{Display board}
+\codefile{Display_HUZZAH32}{Hardware.cpp}{Display board}
+\codefile{Display_HUZZAH32}{Beam.h}{Display board}
+\codefile{Display_HUZZAH32}{Beam.cpp}{Display board}
+\codefile{Display_HUZZAH32}{BufferedDisplay.h}{Display board}
+\codefile{Display_HUZZAH32}{PickupReminder.h}{Display board}
+\codefile{Display_HUZZAH32}{PickupPhone.h}{Display board}
+\codefile{Display_HUZZAH32}{PickupPhone.cpp}{Display board}
+\codefile{Display_HUZZAH32}{SurprisePhoto.h}{Display board}
+\codefile{Motor_Feather_V2}{Motor_Feather_V2.ino}{Motor board (USB-C Feather ESP32 V2)}
+\codefile{Motor_Feather_V2}{MotorSettings.h}{Motor board}
+\codefile{Motor_Feather_V2}{Transport.h}{Both boards (identical copies)}

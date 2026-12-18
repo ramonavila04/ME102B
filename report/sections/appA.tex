@@ -1,0 +1,83 @@
+% ================================================================= APPENDIX A
+\section*{Appendix A. Bill of materials}
+\addcontentsline{toc}{section}{Appendix A. Bill of materials}
+\subsection*{Electronics, power and drive hardware}
+Quantities cover the three installed stations. Unit prices in dollars come from our November orders.
+An asterisk marks a budget estimate. A dash means the part was unpriced or included in a kit.
+
+{\small
+\begin{longtable}{@{}p{0.07\textwidth}p{0.15\textwidth}p{0.33\textwidth}p{0.2\textwidth}r@{}}
+\toprule
+\textbf{Qty.} & \textbf{Item} & \textbf{Specification} & \textbf{Source} & \textbf{Unit cost} \\
+\midrule
+\endhead
+1 & Display board & HUZZAH32, micro-USB & Adafruit \#3591 & \$20.95 \\
+1 & Motor board & Feather ESP32 V2, USB-C & Adafruit \#5400 & \$19.95* \\
+1 & TFT display & 2.8 in ILI9341, 320 × 240, SPI & Adafruit \#1770 & \$29.95* \\
+1 & Panel knob & 10 kΩ linear potentiometer & Adafruit \#562 & \$0.95* \\
+2 & Push buttons & 12 mm momentary, normally open & Panel CAD & -- \\
+1 & Clock & DS3231, I\textsuperscript{2}C & Adafruit \#3013 & \$17.50* \\
+1 pair & IR beam & 3 mm emitter and receiver & Adafruit \#2167 & \$2.95* \\
+1 & Load cell & TAL221, 100 g bar & SparkFun \#14727 & \$14.50 \\
+1 & Amplifier & HX711 breakout & SparkFun \#13230 & \$11.50* \\
+3 & DC gearmotors & 12 V, 1000:1, 12 CPR encoder & Pololu \#5229 & \$43.95 \\
+3 & Motor cables & Six-pin JST SH, 30 cm & Pololu \#4763 & \$2.25 \\
+2 & Dual H-bridges & TB6612, 3.3 V logic, 12 V VM & Adafruit \#2448 & \$6.95 \\
+1 bar & D-shaft stock & \textonequarter\ in steel × 12 in, cut three 2 in shafts & McMaster 8632T139 & \$10.86 \\
+6 & Bearings & Flanged, \textonequarter\ in bore, 11/16 in OD, \textonequarter\ in wide & McMaster 6383K213 & \$8.26 \\
+1 & DC adapter & 12 V, GST90A12-P1M reference & Mean Well & \$30.00* \\
+1 & Buck regulator & LM2596, 12 V to 5 V & Adjustable module & -- \\
+1 & Input jack & DC barrel connector & Panel hardware & -- \\
+1 set & Distribution & Fuse and holder, positive and return blocks & Power wiring & -- \\
+2 & Capacitors & 100 µF, 25 V electrolytic & One per bridge IC & -- \\
+1 & Pull-down & 1 kΩ, shared standby line & Motor board & -- \\
+1 & Pull-up & 10 kΩ, HX711 data line & Display board & -- \\
+2 & Breadboards & 63 rows, solderless & Lab stock & -- \\
+1 lot & Wiring & Jumpers, headers and power leads & Lab stock & -- \\
+\bottomrule
+\end{longtable}}
+\vspace{-10pt}
+The 12 mm button size and the power supply model are design references. Check the panel
+cutouts, supply label and fitted protection components before ordering replacements.
+
+\subsection*{Fabricated parts and fasteners}
+We used the geared X2D module for each station and the V7 layout for the base. The fastener
+counts below include the December 1 revisions to the stand and motor strap [3, 4].
+
+{\small
+\begin{longtable}{@{}p{0.07\textwidth}p{0.15\textwidth}p{0.33\textwidth}p{0.2\textwidth}r@{}}
+\toprule
+\textbf{Qty.} & \textbf{Item} & \textbf{Specification} & \textbf{Source} & \textbf{Unit cost} \\
+\midrule
+\endhead
+1 set & Enclosure & Pink frame and black floor & Team build & -- \\
+1 & Top deck & Clear ring for three stations & Team build & -- \\
+3 & Canisters & Keyed hoppers, two screw ears each & X2D CAD & -- \\
+3 sets & Feed heads & Pocketed disc, backplate and feed stub & X2D CAD & -- \\
+3 pairs & Spur gears & 14 teeth, module 1.5, 6 mm face & X2D CAD & -- \\
+3 sets & Supports & Stand, motor mount and strap & X2D CAD & -- \\
+3 & Front washers & 0.6 mm, no rear spacer & Dec. 1 revision & -- \\
+1 & Funnel & Shared chute and sensor mounts & V7 CAD & -- \\
+1 & Bowl & Pickup tray with load cell spacer & V7 CAD & -- \\
+1 kit & M3 hardware & Screws and heat-set inserts & Ktehloy, 361 pcs. & \$13.98 \\
+6 sets & Deck joints & M3 × 8 screw, washer and insert & V7 CAD & -- \\
+6 sets & Floor and chute & M3 × 10 screw and insert & V7 CAD & -- \\
+6 sets & Station mounts & M3 screw and insert, two per stand & X2D CAD & -- \\
+6 & Canister screws & M3 × 30, two per canister & X2D CAD & -- \\
+12 sets & Stand screws & M3 × 12 with captive M3 nuts & Dec. 1 revision & -- \\
+6 & Motor mounts & M3 × 12 screws for mounting posts & X2D CAD & -- \\
+6 sets & Motor straps & M3 × 16 screws and nuts & Dec. 1 revision & -- \\
+3 sets & Gear locks & M3 × 6 set screw and M3 nut & X2D CAD & -- \\
+18 & Threaded inserts & M3 × 6, six per backplate & X2D CAD & -- \\
+4 sets & Screen mounts & M2.5 × 10 screw, 1 mm spacer, washer and nut & V7 CAD & -- \\
+1 set & Scale mounts & Two M3 × 10, two M3 × 16 and two M3 nuts & V7 CAD & -- \\
+\bottomrule
+\end{longtable}}
+\vspace{-10pt}
+\subsection*{Cost of the priced items}
+Our order-based lines total \$262.35. Estimated lines add \$112.80, bringing the partial subtotal to
+\$375.15. We counted the fastener kit once. The subtotal excludes filament, the clear deck, unpriced
+wiring and hardware, tax and shipping.
+
+The shell has openings for access to both boards. Measure the finished deck thickness before
+selecting the station screws. The fastener lengths above come from the mechanical drawings.

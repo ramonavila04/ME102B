@@ -1,0 +1,327 @@
+% ME 102B Fall 2026, Group 19 -- Final report (Overleaf project root)
+% Compile with pdfLaTeX. main.tex builds the submission PDF.
+% review.tex builds the same document with every added or changed word in colour.
+\documentclass[11pt,letterpaper]{article}
+
+% ---------------------------------------------------------------- review switch
+\newif\ifreview
+\ifdefined\REVIEWMODE \reviewtrue \fi
+
+% ---------------------------------------------------------------- packages
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[letterpaper,top=0.5in,bottom=0.55in,left=0.55in,right=0.55in,footskip=0.3in]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric,positioning}
+\usepackage{booktabs,tabularx,longtable,array,multirow}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{embedfile}
+\usepackage{newunicodechar}
+\usepackage[compact]{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+% ---------------------------------------------------------------- colours
+\definecolor{alarmred}{HTML}{B0192C}
+\definecolor{codegray}{HTML}{6B6B6B}
+\definecolor{codegreen}{HTML}{2E7D32}
+\definecolor{codeblue}{HTML}{1F4E9E}
+\ifreview
+  \definecolor{addblue}{HTML}{0B5FA5}   % added words
+  \definecolor{chgorange}{HTML}{C25B00} % changed words
+\else
+  \definecolor{addblue}{HTML}{000000}
+  \definecolor{chgorange}{HTML}{000000}
+\fi
+% \add{...}: words we added. \chg{...}: words we changed. Both print in black in main.tex.
+\newcommand{\add}[1]{{\color{addblue}#1}}
+\newcommand{\chg}[1]{{\color{chgorange}#1}}
+\newcommand{\reviewnote}[1]{\ifreview{\color{addblue}\sffamily\footnotesize[#1]}\fi}
+
+% ---------------------------------------------------------------- characters
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{√}{\ensuremath{\surd}}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{≤}{\ensuremath{\le}}
+\newunicodechar{≥}{\ensuremath{\ge}}
+\newunicodechar{Ω}{\ensuremath{\Omega}}
+\newunicodechar{π}{\ensuremath{\pi}}
+
+% ---------------------------------------------------------------- layout
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt}
+\AtBeginDocument{\setlength{\abovedisplayskip}{4pt plus 1pt}\setlength{\belowdisplayskip}{4pt plus 1pt}\setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+\titleformat{\section}{\large\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{}{0pt}{}
+\titlespacing*{\section}{0pt}{6pt}{1pt}
+\titlespacing*{\subsection}{0pt}{5pt}{1pt}
+\titlespacing*{\subsubsection}{0pt}{4pt}{0pt}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=3pt}
+\captionsetup[table]{position=top}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlist{nosep,leftmargin=*}
+\renewcommand{\arraystretch}{1.12}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% circled callout numbers, matching the labels on the photo
+\DeclareRobustCommand{\lab}[1]{\tikz[baseline=(c.base)]\node[circle,draw,line width=0.6pt,inner sep=0.7pt,minimum size=1.15em,font=\footnotesize\bfseries](c){#1};}
+% unit helpers (formatting only)
+\newcommand{\un}[1]{\ensuremath{\,\mathrm{#1}}}
+
+% ---------------------------------------------------------------- code listings
+\lstdefinestyle{arduino}{
+  language=C++,
+  basicstyle=\ttfamily\fontsize{7.2}{8.4}\selectfont,
+  keywordstyle=\color{codeblue}\bfseries,
+  commentstyle=\color{codegreen},
+  stringstyle=\color{alarmred},
+  numbers=left, numberstyle=\tiny\color{codegray}, numbersep=6pt,
+  breaklines=true, breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{codegray}{$\hookrightarrow$}\space},
+  columns=fullflexible, keepspaces=true, showstringspaces=false,
+  tabsize=2, frame=leftline, framerule=0.4pt, rulecolor=\color{codegray!50},
+  xleftmargin=18pt, upquote=true,
+  morekeywords={constexpr,uint8_t,uint16_t,uint32_t,int32_t,int8_t,uint64_t,size_t,nullptr,static_assert},
+  literate={–}{{--}}1 {•}{{\textbullet}}1 {±}{{$\pm$}}1 {°}{{$^\circ$}}1 {’}{{'}}1
+}
+\lstset{style=arduino}
+
+\hypersetup{pdftitle={Automatic Pill Dispenser -- ME 102B Group 19},
+            pdfauthor={Adrita Chakraborty, Ramon Avila, Brayan Morataya Solares, Ethan Descamps, Caroline Johnson}}
+
+% Firmware archive attached to the PDF (Appendix D). Rebuild code/firmware.zip if the sketches change.
+\IfFileExists{code/firmware.zip}{\embedfile[desc={Both Arduino sketch folders, 17 files}]{code/firmware.zip}}{}
+
+\begin{document}
+
+% ================================================================= TITLE
+\begin{center}
+{\LARGE\bfseries Automatic Pill Dispenser}\\[3pt]
+{\large ME 102B, Fall 2026, Group 19}\\[2pt]
+Adrita Chakraborty, Ramon Avila, Brayan Morataya Solares,
+Ethan Descamps and Caroline Johnson
+\end{center}
+\ifreview
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=north, yshift=-0.06in, draw=addblue, fill=white, font=\sffamily\scriptsize, text width=7.3in, inner sep=2pt, align=left] at (current page.north) {%
+\textbf{Review copy.} \textcolor{addblue}{Blue} = words added by Claude. \textcolor{chgorange}{Orange} = words changed (each one is listed in EDITS\_CHECKLIST.md).
+All other text is the team's wording, copied from the live Google Doc. In main.pdf every word is black.};
+\end{tikzpicture}
+\fi
+\vspace{-4pt}
+
+% ================================================================= OPPORTUNITY
+\section*{Opportunity}
+Our opportunity is to automate pill dispensing specific to an individual's needs, with quantity, day of
+the week, and time of day as specified by the user. Our device is aimed at individuals who take
+several pills or vitamins, and can be especially useful for individuals with diseases such as
+Alzheimer's. Products on market are currently subscription based and expensive.
+
+% ================================================================= STRATEGY
+\section*{High Level Strategy}
+The user configures desired dispense schedule from the front panel~\lab{6}, using a potentiometer and
+two buttons to navigate through the menu. Pills are stored in a pill canister~\lab{1} and follow the
+proceeding mechanical sequence.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[height=2.52in]{figures/fig1_dispenser.jpg}\hfill
+\begin{tikzpicture}[baseline=(img.south)]
+  \node[anchor=south west,inner sep=0] (img) at (0,0) {\includegraphics[height=2.52in]{figures/fig1_drive.jpg}};
+  \begin{scope}[x={(img.south east)},y={(img.north west)},
+     call/.style={fill=white,fill opacity=0.9,text opacity=1,rounded corners=1.5pt,inner sep=1.6pt,font=\footnotesize\bfseries},
+     arr/.style={-{Stealth[length=2mm]},line width=1pt,white}]
+    \draw[arr] (0.11,0.15) -- (0.255,0.28);
+    \node[call,anchor=south west] at (0.008,0.03) {\textcolor{addblue}{\lab{3} gear pair}};
+    \draw[arr] (0.41,0.90) -- (0.29,0.76);
+    \node[call,anchor=west] at (0.41,0.90) {\textcolor{addblue}{\lab{3} pocket disc (rotates)}};
+    \draw[arr] (0.79,0.12) -- (0.665,0.17);
+    \node[call,anchor=south east] at (0.992,0.03) {\textcolor{addblue}{\lab{2} gearmotor + encoder}};
+    \draw[arr] (0.80,0.56) -- (0.705,0.43);
+    \node[call,anchor=west] at (0.80,0.58) {\textcolor{addblue}{\lab{3} gear}};
+  \end{scope}
+\end{tikzpicture}
+
+\vspace{5pt}
+\small
+\setlength{\parskip}{1.6pt}
+\begin{minipage}[t]{0.488\textwidth}
+\lab{1}~\textbf{Canister}\quad Slanted compartments store and leverage gravity to feed pills into rotating discs.
+
+\lab{2}~\textbf{DC gearmotor and encoder}\quad The motor drives torque through a gear and shaft
+assembly. Use encoder to measure shaft angle, use bang bang control for desired rotation angles.
+
+\lab{3}~\textbf{Gears and rotating disc}\quad 1:1 gear ratio turns a shaft constrained by two bearings.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.488\textwidth}
+\lab{4}~\textbf{Funnel and infrared beam}\quad Pills dispense through a chute and meet at one
+funnel. A beam break sensor detects whether or not a pill was passed through at point~\lab{4}.
+
+\lab{5}~\textbf{Bowl and load cell}\quad A load cell under the bowl monitors changes in
+weight, and can detect if the user has picked up pills or not.
+
+\lab{6}~\textbf{Front panel}\quad The knob scrolls through the menu. The two buttons
+select an item or go back.
+\end{minipage}
+\vspace{-2pt}
+\caption{The assembled dispenser with all three canisters installed. \add{Right: two stations with
+their canisters lifted off (crop of Figure C2), showing the moving parts \lab{2} and \lab{3}.}}
+\label{fig:device}
+\end{figure}
+
+Each canister can save/load 12 entries: days, time, and quantity of pills from one to six. At the
+scheduled dispensing time, the motors run automatically but one at a time, this way the IR beam
+cross-checks the correct number of pills that have been dispensed. The ``dispense now'' feature
+uses the same sequences.
+
+The team initially planned to verify the pill delivery via a weighing station on the bowl, a load cell
+under the bowl measuring changes in weight. However, as issues with load cell failures and
+sensitivity problems \chg{arose}, the team decided it would be best to optimize the design for better IR
+beam integration. This way, even if two pills fall at the same time, the sensor is able to capture it and
+report back to the user if there is a misdosage. If the wrong number of pills have been dispensed,
+the screen reads ``EXTRA PIECE'' and the motor stops.
+\add{Table~\ref{tab:p3} compares our P3 plan with the finished device.}
+
+\begin{table}[h!]
+\centering
+\caption{\add{Initial desired functionality (P3 design review) compared with the achieved specifications.}}
+\label{tab:p3}
+\vspace{-2pt}
+\footnotesize
+\color{addblue}
+\begin{tabularx}{\textwidth}{@{}p{0.095\textwidth}>{\hsize=0.72\hsize}X>{\hsize=1.28\hsize}X@{}}
+\toprule
+\textbf{Function} & \textbf{Initial plan (P3)} & \textbf{Achieved} \\
+\midrule
+Pill types & 6 types on one rotary indexing plate & 3 canisters, each with its own tilted 60\,mm pocket disc \\
+Singulation & Elastomeric wiper flaps and a normally closed gate & Pocket sized to the pill; the 50$^\circ$ tilt drops extra pieces back \\
+Drive & 15T:40T spur stage (2.67:1) & 1:1 pair of 14-tooth gears, \textonequarter\,in D-shaft on two bearings \\
+Dose check & Photoelectric beam and load cell & IR beam counts every piece; load cell read 50--67\,\% high, so it is not used \\
+Pickup & Load cell detects pickup and sends reminders & Select confirms pickup; 5\,min screen reminder; optional phone alert \\
+Schedule \& UI & 3\,in LCD, knob and two buttons & 2.8\,in TFT, knob and two buttons; 12 entries (weekdays, time, 1--6 pieces) on a DS3231 clock \\
+Faults & -- & Stop on an extra piece, 750\,ms without encoder progress or 60\,s per piece \\
+Cost & \$553.68 BOM subtotal & \$375.15 partial subtotal (Appendix A) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ================================================================= DECISIONS
+\section*{Function-Critical Decisions}
+\subsection*{Canister and Disc Design Philosophy}
+Each canister has a unique disc design specific to corresponding pill geometry. Our setup was
+designed with tablets and capsules in mind. The disc pocket must only catch one pill and avoid
+interference with the canister housing. Capsules that stuck out of a pocket caught on the cover. For
+a 21.75\un{mm} long, 7.75\un{mm} diameter capsule, we modeled a 22.75 × 8.55\un{mm} slot. This leaves 1.00\un{mm}
+along the length and 0.80\un{mm} across the width. Tilting the disc 50° lets loose pieces fall back as
+the disc lifts a filled pocket.
+
+\subsection*{Motor torque and speed - Static Analysis}
+We treated the weight of 0.20\un{kg} of contents as the normal load at the 30\un{mm} rim and assumed a
+friction coefficient of 0.25. We allowed 0.020\un{N{\cdot}m} for feed contact and 0.005\un{N{\cdot}m} for bearing drag,
+then applied a factor of two.
+\[
+\text{Disc torque} = 2\,[\,0.25\,(0.20\un{kg})(9.81\un{m/s^2})(0.030\un{m}) + 0.025\un{N{\cdot}m}\,] = 0.0794\un{N{\cdot}m}
+\]
+Two 14-tooth spur gears put the motor below the disc shaft and leave space for the chute. At 1:1
+and 80\% assumed efficiency, the gearbox must supply $0.0794/0.80 = 0.0993\un{N{\cdot}m}$.
+
+The Pololu \#5229 gearbox's instantaneous limit of 0.245\un{N{\cdot}m} is 2.47 times our estimate [1]. Our
+target of 18°/s is 3\,rpm, compared with 35\,rpm unloaded. The TB6612 driver is rated for 1.2\,A per
+channel, above the motor's 0.75\,A stall current at 12\,V [2]. We still need to measure starting torque
+with a full canister. A jam can generate a much larger load than our friction estimate.
+\add{In our MuJoCo simulation of this gear drive (Appendix E), the motor torque peaked at 0.074\un{N{\cdot}m} during normal dispensing, below the 0.0993\un{N{\cdot}m} estimate.}
+
+\subsection*{Gear and bearing loads}
+Each gear has a pitch radius of (1.5\un{mm} × 14)/2 = 10.5\un{mm} and a pressure angle of 20° [3].
+\[
+\begin{aligned}
+\text{Tangential force} &= 0.0993\un{N{\cdot}m} / 0.0105\un{m} = 9.46\un{N}\\
+\text{Radial force} &= 9.46\tan(20^\circ) = 3.44\un{N}\\
+\text{Resultant force} &= \sqrt{9.46^2 + 3.44^2} = 10.1\un{N}
+\end{aligned}
+\]
+For a 6\un{mm} face and a Lewis form factor of 0.277, tooth bending stress is $9.46/(6 \times 1.5 \times 0.277) =
+3.79\un{MPa}$. We still need to check the printed teeth for wear.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/fig2_shaft.png}
+\caption{Disc shaft under the resultant gear load, with distances measured between centers.}
+\label{fig:shaft}
+\end{figure}
+
+Taking moments about the rear bearing gives $10.1(8.775/10.05) = 8.8\un{N}$ at the front and force
+balance gives $10.1 + 8.8 = 18.9\un{N}$ at the rear. Both gear loads are below the 1,470\,N dynamic rating
+listed in our design notes for the \textonequarter\,in bearings (McMaster 6383K213).
+
+\subsection*{Position feedback}
+We used quadrature decoding and bang bang for position control. Each disc turn gives $12 \times 986.41
+\approx 11{,}837$ encoder counts. After trying different angles, we set canisters 1 and 2 to 30° (986 counts)
+and canister 3 to 75° (2,466 counts). Every 125\,µs a timer interrupt enables PWM if the disc lags its
+target, error being the Timer - Encoder count.
+
+Our main loop checks for events and then calls the service function for the current state. The beam
+interrupt records edges even while the screen is updating.
+\add{These calculations use the statics, free-body diagrams and bending stress from ME C85, and the
+encoder, interrupt and event-checker code builds on ME 100 and the ME 102B labs.}
+
+% ================================================================= CIRCUIT + STD
+\section*{Circuit and state transition diagrams}
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.56\textwidth]{figures/fig3_circuit.png}
+\caption{Pin numbers are local to each board. Double slashes indicate paired wires.}
+\label{fig:circuit}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\input{figures/std.tex}
+
+\vspace{1pt}
+\begin{minipage}{\textwidth}\scriptsize
+Ovals = states (numbers match enum State). Arrows = Event / Service. Dashed red = problem paths.
+Back is checked first in every loop() pass.
+* From Settings only on the menu and viewing screens (line \chg{645}).
+IR beam only. 4 Weighing (load cell) \chg{is} never entered \chg{in this build}.
+\add{Canister 3 turns 75° where a label says 30°.}
+\ifreview\textcolor{addblue}{Blue states and arrows (7, 8) were added to match the December 10 code.}\fi
+\end{minipage}
+\caption{State transitions. Back or a fault stops a run anywhere inside the dashed box.}
+\label{fig:std}
+\end{figure}
+
+We count crossings during motion and for 2\,s afterward. A miss allows a retry, up to eight moves or
+60\,s per piece. An extra piece or 750\,ms without encoder progress under drive stops the run.
+\add{In our simulated three-canister run (Appendix E), pieces moved through the funnel at 0.57 to 1.40\,m/s,
+so a 2.8\,mm thick tablet blocks the beam for at least $2.8/1.40 = 2.0$\,ms and a 21.75\,mm capsule for at most
+$21.75/0.57 = 38$\,ms. Both fit the 1 to 350\,ms window that the beam code accepts.}
+
+\section*{Advice for future teams}
+When a wheel spun but the screen said JAM, swapping motors between channels helped us find a
+bad encoder plug. We wish we'd labeled both ends of every cable before wiring all three motors.
+\add{Simulating each disc design before printing it also worked well for us (Appendix E).}
+
+% ================================================================= APPENDICES
+\clearpage
+\input{sections/appA}
+\input{sections/appB}
+\input{sections/appC}
+\input{sections/appD}
+\input{sections/appE}
+
+\end{document}

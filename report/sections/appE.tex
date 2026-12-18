@@ -1,0 +1,117 @@
+% ================================================================= APPENDIX E (added; every word is new)
+\clearpage
+\setcounter{figure}{0}
+\setcounter{table}{0}
+\renewcommand{\thefigure}{E\arabic{figure}}
+\renewcommand{\thetable}{E\arabic{table}}
+\begingroup
+\color{addblue}
+\section*{Appendix E. Physics simulations made with Claude}
+\reviewnote{All of Appendix E is new text written by Claude from the repository's simulation results.}
+
+Before printing feed heads, we used Claude (Anthropic's AI model, run through Claude Code) to build
+physics simulations of the dispenser. Claude wrote Python scripts that load our CAD into the MuJoCo
+physics engine, ran each design hundreds of times with randomized pills, and summarized the results.
+We used them to choose the disc, canister and funnel geometry, and we built the designs that passed.
+The scripts, raw results and a browser replay viewer are in our repository:
+\href{https://github.com/ramonavila04/ME102B/tree/ab7dfd43ebbe1af951d75b039f8038583f067114/sim}{\texttt{sim/}},
+\href{https://github.com/ramonavila04/ME102B/tree/ab7dfd43ebbe1af951d75b039f8038583f067114/results}{\texttt{results/}} and
+\href{https://github.com/ramonavila04/ME102B/tree/ab7dfd43ebbe1af951d75b039f8038583f067114/viewer}{\texttt{viewer/}}.
+
+\subsection*{How a simulated trial works}
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item \textbf{Geometry.} Each printed part is imported from CAD as a set of convex pieces. Pills use our
+measured sizes (for example an 8.1 × 5.0 mm iron tablet, a Ø10 × 4.2 mm Sambucol tablet and a
+21.75 × Ø7.75 mm St John's Wort capsule), and each pill is drawn at random within its tolerance.
+\item \textbf{Physics.} MuJoCo with a 0.125 ms time step, the implicit-fast integrator and elliptic friction
+cones. Friction is drawn between 0.2 and 0.6 for every trial.
+\item \textbf{Procedure.} A random fill and start pose, then three dispense commands driven the way the
+firmware drives the disc, including the motor torque cap. Each command is scored OK, miss, double,
+jam or lost. A jam is a pinched pill, a torque at the cap or a disc that lags its target.
+\item \textbf{Strictness.} A design passes only with zero failures of every kind. A stall counts as a jam,
+with no credit for the firmware's reverse-and-retry.
+\end{itemize}
+
+\subsection*{Choosing the feed mechanism}
+Table~\ref{tab:campaign} compares the original rotor from our early CAD with the alternatives Claude
+modelled. The original rotor jammed in 79\% of iron-tablet trials, mostly at the stripping edge of the
+deck (92 of its jams) and the floor-hole edge (36). With small tablets it rarely jammed but dropped two
+pieces at once 393 times. The inclined pocket disc (V2) passed every trial, so all three stations use it.
+
+\begin{table}[h!]
+\centering
+\caption{Feed mechanism comparison. 200 trials of three dispenses each unless noted. Counts are dispenses
+completed correctly out of dispenses attempted; a trial stops at its first jam.}
+\label{tab:campaign}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Design} & \textbf{Iron tablet} & \textbf{Small round tablet} \\
+\midrule
+V0 original rotor (team CAD) & 63 / 475; jam in 79\% of trials & 66 / 599; 393 doubles \\
+V1 rotor with minimal fixes & 325 / 433; jam in 53.5\% & 434 / 498; jam in 31\% \\
+V3 reciprocating shuttle & 103 / 392; jam in 58\% & 155 / 449; jam in 43\% \\
+\textbf{V2 inclined pocket disc} & \textbf{600 / 600} & \textbf{600 / 600} \\
+\quad re-check on the final test setup (50 trials) & 150 / 150 & 150 / 150 \\
+\quad on the \textonequarter\ in shaft drive & 600 / 600 & 600 / 600 \\
+\quad as a geared module with 3$^\circ$ worst-case backlash & 600 / 600 & 600 / 600 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[height=2.05in]{figures/figE_v0_jam.jpg}\hspace{6pt}
+\includegraphics[height=2.05in]{figures/figE_v2_ok.jpg}\hspace{6pt}
+\includegraphics[height=2.05in]{figures/figE_chain_mid.jpg}
+\caption{Simulation replays. Left: the original rotor with iron tablets piled against the deck.
+Centre: the inclined pocket disc carrying one tablet per pocket. Right: three modules feeding the shared
+funnel and bowl.}
+\label{fig:sims}
+\end{figure}
+
+\subsection*{Sizing the pockets for our pills}
+Once the disc concept was fixed, Claude tuned one disc per pill. The hardest case is a nearly empty
+canister, where the last pieces can stand on edge. Table~\ref{tab:pockets} shows these stress tests. The
+\texttt{small} and \texttt{sambucol\_s70} discs in Figure~\ref{fig:discs} are the simulated designs of the
+same names.
+
+\begin{table}[h!]
+\centering
+\caption{Pocket and canister stress tests. Counts are dispenses unless marked as trials.}
+\label{tab:pockets}
+\small
+\begin{tabular}{@{}p{0.47\textwidth}p{0.42\textwidth}@{}}
+\toprule
+\textbf{Case} & \textbf{Result} \\
+\midrule
+Sambucol, 4 tablets loaded, 40 trials: closed pocket & 116 / 120 (4 misses with 2 tablets left) \\
+\quad open notch, 8 pockets & 119 / 120 (1 double) \\
+\quad open notch 55\% or 70\% of tablet thickness & 120 / 120 each; 70\% was built \\
+Capsule, vertical canister, 4 loaded / 30 loaded & 39 / 40 trials \; / \; 8 / 12 trials \\
+Capsule, leaning hopper, 4 loaded & 40 / 40 trials \\
+Iron, 70\% notch, 200 trials & 598 / 600 (1 miss, 1 lost) \\
+Sambucol, 70\% notch, 200 trials & 599 / 600 (1 miss) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Funnel, beam and drive}
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item \textbf{Funnel.} With the final funnel and its fence, 40 of 40 four-piece iron doses and 40 of 40 Sambucol
+doses came to rest in the bowl. For capsules 38 of 40 did. In the other two, one capsule came to rest leaning
+on the funnel outlet.
+\item \textbf{Three modules in sequence.} In the chained run (Figure~\ref{fig:sims}, right), capsules, iron
+tablets and Sambucol tablets left their ducts at 0.57 to 0.75 m/s, peaked at 1.15 to 1.40 m/s in the funnel and
+reached the tray 0.28 to 0.56 s after leaving the duct. These speeds set the beam-timing check in the main body.
+\item \textbf{Gear drive.} The simulated motor torque peaked at 0.074 N·m in normal dispensing, a tooth force of
+about 7 N. With a worst-case 3$^\circ$ of backlash modelled in the mesh, the geared module still passed
+200 of 200 trials.
+\end{itemize}
+
+\subsection*{Limits of the simulations}
+The parts are rigid and the friction values are estimates. The simulations leave out static charge,
+humidity, tablet dust and wear, and the pill shapes are idealized. They show which geometry can work,
+not how often the real dispenser succeeds. The physical success-rate test described in Appendix C is
+still the measurement that matters.
+\endgroup

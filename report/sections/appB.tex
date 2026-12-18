@@ -1,0 +1,90 @@
+% ================================================================= APPENDIX B
+\clearpage
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{B\arabic{figure}}
+\section*{Appendix B. Mechanical transmission}
+The motor and feed disc shafts are arranged to be parallel to one another, and the drive setup uses two equal sized gears to transmit motions between the great shaft and the 6.35mm shaft. This arrangement helps keep the transmission below the feed path by reversing the direction of rotation between the motor and the disc.
+
+Given that both the shaft gear and motor gear were 3-D printed using PETG, and additional 0.15 mm was added to the nominal 21 mm centre distance, resulting in a final shaft spacing of 21.15 mm.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/figB1_exploded.png}
+\caption{Exploded view of one feed head. The spacings are exaggerated for clarity.}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[height=2.75in]{figures/figB2a_rear.jpg}\hfill
+\includegraphics[height=2.75in]{figures/figB2b_disc.jpg}\hfill
+\includegraphics[height=2.75in]{figures/figB2c_gears.jpg}
+\caption{Rear view of the drive, the exposed disc and the gear pair with its supports hidden.}
+\end{figure}
+
+\subsection*{Fit and transmission checks}
+The drive shaft is a 6.35 mm D-shaft with a length of 50.8 mm. The shaft is supported by two flanged bearings housed within an 18 mm tube, each bearing measures in at 6.35 × 17.46 × 6.35 mm (bore, outside diameter and width). The bearing flange has an outer diameter of 20.4mm and a thickness of 1.1 mm. A 0.6 mm shim is fitted between the disc and front bearing to maintain a clearance between the two.
+
+The bearing centre are positioned 4.775 mm and 14.825 mm behind the plate face, while the gear's centre is located 23.6 mm behind the same face. These dimensions give a bearing space of 10.05 mm and a gear overhang of 8.775 mm, which can be seen in \chg{Figure~\ref{fig:shaft}}. The current load estimate does not account for preload, impact, or misalignment.
+
+\subsection*{Pocket shape and wheel travel}
+During earlier testing phases, a capsule was observed to sit across the edge of a slot and catch against the diver, jamming the mechanism as it rotated. The same opening slots allowed for multiple smaller tables to occupy a single slot and double dispense. To address these issues, a variation of different slot sizes and rotation increments were adopted, since changing the motor speed alone could not resolve these issues.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/figB3_handtest.jpg}
+\caption{The first slotted wheel, empty and loaded, during the November 8 hand test.}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/figB4_discs.png}
+\caption{Three 60 mm disc designs for different shapes [4].}
+\label{fig:discs}
+\end{figure}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{CAD version} & \textbf{Openings} & \textbf{Pitch} & \textbf{Depth} & \textbf{Pocket radius\textsuperscript{1}} \\
+\midrule
+small & 8 round holes & 45° & 2.40 mm & 25.40 mm \\
+sambucol\_s70 & 8 round notches & 45° & 2.83 mm & 24.98 mm \\
+sjw\_m0 & 4 oblong slots & 90° & 4.21 mm & 25.51 mm \\
+\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize \textsuperscript{1} Distance from the shaft axis to the center of an opening.}
+\end{center}
+
+At a 25 mm radius, a 30° move covers an arc of 25π/6 = 13.1 mm.
+A 75° rotation here corresponds to an arc length of 32.7 mm, and since the angular pitch of an eight-pocket disc is 45°, the larger rotation exceeds one pocket pitch.\ This distinction helps explain why it is so important to account for pocket crossing separately from individual motor movements.
+
+Figure~\ref{fig:discs} shows the CAD alternatives developed during and after testing. For a rebuild, match each installed disc to the actual samples before setting the angle, and check both the widest point and the outline of a pill capsule should be checked against the slot edges to confirm any potential interferences during rotation.
+
+\subsection*{Assembly and optical alignment}
+\begin{figure}[h!]
+\begin{minipage}[c]{0.52\textwidth}
+\includegraphics[width=\linewidth]{figures/figB5_funnel.jpg}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.44\textwidth}
+Each chute points into the same funnel. Opposing mounts hold an infrared emitter and receiver across the narrow end near the bowl.
+
+A capsule lying flat has its center 7.75/2 = 3.875 mm above the floor. In the lower mount revision we placed the beam 4.2 mm above the floor, about 0.33 mm above that centerline.
+
+Check the alignment with the smallest sample as well. It can pass below a beam that catches a larger capsule.
+\end{minipage}
+\caption{V7 funnel and bowl. The later low-beam version keeps the same mounting pattern.}
+\end{figure}
+
+\subsection*{Assembly sequence}
+\begin{enumerate}[label=\arabic*.,leftmargin=1.4em,itemsep=2pt]
+\item \textbf{Print a test set.} Print one stand base down and the gears face down, using 0.12--0.16 mm layers and solid infill for the gears. Check the bearing and insert fits on a small test print before making all three sets.
+\item \textbf{Fit the shaft.} Install the threaded inserts while the backplate is accessible. Press each bearing into its seat by its outer race. Align the disc with the shaft flat, add the front washer and pass the shaft through the bearings.
+\item \textbf{Mount the motor.} Seat the driven gear against the rear inner race without a rear spacer. Tighten its set screw on the flat. Fit the pinion, motor mount and strap. Check that the teeth engage across the full face and the shaft turns freely.
+\item \textbf{Attach the canister.} Line up the feed stub with the outlet. Fit four M3 nuts in the stand tabs, bolt the side plates in place and mount the stand to the deck. Use two M3 × 30 screws at the canister ears. Check for a 0.4 mm running gap around the disc.
+\item \textbf{Install the funnel and tray.} Center the funnel beneath all three outlets. Fit the two beam housings opposite each other. Fasten the wired end of the load cell to the base and the bowl to its free end. Keep the bowl clear of the frame.
+\item \textbf{Close the base.} Install the two boards, display, knob and buttons. Label the two ends of each cable with the physical canister number. Keep wiring away from gears and route it clear of the tray before attaching the deck and floor.
+\end{enumerate}
+
+\subsection*{What to check before testing}
+With power disconnected, check that no screw tip reaches a disc, the motor plugs are fully seated and the bowl can move without pulling a wire. The rear bearing and the deck screws are easier to reach before all three canisters go on.

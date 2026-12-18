@@ -65,7 +65,7 @@
 \titlespacing*{\section}{0pt}{6pt}{1pt}
 \titlespacing*{\subsection}{0pt}{5pt}{1pt}
 \titlespacing*{\subsubsection}{0pt}{4pt}{0pt}
-\captionsetup{font=small,labelfont=bf,labelsep=period,skip=3pt}
+\captionsetup{font=footnotesize,labelfont=normalfont,labelsep=period,skip=3pt}
 \captionsetup[table]{position=top}
 \setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
 \setlength{\floatsep}{6pt plus 2pt minus 2pt}
@@ -108,12 +108,33 @@
 
 \begin{document}
 
+% ================================================================= COVER
+\begin{titlepage}
+\fontfamily{lmr}\selectfont
+\centering
+\vspace*{0.6in}
+{\Large ME102B final report: automatic pill dispenser\par}
+\vspace{0.7in}
+\includegraphics[width=0.78\textwidth]{figures/berkeley_logo.png}\par
+\vspace{0.7in}
+{\large Adrita Chakraborty, Ramon Avila, Brayan Morataya Solares,\\[4pt] Ethan Descamps \& Caroline Johnson\par}
+\vspace{14pt}
+{\Large Group 19\par}
+\vspace{0.9in}
+{\Large December 17, 2026\par}
+\vspace{0.7in}
+{\large University of California, Berkeley\par}
+\vspace{10pt}
+{\large Department of Mechanical Engineering\par}
+\vspace{10pt}
+{\large Mechatronics Design (ME102B)\par}
+\end{titlepage}
+\setcounter{page}{1}
+
 % ================================================================= TITLE
 \begin{center}
 {\LARGE\bfseries Automatic Pill Dispenser}\\[3pt]
-{\large ME 102B, Fall 2026, Group 19}\\[2pt]
-Adrita Chakraborty, Ramon Avila, Brayan Morataya Solares,
-Ethan Descamps and Caroline Johnson
+{\large ME 102B, Fall 2026, Group 19}
 \end{center}
 \ifreview
 \begin{tikzpicture}[remember picture,overlay]
@@ -225,8 +246,8 @@ Cost & \$553.68 BOM subtotal & \$375.15 partial subtotal (Appendix A) \\
 Each canister has a unique disc design specific to corresponding pill geometry. Our setup was
 designed with tablets and capsules in mind. The disc pocket must only catch one pill and avoid
 interference with the canister housing. Capsules that stuck out of a pocket caught on the cover. For
-a 21.75\un{mm} long, 7.75\un{mm} diameter capsule, we modeled a 22.75 × 8.55\un{mm} slot. This leaves 1.00\un{mm}
-along the length and 0.80\un{mm} across the width. Tilting the disc 50° lets loose pieces fall back as
+a 21.75\un{mm} long, 7.75\un{mm} diameter capsule, we modeled a $22.75 \times 8.55$\un{mm} slot. This leaves 1.00\un{mm}
+along the length and 0.80\un{mm} across the width. Tilting the disc $50^\circ$ lets loose pieces fall back as
 the disc lifts a filled pocket.
 
 \subsection*{Motor torque and speed - Static Analysis}
@@ -234,27 +255,27 @@ We treated the weight of 0.20\un{kg} of contents as the normal load at the 30\un
 friction coefficient of 0.25. We allowed 0.020\un{N{\cdot}m} for feed contact and 0.005\un{N{\cdot}m} for bearing drag,
 then applied a factor of two.
 \[
-\text{Disc torque} = 2\,[\,0.25\,(0.20\un{kg})(9.81\un{m/s^2})(0.030\un{m}) + 0.025\un{N{\cdot}m}\,] = 0.0794\un{N{\cdot}m}
+\tau_{\mathrm{disc}} = 2\left[\mu m g r + \tau_{\mathrm{feed+brg}}\right] = 2\left[0.25\,(0.20\un{kg})(9.81\un{m/s^2})(0.030\un{m}) + 0.025\un{N{\cdot}m}\right] = 0.0794\un{N{\cdot}m}
 \]
 Two 14-tooth spur gears put the motor below the disc shaft and leave space for the chute. At 1:1
-and 80\% assumed efficiency, the gearbox must supply $0.0794/0.80 = 0.0993\un{N{\cdot}m}$.
+and 80\% assumed efficiency, the gearbox must supply $\tau_m = \tau_{\mathrm{disc}}/\eta = 0.0794/0.80 = 0.0993\un{N{\cdot}m}$.
 
 The Pololu \#5229 gearbox's instantaneous limit of 0.245\un{N{\cdot}m} is 2.47 times our estimate [1]. Our
-target of 18°/s is 3\,rpm, compared with 35\,rpm unloaded. The TB6612 driver is rated for 1.2\,A per
+target of $18^\circ$/s is 3\,rpm, compared with 35\,rpm unloaded. The TB6612 driver is rated for 1.2\,A per
 channel, above the motor's 0.75\,A stall current at 12\,V [2]. We still need to measure starting torque
 with a full canister. A jam can generate a much larger load than our friction estimate.
 \add{In our MuJoCo simulation of this gear drive (Appendix E), the motor torque peaked at 0.074\un{N{\cdot}m} during normal dispensing, below the 0.0993\un{N{\cdot}m} estimate.}
 
 \subsection*{Gear and bearing loads}
-Each gear has a pitch radius of (1.5\un{mm} × 14)/2 = 10.5\un{mm} and a pressure angle of 20° [3].
+Each gear has a pitch radius of $r = mN/2 = (1.5\un{mm} \times 14)/2 = 10.5\un{mm}$ and a pressure angle of $\phi = 20^\circ$ [3].
 \[
 \begin{aligned}
-\text{Tangential force} &= 0.0993\un{N{\cdot}m} / 0.0105\un{m} = 9.46\un{N}\\
-\text{Radial force} &= 9.46\tan(20^\circ) = 3.44\un{N}\\
-\text{Resultant force} &= \sqrt{9.46^2 + 3.44^2} = 10.1\un{N}
+\text{Tangential force:}\quad F_t &= \tau_m / r = 0.0993\un{N{\cdot}m} / 0.0105\un{m} = 9.46\un{N}\\
+\text{Radial force:}\quad F_r &= F_t\tan\phi = 9.46\tan(20^\circ) = 3.44\un{N}\\
+\text{Resultant force:}\quad F &= \sqrt{F_t^2 + F_r^2} = \sqrt{9.46^2 + 3.44^2} = 10.1\un{N}
 \end{aligned}
 \]
-For a 6\un{mm} face and a Lewis form factor of 0.277, tooth bending stress is $9.46/(6 \times 1.5 \times 0.277) =
+For a 6\un{mm} face and a Lewis form factor of 0.277, tooth bending stress is $\sigma = F_t/(b\,m\,Y) = 9.46/(6 \times 1.5 \times 0.277) =
 3.79\un{MPa}$. We still need to check the printed teeth for wear.
 
 \begin{figure}[h!]
@@ -264,14 +285,14 @@ For a 6\un{mm} face and a Lewis form factor of 0.277, tooth bending stress is $9
 \label{fig:shaft}
 \end{figure}
 
-Taking moments about the rear bearing gives $10.1(8.775/10.05) = 8.8\un{N}$ at the front and force
-balance gives $10.1 + 8.8 = 18.9\un{N}$ at the rear. Both gear loads are below the 1,470\,N dynamic rating
+Taking moments about the rear bearing gives $R_f = F(8.775/10.05) = 10.1(8.775/10.05) = 8.8\un{N}$ at the front and force
+balance gives $R_r = F + R_f = 10.1 + 8.8 = 18.9\un{N}$ at the rear. Both gear loads are below the 1,470\,N dynamic rating
 listed in our design notes for the \textonequarter\,in bearings (McMaster 6383K213).
 
 \subsection*{Position feedback}
 We used quadrature decoding and bang bang for position control. Each disc turn gives $12 \times 986.41
-\approx 11{,}837$ encoder counts. After trying different angles, we set canisters 1 and 2 to 30° (986 counts)
-and canister 3 to 75° (2,466 counts). Every 125\,µs a timer interrupt enables PWM if the disc lags its
+\approx 11{,}837$ encoder counts. After trying different angles, we set canisters 1 and 2 to $30^\circ$ (986 counts)
+and canister 3 to $75^\circ$ (2,466 counts). Every 125\,$\mu$s a timer interrupt enables PWM if the disc lags its
 target, error being the Timer - Encoder count.
 
 Our main loop checks for events and then calls the service function for the current state. The beam
@@ -308,7 +329,7 @@ IR beam only. 4 Weighing (load cell) \chg{is} never entered \chg{in this build}.
 We count crossings during motion and for 2\,s afterward. A miss allows a retry, up to eight moves or
 60\,s per piece. An extra piece or 750\,ms without encoder progress under drive stops the run.
 \add{In our simulated three-canister run (Appendix E), pieces moved through the funnel at 0.57 to 1.40\,m/s,
-so a 2.8\,mm thick tablet blocks the beam for at least $2.8/1.40 = 2.0$\,ms and a 21.75\,mm capsule for at most
+so a 2.8\,mm thick tablet blocks the beam for at least $t = L/v = 2.8/1.40 = 2.0$\,ms and a 21.75\,mm capsule for at most
 $21.75/0.57 = 38$\,ms. Both fit the 1 to 350\,ms window that the beam code accepts.}
 
 \section*{Advice for future teams}

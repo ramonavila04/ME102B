@@ -10,7 +10,7 @@
 
   Everything else is your own wording, copied word for word. A script compared every sentence of the live doc with the PDF text. The only differences are the items in sections A–C below.
 
-**How to use this list:** tick each box once you accept, reword or delete the item. Items are numbered 1–56 so you can refer to them by number.
+**How to use this list:** tick each box once you accept, reword or delete the item. Items are numbered 1–59 so you can refer to them by number.
 
 ---
 
@@ -94,6 +94,21 @@
   - The code index in Appendix D shows live page numbers.
   - The full firmware (both Arduino folders, `firmware.zip`) is attached inside main.pdf (paperclip icon in Acrobat).
 - [ ] **22. Appendix code.** All 16 files are printed from the doc in monospace, with line numbers. Transport.h is the same in both folders, so it is printed once.
+
+- [ ] **57. Cover page (new).** It is styled like the Fall 2025 example: title, the Berkeley seal and wordmark (taken from that example), names, Group 19, the date, and the university/department/course lines. It is set in the example's Computer Modern font. The rest of the report stays in Times so the body still fits in 3 pages. The page after the cover is numbered 1.
+  - The example also lists the professor, GSIs and tutor. Those lines are left out because the Fall 2026 staff names aren't anywhere in the project files. Tell me the names and I'll add them.
+  - The date reads "December 17, 2026" (the due date). Change it if you want the submission date.
+- [ ] **58. Equations rewritten with math symbols.** The numbers are unchanged; symbols were put in front of them:
+  - τ_disc = 2[μmgr + τ_feed+brg] (it was "Disc torque =")
+  - τ_m = τ_disc/η
+  - r = mN/2, with φ = 20°
+  - F_t = τ_m/r, F_r = F_t tan φ, F = √(F_t² + F_r²)
+  - σ = F_t/(bmY)
+  - R_f = F(8.775/10.05), R_r = F + R_f
+  - t = L/v (beam timing)
+
+  Degree and × signs are set in math. The labels "Tangential/Radial/Resultant force:" are kept next to the symbols.
+- [ ] **59. Figure and table captions** are now smaller sub-text with a plain "Figure N." label, like the example.
 
 ## D. Corrections we suggest you make (NOT changed in the PDF, because they change your wording)
 

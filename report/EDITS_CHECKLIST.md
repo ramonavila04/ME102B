@@ -95,9 +95,14 @@
   - The full firmware (both Arduino folders, `firmware.zip`) is attached inside main.pdf (paperclip icon in Acrobat).
 - [ ] **22. Appendix code.** All 16 files are printed from the doc in monospace, with line numbers. Transport.h is the same in both folders, so it is printed once.
 
-- [ ] **57. Cover page (new).** It is styled like the Fall 2025 example: title, the Berkeley seal and wordmark (taken from that example), names, Group 19, the date, and the university/department/course lines. It is set in the example's Computer Modern font. The rest of the report stays in Times so the body still fits in 3 pages. The page after the cover is numbered 1.
-  - The example also lists the professor, GSIs and tutor. Those lines are left out because the Fall 2026 staff names aren't anywhere in the project files. Tell me the names and I'll add them.
-  - The date reads "December 17, 2026" (the due date). Change it if you want the submission date.
+- [ ] **57. Cover page (new).** It uses the Berkeley front-page format from your ME 100 report:
+  - the Berkeley Engineering logo;
+  - "Automatic Pill Dispenser" between two rules, with "ME 102B Mechatronics Design, Final Report" in slanted text below;
+  - "Group 19" and the five names;
+  - the date.
+
+  It is set in the same Computer Modern font as that report. The body stays in Times so it still fits in 3 pages, and the page after the cover is numbered 1. The date reads "December 17, 2026"; change it if needed.
+
 - [ ] **58. Equations rewritten with math symbols.** The numbers are unchanged; symbols were put in front of them:
   - τ_disc = 2[μmgr + τ_feed+brg] (it was "Disc torque =")
   - τ_m = τ_disc/η

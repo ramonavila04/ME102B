@@ -82,7 +82,7 @@
 - [ ] **16. Page setup.** 11 pt Times, 0.5–0.55 in margins. The main body ends on page 3, with images. Appendices start on page 4.
 - [ ] **17. Figure 1 layout.**
   - The photo and the drive close-up sit side by side; the ①–⑥ key sits below in two columns.
-  - The circled numbers in the text ("front panel ⑥", "pill canister ①", "point ④") are drawn to match the photo.
+  - The part numbers in the text are bold "(1)"–"(6)", and the key below the photos is a normal numbered LaTeX list.
 - [ ] **18. Equations** are typeset as displayed math, using your numbers unchanged.
 - [ ] **19. Figure 4** is redrawn as a vector diagram with your labels. Some labels break over different lines than in your image.
 - [ ] **20. Smaller fixes.**
@@ -95,13 +95,16 @@
   - The full firmware (both Arduino folders, `firmware.zip`) is attached inside main.pdf (paperclip icon in Acrobat).
 - [ ] **22. Appendix code.** All 16 files are printed from the doc in monospace, with line numbers. Transport.h is the same in both folders, so it is printed once.
 
-- [ ] **57. Cover page (new).** It uses the Berkeley front-page format from your ME 100 report:
-  - the Berkeley Engineering logo;
-  - "Automatic Pill Dispenser" between two rules, with "ME 102B Mechatronics Design, Final Report" in slanted text below;
-  - "Group 19" and the five names;
-  - the date.
+- [ ] **57. Cover page (new).** It is styled like the Fall 2025 example:
+  - title line;
+  - Berkeley seal and wordmark;
+  - the five names and "Group 19";
+  - the date;
+  - the university, department and course lines.
 
-  It is set in the same Computer Modern font as that report. The body stays in Times so it still fits in 3 pages, and the page after the cover is numbered 1. The date reads "December 17, 2026"; change it if needed.
+  It is set in Computer Modern, like the example. The body stays in Times so it still fits in 3 pages, and the page after the cover is numbered 1.
+  - The example's professor, GSI and tutor lines are left out, because the Fall 2026 staff names aren't in the project files.
+  - The date reads "December 17, 2026"; change it if needed.
 
 - [ ] **58. Equations rewritten with math symbols.** The numbers are unchanged; symbols were put in front of them:
   - τ_disc = 2[μmgr + τ_feed+brg] (it was "Disc torque =")
